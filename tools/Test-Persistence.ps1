@@ -68,6 +68,13 @@ try {
     Require ($prepareCalls.Count -ge 2 -and $prepareCalls[0] -match 'CaptureConfirmedAllocations' -and $prepareCalls[-1] -match 'TryGetSavePayload') 'Save does not capture pending confirmed shrink first.'
     $commitCalls = Calls (Method $session 'TryCommitPresetEdit')
     Require ($commitCalls[0] -match 'CaptureConfirmedAllocations' -and $commitCalls[-1] -match 'ApplyActivePreset') 'Editor save bypasses capture/apply boundary.'
+    Require ($commitCalls -match 'AllocationValidationOperation::MatchesDraft' -and $commitCalls -match 'AllocationValidationOperation::CountsMatch' -and
+        $commitCalls -match 'PartySnapshotReader::TryReadAssignmentCounts') 'Commit does not recheck the validated draft/graph and real counts.'
+    $beginCalls = Calls (Method $session 'BeginPresetCommit')
+    Require ($beginCalls -match 'PartySnapshotReader::TryReadAssignmentCounts' -and $beginCalls -match 'AllocationValidationOperation::.ctor') 'Save validation does not use real count inputs.'
+    Require (-not ($beginCalls -match 'TryReadPartyScreen|TryReadMainParty|::get_Result|Prisoner')) 'Validation uses preview/prisoner counts or a full roster snapshot.'
+    $sourceCalls = Calls (Method $session 'TryReadTrainingSource')
+    Require ($sourceCalls -match 'PartySnapshotReader::TryReadAssignmentCounts' -and -not ($sourceCalls -match 'TryReadPartyScreen|Prisoner|get_Result')) 'Training picker does not use the real member-count adapter.'
     Require (-not ((Calls (Method $session 'LoadConfiguration')) -match 'Roster|PartySnapshotReader')) 'Loading performs roster reads.'
 
     # Inspect the actual nested implementation; do not infer false from the interface alone.

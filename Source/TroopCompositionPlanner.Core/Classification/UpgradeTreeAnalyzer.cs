@@ -97,6 +97,7 @@ namespace TroopCompositionPlanner.Core.Classification
         public bool Contains(string id) => id != null && troops.ContainsKey(id);
         public bool IsHero(string id) => Contains(id) && troops[id].IsHero;
         public bool IsUncertain(string id) => !Contains(id) || uncertain.Contains(id);
+        internal IEnumerable<string> UpgradeTargets(string id) => Contains(id) ? forward[id] : Enumerable.Empty<string>();
 
         public IReadOnlyCollection<string> GetAncestors(string targetId)
         {

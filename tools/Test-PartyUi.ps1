@@ -125,6 +125,11 @@ try {
                         if ($scope -ne $overview -or $p.PropertyType.Name -cne 'PresetEditorViewModel') { throw 'Invalid editor scope.' }
                         $nodeScope = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'PresetEditorViewModel' }
                     }
+                    '{Training}' {
+                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'Training' }
+                        if ($scope.Name -cne 'PresetEditorViewModel' -or $p.PropertyType.Name -cne 'TrainingEditorViewModel') { throw 'Invalid training scope.' }
+                        $nodeScope = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'TrainingEditorViewModel' }
+                    }
                     '{Rows}' {
                         $p = $scope.Properties | Where-Object { $_.Name -ceq 'Rows' }
                         if ($scope -ne $details -or $p.PropertyType.GenericArguments[0].FullName -cne $detailRow.FullName) { throw 'Invalid target row collection scope.' }
@@ -186,9 +191,20 @@ try {
     $tickIl = ($editorTick.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
     if ($tickIl -match 'ConfigurationCodec|TryReadMainParty|TryReadPartyScreen|CompositionCalculator|UpgradeTreeAnalyzer::.ctor') { throw 'Editor tick performs full game/config work.' }
     if ($tickIl -notmatch 'PlannerWorkBudget::.ctor' -or $tickIl -notmatch 'TroopSearchOperation::Advance') { throw 'Editor search is not budgeted.' }
-    if ($fragment.SelectNodes('//EditableTextWidget').Count -ne 4) { throw 'Unexpected editor input count.' }
+    if ($fragment.SelectNodes('//EditableTextWidget').Count -ne 5) { throw 'Unexpected editor input count.' }
+    $trainingVm = $assembly.MainModule.Types | Where-Object Name -eq 'TrainingEditorViewModel'
+    $countInput = $trainingVm.Properties | Where-Object Name -eq 'CountText'
+    if (-not $countInput.SetMethod.IsPublic -or $fragment.SelectNodes('//EditableTextWidget[@Text="@CountText" and @IsEnabled="@CanAssign" and @MaxLength="10"]').Count -ne 1) { throw 'Training integer input is not scoped/guarded.' }
+    $trainingTick = $trainingVm.Methods | Where-Object Name -eq 'Tick'
+    $trainingCalls = ($trainingTick.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
+    if ($trainingCalls -notmatch 'UpgradeRouteOperation::Advance' -or $trainingCalls -match 'TryReadTrainingSource|TryReadAssignmentCounts|TroopClassifier|ConfigurationCodec') { throw 'Training tick must only advance finite routes or return.' }
+    if ($tickIl -notmatch 'AllocationValidationOperation::Advance' -or $editorIl -notmatch 'CampaignPlannerSession::BeginPresetCommit') { throw 'Editor save validation is not staged.' }
+    $guard = $editorVm.Methods | Where-Object Name -eq 'Guard'
+    if (-not ($guard.Body.Instructions | Where-Object { $_.OpCode.Name -eq 'ldfld' -and $_.Operand.Name -eq 'commitJob' })) { throw 'Pending validation does not guard editor commands.' }
+    $cancelEditor = $editorVm.Methods | Where-Object Name -eq 'ExecuteCancel'
+    if (-not ($cancelEditor.Body.Instructions | Where-Object { [string]$_.Operand -match 'PresetEditorViewModel::Close' })) { throw 'Cancel must remain available during save validation.' }
     $commands = @($buttons | ForEach-Object { $_.GetAttribute('Command.Click') })
-    $expectedCommands = @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen','ExecuteNextPreset','ExecuteNew','ExecuteCopy','ExecuteDelete','ExecuteMode','ExecuteNextTarget','ExecuteRemove','ExecuteNextMatch','ExecuteAdd','ExecuteSave','ExecuteCancel')
+    $expectedCommands = @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen','ExecuteNextPreset','ExecuteNew','ExecuteCopy','ExecuteDelete','ExecuteMode','ExecuteNextTarget','ExecuteRemove','ExecuteNextMatch','ExecuteAdd','ExecuteSave','ExecuteCancel','ExecuteTrainingMode','ExecutePickTrainingSource','ExecuteNextRoute','ExecuteClear')
     if (@(Compare-Object $commands $expectedCommands).Count -ne 0 -or $buttons.Count -ne $expectedCommands.Count) { throw 'Unexpected overview/editor commands.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
     Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'

@@ -23,6 +23,14 @@ namespace TroopCompositionPlanner.Core.Presentation
         internal PresetQuotaPreview(CapacityResult capacity, QuotaResult quotas) { Capacity = capacity; Quotas = quotas; }
     }
 
+    public sealed class EditorAllocationInput
+    {
+        public string SourceId { get; }
+        public string TargetId { get; }
+        public string CountText { get; set; }
+        internal EditorAllocationInput(string source, string target, string count) { SourceId = source; TargetId = target; CountText = count; }
+    }
+
     // Raw input stays in this private editor, including incomplete/invalid typed numbers.
     // Preview uses quota math only: no graph, roster reads, classifier or live repository writes.
     public sealed class PresetEditingModel
@@ -30,7 +38,9 @@ namespace TroopCompositionPlanner.Core.Presentation
         private readonly PresetEditSession edit;
         private readonly CultureInfo culture;
         private readonly List<EditorTargetInput> targets = new List<EditorTargetInput>();
-        private ReadOnlyCollection<TrainingAllocation> allocations;
+        private readonly List<EditorAllocationInput> allocations = new List<EditorAllocationInput>();
+        public ReadOnlyCollection<EditorAllocationInput> Allocations { get; }
+        public long TargetRevision { get; private set; }
         public ReadOnlyCollection<EditorTargetInput> Targets { get; }
         public string Name { get; set; }
         public bool IsAutomatic { get; set; }
@@ -42,14 +52,16 @@ namespace TroopCompositionPlanner.Core.Presentation
         {
             this.edit = edit ?? throw new ArgumentNullException(nameof(edit));
             this.culture = culture ?? throw new ArgumentNullException(nameof(culture));
-            Targets = targets.AsReadOnly(); ReadSelected();
+            Targets = targets.AsReadOnly(); Allocations = allocations.AsReadOnly(); ReadSelected();
         }
         private void ReadSelected()
         {
             var preset = edit.Presets.First(p => p.Id == edit.ActivePresetId);
             Name = preset.Name; IsAutomatic = preset.CapacityMode == CapacityMode.Automatic;
             ManualCapacityText = preset.ManualCapacity.ToString(CultureInfo.InvariantCulture);
-            allocations = preset.TrainingAllocations; targets.Clear();
+            allocations.Clear();
+            foreach (var a in preset.TrainingAllocations) allocations.Add(new EditorAllocationInput(a.SourceTroopId, a.TargetTroopId, a.Count.ToString(CultureInfo.InvariantCulture)));
+            targets.Clear(); TargetRevision++;
             foreach (var target in preset.Targets) targets.Add(new EditorTargetInput(target.TroopId, target.Percentage.ToString(culture)));
         }
         public bool TryAddTarget(string id, out string issue)
@@ -59,7 +71,7 @@ namespace TroopCompositionPlanner.Core.Presentation
                 targets.Any(t => t.TroopId == id) ? "DuplicateTarget" :
                 targets.Count >= ConfigurationValidator.MaxTargetsPerPreset ? "TooManyTargets" : null;
             if (issue != null) return false;
-            targets.Add(new EditorTargetInput(id, "0")); return true;
+            targets.Add(new EditorTargetInput(id, "0")); TargetRevision++; return true;
         }
         public bool RemoveTarget(string id)
         {
@@ -67,8 +79,22 @@ namespace TroopCompositionPlanner.Core.Presentation
             int position = targets.FindIndex(t => t.TroopId == id);
             if (position < 0) return false;
             targets.RemoveAt(position);
-            allocations = Array.AsReadOnly(allocations.Where(a => a.TargetTroopId != id).ToArray()); return true;
+            allocations.RemoveAll(a => a.TargetId == id); TargetRevision++; return true;
         }
+        public string GetAllocationText(string source, string target) => allocations.FirstOrDefault(a => a.SourceId == source && a.TargetId == target)?.CountText ?? "0";
+        public bool TrySetAllocationText(string source, string target, string text, out string issue)
+        {
+            issue = IsClosed ? "EditSessionClosed" : string.IsNullOrWhiteSpace(source) || source.Length > ConfigurationValidator.MaxIdLength ? "AllocationIdRequired" :
+                !targets.Any(t => t.TroopId == target) ? "AllocationDirectionUnavailable" : null;
+            if (issue != null) return false;
+            var input = allocations.FirstOrDefault(a => a.SourceId == source && a.TargetId == target);
+            if (input == null) {
+                if (allocations.Count >= ConfigurationValidator.MaxAllocationsPerPreset) { issue = "TooManyAllocations"; return false; }
+                allocations.Add(new EditorAllocationInput(source, target, text));
+            } else input.CountText = text;
+            return true;
+        }
+        public void ClearAllocations() { if (!IsClosed) allocations.Clear(); }
         public bool TryBuildPreset(out CompositionPreset preset, out string issue)
         {
             preset = null; issue = IsClosed ? "EditSessionClosed" : null;
@@ -85,8 +111,15 @@ namespace TroopCompositionPlanner.Core.Presentation
                 if (!TryPercentage(target.PercentageText, culture, out value)) { issue = "InvalidPercentageText"; return false; }
                 values.Add(new TroopTarget(target.TroopId, value));
             }
+            var directions = new List<TrainingAllocation>();
+            foreach (var a in allocations) {
+                int count;
+                if (a.CountText == null || a.CountText.Length > 10 || !int.TryParse(a.CountText, NumberStyles.None, CultureInfo.InvariantCulture, out count))
+                { issue = "InvalidAllocationText"; return false; }
+                if (count > 0) directions.Add(new TrainingAllocation(a.SourceId, a.TargetId, count));
+            }
             var candidate = new CompositionPreset(SelectedPresetId, Name, values,
-                IsAutomatic ? CapacityMode.Automatic : CapacityMode.Manual, capacity, allocations);
+                IsAutomatic ? CapacityMode.Automatic : CapacityMode.Manual, capacity, directions);
             var issues = PresetValidator.Validate(candidate);
             if (issues.Count != 0) { issue = issues[0].Code; return false; }
             preset = candidate; return true;

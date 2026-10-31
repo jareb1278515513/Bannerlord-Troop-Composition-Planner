@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Refresh;
 using TroopCompositionPlanner.Core.Persistence;
+using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.GameIntegration
 {
@@ -53,9 +55,44 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public PresetEditSession BeginPresetEdit()
         { CaptureConfirmedAllocations(); return Presets.BeginEdit(); }
 
-        public bool TryCommitPresetEdit(PresetEditSession edit, out string issue)
+        public bool TryReadTrainingSource(string id, out UpgradeTreeAnalyzer graph, out int count)
+        {
+            graph = null; count = 0; IReadOnlyDictionary<string, int> counts;
+            return !disposed && IsValidScreenContext && id != null && reader.TryGetReadyUpgradeGraph(out graph) &&
+                reader.TryReadAssignmentCounts(new[] { id }, out counts) && counts.TryGetValue(id, out count);
+        }
+
+        internal bool TryGetTrainingGraph(out UpgradeTreeAnalyzer graph)
+        { graph = null; return !disposed && reader.TryGetReadyUpgradeGraph(out graph); }
+
+        public AllocationValidationOperation BeginPresetCommit(PresetEditSession edit, out string issue)
+        {
+            CaptureConfirmedAllocations(); issue = null;
+            if (disposed || edit == null || edit.IsClosed || Presets.IsReadOnly) { issue = "EditSessionClosed"; return null; }
+            UpgradeTreeAnalyzer graph;
+            if (!IsValidScreenContext || !reader.TryGetReadyUpgradeGraph(out graph)) { issue = "AllocationCountsUnavailable"; return null; }
+            var configuration = new PlannerConfiguration(edit.Presets, edit.ActivePresetId);
+            issue = ConfigurationValidator.Validate(configuration);
+            if (issue != null) return null;
+            var ids = configuration.Presets.SelectMany(p => p.TrainingAllocations).Where(a => a.Count > 0).Select(a => a.SourceTroopId).Distinct(StringComparer.Ordinal).ToArray();
+            IReadOnlyDictionary<string, int> counts = new Dictionary<string, int>();
+            if (ids.Length > 0 && !reader.TryReadAssignmentCounts(ids, out counts)) { issue = "AllocationCountsUnavailable"; return null; }
+            return new AllocationValidationOperation(configuration, graph, counts);
+        }
+
+        public bool TryCommitPresetEdit(PresetEditSession edit, AllocationValidationOperation validation, out string issue)
         {
             CaptureConfirmedAllocations();
+            issue = "AllocationValidationChanged";
+            UpgradeTreeAnalyzer graph;
+            if (disposed || edit == null || validation == null || validation.IsDisposed || !validation.IsCompleted || validation.IssueCode != null ||
+                !IsValidScreenContext || !reader.TryGetReadyUpgradeGraph(out graph) ||
+                !validation.MatchesDraft(new PlannerConfiguration(edit.Presets, edit.ActivePresetId), graph)) return false;
+            IReadOnlyDictionary<string, int> counts;
+            var ids = validation.Counts.Keys.ToArray();
+            if (ids.Length > 0 && (!reader.TryReadAssignmentCounts(ids, out counts) ||
+                !validation.CountsMatch(counts)))
+            { issue = "AllocationCountsChanged"; return false; }
             if (!Presets.TryCommit(edit, out issue)) return false;
             ApplyActivePreset(); return true;
         }
