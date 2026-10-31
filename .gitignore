@@ -1,0 +1,46 @@
+# C# / Visual Studio / Rider
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build, test and release artifacts
+artifacts/
+dist/
+packages/
+TestResults/
+coverage/
+doc/
+*.trx
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+.local/
+
+# Local game paths, private configuration and copyrighted dependencies
+*.local.props
+*.local.targets
+*.local.json
+.env
+.env.*
+!.env.example
+Dependencies/
+GameReferences/
+*.dll
+*.exe
+*.pdb
+*.sav
+*.sav.*
+*.zip
+*.7z
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
