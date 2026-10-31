@@ -217,6 +217,52 @@ namespace TroopCompositionPlanner.Core.Tests
                 refresh.Tick(0); True(refresh.Result == null); refresh.Tick(0.2);
                 Equal("b", refresh.Result.Targets[0].TroopId); Equal(100, refresh.Result.Targets[0].Deficit.Value);
             });
+            Test("P01 background polling is lower frequency without losing dirty changes", () => {
+                var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(false); refresh.Tick(0);
+                source.MemberVersion++; refresh.NotifyChanged(); refresh.Tick(0.2); Equal(1, source.Probes);
+                refresh.Tick(1.8); Equal(2, source.Probes); Equal(2, source.Reads);
+            });
+            Test("P02 entering a screen shortens background wait without forcing stable data copies", () => {
+                var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(false); refresh.Tick(0);
+                refresh.SetForeground(true); refresh.Tick(0.2); Equal(2, source.Probes); Equal(1, source.Reads);
+                for (int i = 0; i < 1000; i++) { refresh.SetForeground(true); refresh.Tick(0); }
+                Equal(2, source.Probes); Equal(1, source.GraphReads);
+            });
+            Test("P03 screen transitions cannot defeat failure backoff", () => {
+                var source = new RefreshSource { ProbeAvailable = false }; var refresh = Coordinator(source); refresh.Tick(0);
+                for (int i = 0; i < 1000; i++) { refresh.SetForeground(false); refresh.SetForeground(true); refresh.Tick(0); }
+                Equal(1, source.Probes); refresh.Tick(1); Equal(2, source.Probes);
+            });
+            Test("P04 simulated idle frames keep graph and roster work constant", () => {
+                foreach (bool foreground in new[] { false, true }) {
+                    var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(foreground);
+                    refresh.Tick(0);
+                    for (int i = 0; i < 6000; i++) refresh.Tick(0.01);
+                    True(source.Probes <= (foreground ? 301 : 31)); Equal(1, source.Reads); Equal(1, source.GraphReads);
+                    refresh.Tick(3600); Equal(1, source.Reads); // No catch-up loop after a long pause.
+                }
+            });
+            Test("P05 repeated diagnostic code is throttled and recovers", () => {
+                var limiter = new DiagnosticRateLimiter(); True(limiter.ShouldWrite("Error", 0));
+                for (int i = 0; i < 10000; i++) True(!limiter.ShouldWrite("Error", 0));
+                True(!limiter.ShouldWrite("Error", 29)); True(limiter.ShouldWrite("Error", 30));
+            });
+            Test("P06 diagnostic output has a global limit across unique errors", () => {
+                var limiter = new DiagnosticRateLimiter(); int written = 0;
+                for (int i = 0; i < 1000; i++) if (limiter.ShouldWrite("Code" + i, 0)) written++;
+                Equal(20, written); True(limiter.ShouldWrite("NewCode", 30));
+            });
+            Test("P07 diagnostic key storage stays bounded", () => {
+                var limiter = new DiagnosticRateLimiter(); int written = 0;
+                for (int i = 0; i < 1000; i++) if (limiter.ShouldWrite("Unique" + i, i * 30)) written++;
+                Equal(64, written); True(limiter.ShouldWrite("Unique0", 30000));
+            });
+            Test("P08 diagnostic limiter rejects invalid clock readings", () => {
+                var limiter = new DiagnosticRateLimiter();
+                Throws<ArgumentException>(() => limiter.ShouldWrite("", 0));
+                Throws<ArgumentOutOfRangeException>(() => limiter.ShouldWrite("code", double.NaN));
+                Throws<ArgumentOutOfRangeException>(() => limiter.ShouldWrite("code", -1));
+            });
         }
     }
 }

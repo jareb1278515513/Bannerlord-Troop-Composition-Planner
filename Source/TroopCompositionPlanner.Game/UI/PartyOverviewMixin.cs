@@ -31,7 +31,8 @@ namespace TroopCompositionPlanner.Game.UI
                 if (!finalized && PlannerUiHost.IsActive(this))
                 {
                     Bind(PlannerUiHost.Session);
-                    session?.Refresh.NotifyChanged();
+                    // RefreshValues also runs for text/localization changes. Roster stamps, not this
+                    // generic callback, decide whether a copy/calculation is actually necessary.
                 }
             }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }

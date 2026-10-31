@@ -1,8 +1,10 @@
 using System;
+using System.Diagnostics;
 using Bannerlord.UIExtenderEx;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
+using TroopCompositionPlanner.Core.Refresh;
 using TroopCompositionPlanner.Game.GameIntegration;
 using TroopCompositionPlanner.Game.UI;
 
@@ -10,8 +12,15 @@ namespace TroopCompositionPlanner.Game
 {
     public sealed class PlannerLog : IPlannerLog
     {
-        public void Warning(string code, string detail) => Write(code + ": " + detail);
-        public void Error(string code, Exception exception) => Write(code + ": " + exception);
+        private static readonly DiagnosticRateLimiter Limiter = new DiagnosticRateLimiter();
+        private static readonly Stopwatch Clock = Stopwatch.StartNew();
+        private static readonly object Gate = new object();
+        private static bool Allow(string code)
+        {
+            lock (Gate) return Limiter.ShouldWrite(code, Clock.Elapsed.TotalSeconds);
+        }
+        public void Warning(string code, string detail) { if (Allow(code)) Write(code + ": " + detail); }
+        public void Error(string code, Exception exception) { if (Allow(code)) Write(code + ": " + exception); }
         private static void Write(string message)
         {
             try { TaleWorlds.Library.Debug.Print("[TroopCompositionPlanner] " + message, 0,

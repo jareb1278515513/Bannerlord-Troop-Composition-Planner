@@ -72,10 +72,20 @@ namespace TroopCompositionPlanner.Core.Refresh
         private double remaining;
         private int failures;
         private bool dirty = true;
+        private bool foreground = true;
         public CompositionPreset Preset { get; private set; }
         public CompositionResult Result { get; private set; }
         public PlannerRefreshStatus Status { get; private set; } = PlannerRefreshStatus.Waiting;
         public const double PollSeconds = 0.2;
+        public const double BackgroundPollSeconds = 2;
+
+        // Switching to the party screen may shorten the next probe, but cannot bypass failure backoff.
+        public void SetForeground(bool value)
+        {
+            if (Status == PlannerRefreshStatus.Disposed || foreground == value) return;
+            foreground = value;
+            if (value && failures == 0) remaining = Math.Min(remaining, PollSeconds);
+        }
 
         public PlannerRefreshCoordinator(IPlannerDataSource source, CompositionPreset preset, Action<Exception> onError)
         {
@@ -116,7 +126,7 @@ namespace TroopCompositionPlanner.Core.Refresh
                 throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
             remaining -= elapsedSeconds;
             if (remaining > 0) return;
-            remaining = PollSeconds;
+            remaining = foreground ? PollSeconds : BackgroundPollSeconds;
             long observedGeneration = generation;
             try
             {

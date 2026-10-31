@@ -22,6 +22,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             Refresh = new PlannerRefreshCoordinator(this,
                 new CompositionPreset("default", "{=tcp_default_preset}默认方案", new TroopTarget[0]),
                 exception => log.Error("RefreshFailed", exception));
+            Refresh.SetForeground(false);
         }
 
         // Only the active PartyVM attaches. An older finalizer cannot clear a newer screen.
@@ -30,13 +31,15 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             if (disposed) return;
             if (viewModel == null) throw new ArgumentNullException(nameof(viewModel));
             if (ReferenceEquals(screen, viewModel)) return;
-            screen = viewModel; IsValidScreenContext = false; Refresh.NotifyChanged();
+            screen = viewModel; IsValidScreenContext = false;
+            Refresh.SetForeground(true); Refresh.NotifyChanged();
         }
 
         public void DetachPartyScreen(PartyVM viewModel)
         {
             if (disposed || !ReferenceEquals(screen, viewModel)) return;
-            screen = null; IsValidScreenContext = false; Refresh.NotifyChanged();
+            screen = null; IsValidScreenContext = false;
+            Refresh.SetForeground(false); Refresh.NotifyChanged();
         }
 
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)

@@ -48,6 +48,10 @@ try {
     foreach ($name in @('OnRefresh','OnFinalize')) {
         if (-not ($mixin.Methods | Where-Object { $_.Name -eq $name -and $_.IsPublic -and $_.IsVirtual })) { throw "Mixin lifecycle method missing: $name" }
     }
+    $refreshMethod = $mixin.Methods | Where-Object { $_.Name -eq 'OnRefresh' }
+    if ($refreshMethod.Body.Instructions | Where-Object { [string]$_.Operand -like '*PlannerRefreshCoordinator::NotifyChanged*' }) {
+        throw 'Generic PartyVM refresh must not force a roster recalculation.'
+    }
     $hintAssembly = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $game 'bin/Win64_Shipping_Client/TaleWorlds.Core.ViewModelCollection.dll'))
     try {
         $hint = $hintAssembly.MainModule.Types | Where-Object { $_.Name -eq 'HintViewModel' }

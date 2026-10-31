@@ -114,8 +114,10 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 }
                 if (definitions.Count == 0) return false;
                 graph = new UpgradeTreeAnalyzer(definitions);
-                foreach (var diagnostic in graph.Diagnostics)
+                foreach (var diagnostic in graph.Diagnostics.Take(20))
                     log.Warning(diagnostic.Code, diagnostic.TroopId + " -> " + diagnostic.ReferencedId);
+                if (graph.Diagnostics.Count > 20)
+                    log.Warning("CatalogDiagnosticsTruncated", "Total=" + graph.Diagnostics.Count + "; first 20 considered for logging. Full diagnostics retained in result.");
                 return true;
             }
             catch (Exception exception) { log.Error("ReadTroopCatalogFailed", exception); return false; }
