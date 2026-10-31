@@ -6,16 +6,40 @@ using TroopCompositionPlanner.Core.Models;
 
 namespace TroopCompositionPlanner.Core.Calculations
 {
+    // Reuse target reachability until the preset or troop catalog changes.
+    public sealed class PreparedComposition
+    {
+        private readonly CompositionPreset preset;
+        private readonly UpgradeTreeAnalyzer graph;
+        private readonly TroopClassifier classifier;
+
+        public PreparedComposition(CompositionPreset preset, UpgradeTreeAnalyzer graph)
+        {
+            PresetValidator.RequireValid(preset);
+            this.preset = preset;
+            this.graph = graph ?? throw new ArgumentNullException(nameof(graph));
+            classifier = new TroopClassifier(graph, preset.Targets.Select(t => t.TroopId));
+        }
+
+        public CompositionResult Calculate(int gameLimit, RosterSnapshot members, RosterSnapshot prisoners)
+        {
+            return CompositionCalculator.CalculatePrepared(preset, gameLimit, members, prisoners, graph, classifier);
+        }
+    }
+
     public static class CompositionCalculator
     {
         public static CompositionResult Calculate(CompositionPreset preset, int gameLimit, RosterSnapshot members,
             RosterSnapshot prisoners, UpgradeTreeAnalyzer graph)
         {
-            PresetValidator.RequireValid(preset);
+            return new PreparedComposition(preset, graph).Calculate(gameLimit, members, prisoners);
+        }
+
+        internal static CompositionResult CalculatePrepared(CompositionPreset preset, int gameLimit, RosterSnapshot members,
+            RosterSnapshot prisoners, UpgradeTreeAnalyzer graph, TroopClassifier classifier)
+        {
             if (members == null) throw new ArgumentNullException(nameof(members));
             if (prisoners == null) throw new ArgumentNullException(nameof(prisoners));
-            if (graph == null) throw new ArgumentNullException(nameof(graph));
-            var classifier = new TroopClassifier(graph, preset.Targets.Select(t => t.TroopId));
             var classifiedMembers = members.Entries.Select(e => new ClassifiedRosterEntry(e,
                 classifier.Classify(e.TroopId, e.IsHero))).ToList();
             int heroes = classifiedMembers.Where(e => e.Classification.Status == TroopStatus.Hero).Sum(e => e.Entry.Count);

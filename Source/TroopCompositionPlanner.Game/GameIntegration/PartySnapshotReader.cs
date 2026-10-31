@@ -7,6 +7,7 @@ using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
+using TroopCompositionPlanner.Core.Refresh;
 
 namespace TroopCompositionPlanner.Game.GameIntegration
 {
@@ -36,10 +37,13 @@ namespace TroopCompositionPlanner.Game.GameIntegration
     }
 
     // Call on the game thread after campaign data is ready. No background tasks or roster writes.
-    // This assembly has no SubModule entry and is not deployed by build scripts.
+    // Build scripts never deploy this assembly.
     public sealed class PartySnapshotReader
     {
         private readonly IPlannerLog log;
+        private object probedContext;
+        private TroopRoster probedMembers, probedPrisoners;
+        private long contextIdentity, membersIdentity, prisonersIdentity;
         public PartySnapshotReader(IPlannerLog log)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
@@ -115,6 +119,60 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 return true;
             }
             catch (Exception exception) { log.Error("ReadTroopCatalogFailed", exception); return false; }
+        }
+
+        // Probe only references/counters; no enumeration or immutable roster copy here.
+        public bool TryProbe(PartyVM viewModel, out RosterStamp stamp)
+        {
+            stamp = null;
+            try
+            {
+                var main = MobileParty.MainParty;
+                if (main == null) return false;
+                TroopRoster members = main.MemberRoster, prisoners = main.PrisonRoster;
+                object context = main.Party;
+                if (viewModel != null)
+                {
+                    var logic = viewModel.PartyScreenLogic;
+                    if (logic == null) return false;
+                    bool left = ReferenceEquals(logic.LeftOwnerParty, main.Party);
+                    bool right = ReferenceEquals(logic.RightOwnerParty, main.Party);
+                    if (left == right) return false;
+                    int side = (int)(left ? PartyScreenLogic.PartyRosterSide.Left : PartyScreenLogic.PartyRosterSide.Right);
+                    if (logic.MemberRosters == null || logic.PrisonerRosters == null ||
+                        logic.MemberRosters.Length <= side || logic.PrisonerRosters.Length <= side) return false;
+                    members = logic.MemberRosters[side]; prisoners = logic.PrisonerRosters[side]; context = logic;
+                }
+                if (members == null || prisoners == null) return false;
+                if (!ReferenceEquals(probedContext, context)) { probedContext = context; contextIdentity++; }
+                if (!ReferenceEquals(probedMembers, members)) { probedMembers = members; membersIdentity++; }
+                if (!ReferenceEquals(probedPrisoners, prisoners)) { probedPrisoners = prisoners; prisonersIdentity++; }
+                stamp = new RosterStamp(contextIdentity, membersIdentity, prisonersIdentity, members.VersionNo, prisoners.VersionNo,
+                    members.TotalHeroes, main.Party.PartySizeLimit, viewModel != null);
+                return true;
+            }
+            catch (Exception exception) { log.Error("ProbeRosterFailed", exception); return false; }
+        }
+
+        public bool TryRead(PartyVM viewModel, RosterStamp expected, out PlannerSnapshot snapshot)
+        {
+            snapshot = null;
+            try
+            {
+                RosterStamp before, after;
+                if (expected == null || !TryProbe(viewModel, out before) || !expected.Equals(before)) return false;
+                var copy = new PlannerSnapshot(CopyRoster(probedMembers), CopyRoster(probedPrisoners));
+                if (!TryProbe(viewModel, out after) || !expected.Equals(after)) return false;
+                snapshot = copy;
+                return true;
+            }
+            catch (Exception exception) { log.Error("ReadRosterFailed", exception); return false; }
+        }
+
+        public void ClearContext()
+        {
+            probedContext = null; probedMembers = null; probedPrisoners = null;
+            contextIdentity++; membersIdentity++; prisonersIdentity++;
         }
 
         internal static RosterSnapshot CopyRoster(TroopRoster roster)

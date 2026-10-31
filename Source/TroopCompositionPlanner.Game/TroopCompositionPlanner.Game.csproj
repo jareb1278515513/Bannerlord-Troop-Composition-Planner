@@ -34,7 +34,8 @@
     <Reference Include="TaleWorlds.Library"><HintPath>$(GameBin)/TaleWorlds.Library.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="TaleWorlds.Localization"><HintPath>$(GameBin)/TaleWorlds.Localization.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(GameBin)/TaleWorlds.ObjectSystem.dll</HintPath><Private>False</Private></Reference>
-    <Compile Include="GameIntegration/**/*.cs" />
+    <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(GameBin)/TaleWorlds.MountAndBlade.dll</HintPath><Private>False</Private></Reference>
+    <Compile Include="GameIntegration/**/*.cs;SubModule.cs" />
     <ProjectReference Include="../TroopCompositionPlanner.Core/TroopCompositionPlanner.Core.csproj">
       <Project>{F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}</Project>
       <Name>TroopCompositionPlanner.Core</Name>
