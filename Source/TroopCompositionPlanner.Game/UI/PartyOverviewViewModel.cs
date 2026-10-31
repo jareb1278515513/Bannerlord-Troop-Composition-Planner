@@ -14,6 +14,8 @@ namespace TroopCompositionPlanner.Game.UI
         private string capacity = "", members = "", targets = "", deficit = "", free = "", uncertain = "", prisoners = "", status = "";
         private string scheme = "", soldiers = "", ratio = "", overflow = "";
         private string prisonerTypes = "", prisonerOther = "", prisonerReady = "";
+        private string configurationStatus = "";
+        [DataSourceProperty] public string ConfigurationStatusText { get => configurationStatus; set => SetText(ref configurationStatus, value, nameof(ConfigurationStatusText)); }
         [DataSourceProperty] public bool IsVisible { get => visible; set { if (visible == value) return; visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
         [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; TargetDetails.SetExpanded(value && IsVisible); OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ToggleText)); } }
         [DataSourceProperty] public TargetDetailsViewModel TargetDetails { get; } = new TargetDetailsViewModel();

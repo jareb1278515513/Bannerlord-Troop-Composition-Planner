@@ -19,7 +19,8 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Numerics" />
-    <Compile Include="Models/**/*.cs;Calculations/**/*.cs;Classification/**/*.cs;Refresh/**/*.cs;Presentation/**/*.cs" />
+    <Reference Include="System.Xml" />
+    <Compile Include="Models/**/*.cs;Calculations/**/*.cs;Classification/**/*.cs;Refresh/**/*.cs;Presentation/**/*.cs;Persistence/**/*.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)/Microsoft.CSharp.targets" />
 </Project>

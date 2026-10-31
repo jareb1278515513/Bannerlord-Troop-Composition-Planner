@@ -15,6 +15,7 @@ namespace TroopCompositionPlanner.Game.UI
         private CampaignPlannerSession session;
         private CompositionResult lastResult;
         private PlannerRefreshStatus lastStatus;
+        private long lastConfigurationRevision;
         private bool lastContext, initialized, finalized;
         [DataSourceProperty] public PartyOverviewViewModel TcpOverview { get; }
 
@@ -53,10 +54,15 @@ namespace TroopCompositionPlanner.Game.UI
             if (session == null || finalized) return;
             var refresh = session.Refresh;
             bool context = session.IsValidScreenContext;
-            if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context) return;
+            if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context &&
+                lastConfigurationRevision == session.Presets.Revision) return;
             TcpOverview.Update(refresh.Result, refresh.Preset, refresh.Status, context);
+            TcpOverview.ConfigurationStatusText = session.Presets.IssueCode == null ? "" :
+                PlannerText.Get(session.Presets.IssueCode == "ConfigurationLoadFailed" || session.Presets.IssueCode == "ConfigurationCaptureFailed"
+                    ? "configuration_unavailable" : "configuration_preserved");
             MemberStatusHost.Publish(ViewModel, session);
-            lastResult = refresh.Result; lastStatus = refresh.Status; lastContext = context; initialized = true;
+            lastResult = refresh.Result; lastStatus = refresh.Status; lastContext = context;
+            lastConfigurationRevision = session.Presets.Revision; initialized = true;
         }
 
         public override void OnFinalize()

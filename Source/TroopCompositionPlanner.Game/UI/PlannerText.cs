@@ -14,6 +14,8 @@ namespace TroopCompositionPlanner.Game.UI
             ["unavailable"] = "编制数据暂不可用，请稍候。",
             ["incomplete"] = "部分兵种数据无法核验，相关汇总显示“无法核验”。",
             ["unknown"] = "无法核验",
+            ["configuration_preserved"] = "方案数据损坏或格式不受支持，已保留原始数据并暂停编辑；当前使用临时空方案。",
+            ["configuration_unavailable"] = "方案数据读取或同步失败，已暂停编辑及方案写入。请保留原存档并检查日志。",
             ["scheme"] = "当前方案：{NAME}",
             ["capacity"] = "规划容量 {PLAN} / 游戏上限 {LIMIT}",
             ["members"] = "成员 {MEMBERS} / 英雄 {HEROES} / 伤兵 {WOUNDED}",

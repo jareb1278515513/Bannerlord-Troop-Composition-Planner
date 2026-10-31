@@ -5,27 +5,72 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Refresh;
+using TroopCompositionPlanner.Core.Persistence;
 
 namespace TroopCompositionPlanner.Game.GameIntegration
 {
     public sealed class CampaignPlannerSession : IDisposable, IPlannerDataSource, IPlannerStagedCatalogSource
     {
         private readonly PartySnapshotReader reader;
+        private readonly IPlannerLog log;
+        private CompositionPreset observedRuntimePreset;
         private PartyVM screen;
         private bool disposed;
         public PlannerRefreshCoordinator Refresh { get; }
+        public PresetRepository Presets { get; }
         public bool IsValidScreenContext { get; private set; }
 
         public CampaignPlannerSession(IPlannerLog log)
         {
             if (log == null) throw new ArgumentNullException(nameof(log));
+            this.log = log;
             reader = new PartySnapshotReader(log);
-            // Until stage 5 supplies a repository, use an empty in-memory plan only.
-            Refresh = new PlannerRefreshCoordinator(this,
-                new CompositionPreset("default", "{=tcp_default_preset}默认方案", new TroopTarget[0]),
+            Presets = new PresetRepository();
+            observedRuntimePreset = Presets.Configuration.ActivePreset;
+            Refresh = new PlannerRefreshCoordinator(this, observedRuntimePreset,
                 exception => log.Error("RefreshFailed", exception));
             Refresh.SetForeground(false);
         }
+
+        public void Tick(float elapsedSeconds)
+        {
+            if (disposed) return;
+            Refresh.Tick(elapsedSeconds); CaptureConfirmedAllocations();
+        }
+
+        private void CaptureConfirmedAllocations()
+        {
+            if (disposed || ReferenceEquals(observedRuntimePreset, Refresh.Preset)) return;
+            string issue;
+            if (!Presets.IsReadOnly && !Presets.TryCaptureConfirmedPreset(Refresh.Preset, out issue))
+            {
+                Presets.MarkCaptureFailed();
+                log.Error("ConfigurationCaptureFailed", new InvalidOperationException(issue));
+            }
+            observedRuntimePreset = Refresh.Preset;
+        }
+
+        public PresetEditSession BeginPresetEdit()
+        { CaptureConfirmedAllocations(); return Presets.BeginEdit(); }
+
+        public bool TryCommitPresetEdit(PresetEditSession edit, out string issue)
+        {
+            CaptureConfirmedAllocations();
+            if (!Presets.TryCommit(edit, out issue)) return false;
+            ApplyActivePreset(); return true;
+        }
+
+        public void LoadConfiguration(string payload)
+        { if (disposed) return; Presets.Load(payload); ApplyActivePreset(); }
+
+        public void ConfigurationLoadFailed()
+        { if (disposed) return; Presets.MarkLoadFailed(); ApplyActivePreset(); }
+
+        public bool TryPrepareSave(out string payload)
+        { CaptureConfirmedAllocations(); return Presets.TryGetSavePayload(out payload); }
+
+        private void ApplyActivePreset()
+        { observedRuntimePreset = Presets.Configuration.ActivePreset; Refresh.SetPreset(observedRuntimePreset); }
 
         // Only the active PartyVM attaches. An older finalizer cannot clear a newer screen.
         public void AttachPartyScreen(PartyVM viewModel)
@@ -112,7 +157,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             if (disposed) return;
             disposed = true; screen = null; IsValidScreenContext = false;
             try { reader.ClearContext(); }
-            finally { Refresh.Dispose(); }
+            finally { try { Refresh.Dispose(); } finally { Presets.Dispose(); observedRuntimePreset = null; } }
         }
     }
 }

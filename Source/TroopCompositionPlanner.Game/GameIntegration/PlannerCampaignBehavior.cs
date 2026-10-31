@@ -45,8 +45,8 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             catch (Exception exception) { Dispose(); log.Error("RegisterEventsFailed", exception); }
         }
 
-        // Persistence is deliberately absent until stage 5. No campaign payload is written.
-        public override void SyncData(IDataStore dataStore) { }
+        public override void SyncData(IDataStore dataStore)
+        { if (!disposed) PlannerConfigurationStore.Sync(dataStore, Session, log); }
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
@@ -77,7 +77,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         // Application tick also runs while the party screen pauses campaign time.
         public void Tick(float elapsedSeconds)
         {
-            if (!disposed && ready && ReferenceEquals(Campaign.Current, campaign)) Session.Refresh.Tick(elapsedSeconds);
+            if (!disposed && ready && ReferenceEquals(Campaign.Current, campaign)) Session.Tick(elapsedSeconds);
         }
 
         public void Dispose()

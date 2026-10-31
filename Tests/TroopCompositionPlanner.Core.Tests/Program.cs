@@ -36,6 +36,7 @@ namespace TroopCompositionPlanner.Core.Tests
             RegisterTargetDetailsTests();
             RegisterMemberStatusTests();
             RegisterPrisonerStatusTests();
+            RegisterPersistenceTests();
             RegisterPerformanceTests();
             int failed = 0;
             var watch = Stopwatch.StartNew();
