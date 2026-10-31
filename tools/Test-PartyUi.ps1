@@ -182,6 +182,8 @@ try {
     $detailUpdate = $detailRow.Methods | Where-Object Name -eq 'Update'
     if (-not ($detailUpdate.Body.Instructions | Where-Object { [string]$_.Operand -match 'TargetDetailRow::get_ActualCount' })) { throw 'Actual count must include the effective low-tier training count.' }
     $commands = @($fragment.SelectNodes('//ButtonWidget') | ForEach-Object { $_.GetAttribute('Command.Click') })
+    $actions=$fragment.SelectSingleNode('//*[@Id="TcpOverviewActions" and @StackLayout.LayoutMethod="HorizontalLeftToRight"]/Children')
+    if (-not $actions -or $actions.SelectNodes('./*[@WidthSizePolicy="StretchToParent"]').Count -ne 2 -or $actions.SelectNodes('./ButtonWidget[@Command.Click="ExecuteToggle"]').Count -ne 1 -or $actions.SelectNodes('./Widget[@DataSource="{Editor}"]/Children/ButtonWidget[@Command.Click="ExecuteOpen"]').Count -ne 1) { throw 'Details and settings must share one row with equal stretch widths.' }
     if (@(Compare-Object $commands @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen')).Count -ne 0 -or $fragment.SelectNodes('//EditableTextWidget').Count -ne 0) { throw 'Party sidebar must contain only overview and configuration entry.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
     Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'

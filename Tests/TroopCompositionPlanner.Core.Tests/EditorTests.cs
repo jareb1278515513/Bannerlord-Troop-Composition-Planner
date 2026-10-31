@@ -12,6 +12,38 @@ namespace TroopCompositionPlanner.Core.Tests
         private static PresetEditingModel Editor(PresetEditSession draft) => new PresetEditingModel(draft, CultureInfo.InvariantCulture);
         private static void RegisterEditorTests()
         {
+            Test("ED17 direct stable-id selection preserves renamed drafts with duplicate names", () => {
+                using (var r = new PresetRepository()) { var draft = r.BeginEdit(); var e = Editor(draft); string issue;
+                    e.Name = "同名"; True(e.TryAddTarget("custom", out issue)); e.Targets[0].PercentageText = "25";
+                    True(e.TryCreate("同名", false, out issue)); string second = e.SelectedPresetId;
+                    True(e.TryCreate("第三套", false, out issue)); string third = e.SelectedPresetId;
+                    True(e.TrySelect("default", out issue)); e.Name = "守城方案"; Equal("25", e.Targets[0].PercentageText); e.Targets[0].PercentageText = "12.5";
+                    True(e.TrySelect(third, out issue)); Equal("第三套", e.Name); Equal(0, e.Targets.Count);
+                    True(e.TrySelect(second, out issue)); Equal("同名", e.Name);
+                    True(e.TrySelect("default", out issue)); Equal("守城方案", e.Name); Equal("12.5", e.Targets[0].PercentageText);
+                    True(e.TryFlush(out issue)); Commit(r, draft); Equal("守城方案", r.Configuration.ActivePreset.Name); Equal(12.5m, r.Configuration.ActivePreset.Targets[0].Percentage);
+                }
+            });
+            Test("ED18 direct selection rejects invalid input without losing rename or changing active preset", () => {
+                using (var r = new PresetRepository()) { var draft = r.BeginEdit(); var e = Editor(draft); string issue;
+                    True(e.TryCreate("second", false, out issue)); string second = e.SelectedPresetId;
+                    e.Name = "未完成改名"; True(e.TryAddTarget("custom", out issue)); e.Targets[0].PercentageText = ".";
+                    True(!e.TrySelect("default", out issue)); Equal("InvalidPercentageText", issue);
+                    Equal(second, e.SelectedPresetId); Equal("未完成改名", e.Name); Equal(".", e.Targets[0].PercentageText);
+                    Equal("default", r.Configuration.ActivePresetId);
+                    e.Targets[0].PercentageText = "25"; True(e.TrySelect("default", out issue)); e.Cancel();
+                    Equal(1, r.Configuration.Presets.Count);
+                }
+            });
+            Test("ED19 missing deleted or closed preset selection cannot flush the current draft", () => {
+                using (var r = new PresetRepository()) { var draft = r.BeginEdit(); var e = Editor(draft); string issue;
+                    e.Name = "draft only"; var before = draft.Presets[0];
+                    True(!e.TrySelect("missing", out issue)); Equal("PresetNotFound", issue); True(ReferenceEquals(before, draft.Presets[0]));
+                    True(e.TryCreate("second", false, out issue)); string deleted = e.SelectedPresetId; True(e.TryDelete(out issue));
+                    True(!e.TrySelect(deleted, out issue)); Equal("PresetNotFound", issue);
+                    e.Cancel(); True(!e.TrySelect("default", out issue)); Equal("EditSessionClosed", issue);
+                }
+            });
             Test("ED01 raw incomplete input never mutates saved configuration", () => {
                 using (var r = AssignedRepository(10)) { var e = Editor(r.BeginEdit()); var before = r.Configuration;
                     e.Targets[0].PercentageText = "."; string issue; PresetQuotaPreview p;

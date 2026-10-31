@@ -3,6 +3,17 @@ using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.UI
 {
+    public sealed class ConfigurationPresetRow : ViewModel
+    {
+        private PresetEditorViewModel owner;
+        private readonly string id;
+        internal ConfigurationPresetRow(PresetEditorViewModel owner, string id, string name) { this.owner = owner; this.id = id; NameText = name; }
+        [DataSourceProperty] public string NameText { get; }
+        [DataSourceProperty] public bool CanSelect => owner != null && owner.IsEditable;
+        public void ExecuteSelect() { owner?.SelectPreset(id); }
+        internal void Refresh() { OnPropertyChanged(nameof(CanSelect)); }
+        public override void OnFinalize() { owner = null; base.OnFinalize(); }
+    }
     public sealed class ConfigurationTargetRow : ViewModel
     {
         private PresetEditorViewModel owner;

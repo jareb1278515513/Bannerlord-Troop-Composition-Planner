@@ -29,7 +29,10 @@ try {
     $tick=Instructions $editor 'Tick'
     Require ($tick -match 'TroopSearchOperation::Advance' -and $tick -match 'AllocationValidationOperation::Advance') 'Search/save validation is not staged.'
     Require ($tick -notmatch 'TryReadMainParty|TryReadPartyScreen|CompositionCalculator|ConfigurationCodec|UpgradeTreeAnalyzer::.ctor') 'Stable page work performs full game work.'
-    foreach($name in @('BuildTargetRows','BuildSearchRows')){
+    Require ($tick -match 'IsSelectableSoldier') 'Search catalog must filter non-soldier NPCs before adding entries.'
+    $soldierFilter=Instructions $editor 'IsSelectableSoldier'
+    foreach($getter in @('get_IsHero','get_IsTemplate','get_IsChildTemplate','get_IsSoldier','get_Occupation')) { Require ($soldierFilter -match $getter) 'Soldier catalog filter is missing native eligibility checks.' }
+    foreach($name in @('BuildTargetRows','BuildSearchRows','BuildPresetRows')){
         $body=Instructions $editor $name
         Require ($body -match 'get_VisibleCount' -and $body -match 'get_Start') 'Rows must be limited to the current page.'
     }
@@ -41,7 +44,7 @@ try {
     function Check-Node($node,$scope){
         $current=$scope
         if($node.HasAttribute('DataSource')){
-            $binding=$node.GetAttribute('DataSource'); Require ($binding -match '^\{(Training|TargetRows|SearchRows)\}$') 'Unexpected movie data source.'
+            $binding=$node.GetAttribute('DataSource'); Require ($binding -match '^\{(Training|TargetRows|SearchRows|PresetRows)\}$') 'Unexpected movie data source.'
             $name=$Matches[1]; $p=$scope.Properties | Where-Object Name -ceq $name
             Require ($p -and @($p.CustomAttributes | Where-Object {$_.AttributeType.Name -eq 'DataSourceProperty'}).Count) 'Missing nested binding metadata.'
             $type=if($name -eq 'Training'){$p.PropertyType.FullName}else{$p.PropertyType.GenericArguments[0].FullName}
@@ -62,7 +65,22 @@ try {
     Require ($xml.SelectNodes('//ListPanel[@DataSource="{SearchRows}"]/ItemTemplate/ButtonWidget[@Command.Click="ExecuteSelect"]').Count -eq 1) 'Search results must be directly selectable.'
     Require ($xml.SelectNodes('//ListPanel[@DataSource="{TargetRows}"]//EditableTextWidget[@Text="@PercentageText"]').Count -eq 1) 'Ratios must be editable per target row.'
     Require ($xml.SelectNodes('//EditableTextWidget[@Text="@QueryText" and @MaxLength="128"]').Count -eq 1) 'Name search input missing.'
+    $searchInput=$xml.SelectSingleNode('//BrushWidget[@Id="TroopSearchInput" and @Brush="SaveLoad.Search.Button" and @SuggestedHeight="55"]/Children/EditableTextWidget[@Id="TroopSearchText"]')
+    Require ($searchInput -and $searchInput.WidthSizePolicy -eq 'StretchToParent' -and $searchInput.HeightSizePolicy -eq 'StretchToParent') 'Search must use the native visible input frame with a full-size editable child.'
+    Require ($searchInput.DefaultSearchText -ceq '@SearchPlaceholderText' -and $searchInput.Text -ceq '@QueryText' -and $searchInput.IsEnabled -ceq '@IsEditable') 'Search placeholder/edit binding missing.'
+    Require ($searchInput.IsFocusable -ceq 'true' -and $searchInput.DoNotAcceptEvents -ceq 'false') 'Search must accept clicks and focus.'
+    foreach($margin in @('MarginLeft','MarginRight','MarginTop','MarginBottom')) { Require ($searchInput.GetAttribute($margin) -ceq '10') 'Search input must keep native text/cursor padding.' }
+    $textCatalog=$assembly.MainModule.Types | Where-Object Name -eq 'PlannerText'
+    $catalogInstructions=Instructions $textCatalog '.cctor'
+    Require ($catalogInstructions -match '选择兵种' -and $catalogInstructions -notmatch '[▾▼]') 'Dropdown label must not contain unsupported arrow glyphs.'
     Require ($xml.SelectNodes('//*[@Command.Click="ExecuteNextTarget" or @Command.Click="ExecuteNextMatch"]').Count -eq 0) 'One-at-a-time troop navigation must not return.'
+    Require ($xml.SelectNodes('//ListPanel[@DataSource="{PresetRows}"]/ItemTemplate/ButtonWidget[@Command.Click="ExecuteSelect"]').Count -eq 1) 'Presets must be directly selectable by name.'
+    Require ($xml.SelectNodes('//*[@Command.Click="ExecutePresetList"]').Count -eq 1 -and $xml.SelectNodes('//*[@Command.Click="ExecuteNextPreset"]').Count -eq 0) 'Preset selection must not require cycling.'
+    $nameInput=$xml.SelectSingleNode('//BrushWidget[@Id="PresetNameInput" and @Brush="SaveLoad.Search.Button"]/Children/EditableTextWidget[@Text="@NameText"]')
+    Require ($nameInput -and $nameInput.IsFocusable -ceq 'true' -and $nameInput.DoNotAcceptEvents -ceq 'false' -and $nameInput.DefaultSearchText -ceq '@NameLabel') 'Preset rename needs a visible focusable native input.'
+    $selectionMethods=@($editor.Methods) + @($editor.NestedTypes | ForEach-Object { $_.Methods })
+    $selectionBody=($selectionMethods | Where-Object HasBody | ForEach-Object { $_.Body.Instructions | ForEach-Object { [string]$_.Operand } }) -join "`n"
+    Require ($selectionBody -match 'PresetEditingModel::TrySelect\(System.String') 'Preset choice must use the transactional stable-id model entry.'
     Require ($xml.SelectNodes('//*[@Command.Click="ExecuteCancel" and @IsEnabled]').Count -eq 0) 'Cancel cannot be disabled during validation.'
     Require ($xml.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -eq 0) 'Configuration must not accept troop transfers.'
     Write-Output 'PASS: deferred full-page layer, unchanged native screen stack, input ownership/cleanup, bounded dropdown/target lists, scoped writable bindings and staged transactions. Actual rendering/input remain unverified.'

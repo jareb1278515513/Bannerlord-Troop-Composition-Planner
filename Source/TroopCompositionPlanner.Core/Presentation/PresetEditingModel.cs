@@ -145,6 +145,12 @@ namespace TroopCompositionPlanner.Core.Presentation
             int next = (position + Math.Sign(offset) + edit.Presets.Count) % edit.Presets.Count;
             edit.SetActive(edit.Presets[next].Id); ReadSelected(); return true;
         }
+        public bool TrySelect(string id, out string issue)
+        {
+            issue = IsClosed ? "EditSessionClosed" : !edit.Presets.Any(p => p.Id == id) ? "PresetNotFound" : null;
+            if (issue != null || !TryFlush(out issue)) return false;
+            edit.SetActive(id); ReadSelected(); return true;
+        }
         public bool TryCreate(string name, bool duplicate, out string issue)
         {
             if (!TryFlush(out issue)) return false;

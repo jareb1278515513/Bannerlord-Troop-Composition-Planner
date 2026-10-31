@@ -25,6 +25,8 @@ namespace TroopCompositionPlanner.Game.UI
         private long commitRevision;
         private ConfigurationScreen page;
         private readonly EditorPageWindow targetWindow = new EditorPageWindow(), searchWindow = new EditorPageWindow();
+        private readonly EditorPageWindow presetWindow = new EditorPageWindow();
+        private bool presetListOpen;
         private PresetQuotaPreview latestPreview;
         private bool dropdownOpen = true;
         private string pageError = "";
@@ -32,6 +34,33 @@ namespace TroopCompositionPlanner.Game.UI
         internal void ReportPageFailure() { Close(); pageError = PlannerText.Get("page_open_failed"); OnPropertyChanged(nameof(PageErrorText)); }
         [DataSourceProperty] public MBBindingList<ConfigurationTargetRow> TargetRows { get; } = new MBBindingList<ConfigurationTargetRow>();
         [DataSourceProperty] public MBBindingList<ConfigurationSearchRow> SearchRows { get; } = new MBBindingList<ConfigurationSearchRow>();
+        [DataSourceProperty] public MBBindingList<ConfigurationPresetRow> PresetRows { get; } = new MBBindingList<ConfigurationPresetRow>();
+        [DataSourceProperty] public bool IsPresetListOpen => IsOpen && presetListOpen;
+        [DataSourceProperty] public string SelectPresetText => PlannerText.Get("page_select_preset");
+        [DataSourceProperty] public string PresetPageText => PlannerText.Get("page_preset_number", "PAGE", presetWindow.PageCount == 0 ? 0 : presetWindow.PageIndex + 1, "PAGES", presetWindow.PageCount);
+        [DataSourceProperty] public bool CanPreviousPreset => IsEditable && presetWindow.CanPrevious;
+        [DataSourceProperty] public bool CanNextPreset => IsEditable && presetWindow.CanNext;
+        public void ExecutePresetList() => Guard(() => { if (!IsOpen) return; presetListOpen = !presetListOpen; BuildPresetRows(); });
+        public void ExecuteClosePresetList() => Guard(() => { presetListOpen = false; BuildPresetRows(); });
+        public void ExecutePreviousPresetPage() => Guard(() => { if (presetWindow.Move(-1)) BuildPresetRows(); });
+        public void ExecuteNextPresetPage() => Guard(() => { if (presetWindow.Move(1)) BuildPresetRows(); });
+        internal void SelectPreset(string id) => Guard(() => {
+            if (!IsOpen || !presetListOpen) return; string issue;
+            if (!model.TrySelect(id, out issue)) { Error(issue); return; }
+            presetListOpen = false; selectedTarget = 0; trainingMode = false; targetWindow.SetCount(0, true);
+            Changed(); RefreshBindings();
+        });
+        private void BuildPresetRows()
+        {
+            foreach (var row in PresetRows) row.OnFinalize(); PresetRows.Clear();
+            presetWindow.SetCount(edit?.Presets.Count ?? 0);
+            if (IsPresetListOpen) for (int i = 0; i < presetWindow.VisibleCount; i++) {
+                var preset = edit.Presets[presetWindow.Start + i]; bool selected = preset.Id == model.SelectedPresetId;
+                string name = new TextObject((selected ? model.Name : preset.Name) ?? "").ToString();
+                PresetRows.Add(new ConfigurationPresetRow(this, preset.Id, selected ? PlannerText.Get("page_current_preset", "NAME", name) : name));
+            }
+            foreach (string property in new[] { nameof(IsPresetListOpen), nameof(PresetPageText), nameof(CanPreviousPreset), nameof(CanNextPreset) }) OnPropertyChanged(property);
+        }
         [DataSourceProperty] public bool IsDropdownOpen => IsOpen && dropdownOpen;
         [DataSourceProperty] public string PageTitle => PlannerText.Get("page_title");
         [DataSourceProperty] public string HelpText => PlannerText.Get("page_help");
@@ -111,6 +140,7 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public string NameLabel => PlannerText.Get("editor_name");
         [DataSourceProperty] public string CapacityLabel => PlannerText.Get("editor_capacity");
         [DataSourceProperty] public string SearchLabel => PlannerText.Get("editor_search");
+        [DataSourceProperty] public string SearchPlaceholderText => PlannerText.Get("editor_search_placeholder");
         [DataSourceProperty] public string RatioLabel => PlannerText.Get("editor_ratio");
         [DataSourceProperty] public string SaveText => PlannerText.Get("editor_save");
         [DataSourceProperty] public string CancelText => PlannerText.Get("editor_cancel");
@@ -244,7 +274,7 @@ namespace TroopCompositionPlanner.Game.UI
                 {
                     if (!catalogReader.MoveNext()) { catalogReader.Dispose(); catalogReader = null; OnPropertyChanged(nameof(TargetText)); foreach (var row in TargetRows) row.Refresh(); break; }
                     var troop = catalogReader.Current;
-                    if (troop == null || troop.IsHero || string.IsNullOrWhiteSpace(troop.StringId)) continue;
+                    if (!IsSelectableSoldier(troop) || string.IsNullOrWhiteSpace(troop.StringId)) continue;
                     if (names.ContainsKey(troop.StringId)) continue;
                     string name = troop.StringId;
                     try { name = troop.Name?.ToString(); }
@@ -276,17 +306,25 @@ namespace TroopCompositionPlanner.Game.UI
             OnPropertyChanged(nameof(PreviewText));
             foreach (var row in TargetRows) row.Refresh();
         }
+        private static bool IsSelectableSoldier(CharacterObject troop)
+        {
+            if (troop == null || troop.IsHero || troop.IsTemplate || troop.IsChildTemplate) return false;
+            // Native IsSoldier only recognizes an occupation containing "soldier".
+            // Keep recruitable military occupations too, without admitting scene guards/civilians.
+            return troop.IsSoldier || troop.Occupation == Occupation.Mercenary
+                || troop.Occupation == Occupation.Bandit || troop.Occupation == Occupation.CaravanGuard;
+        }
         private void Error(string issue) { status = PlannerText.EditorError(issue); OnPropertyChanged(nameof(StatusText)); }
         private void RefreshBindings()
-        { Training.Configure(session, model, Target?.TroopId); latestPreview = null; BuildTargetRows(); foreach (var row in SearchRows) row.Refresh(); foreach (string property in new[] { nameof(IsOpen), nameof(IsEditable), nameof(IsManualCapacityEditable), nameof(ShowBasic), nameof(ShowTraining), nameof(TrainingToggleText), nameof(NameText), nameof(CapacityText), nameof(RatioText), nameof(QueryText), nameof(TargetText), nameof(MatchText), nameof(ModeText), nameof(StatusText), nameof(PreviewText) }) OnPropertyChanged(property); VisibilityChanged?.Invoke(); }
-        private void RefreshRowState() { foreach (var row in TargetRows) row.Refresh(); foreach (var row in SearchRows) row.Refresh(); OnPropertyChanged(nameof(IsManualCapacityEditable)); NotifyPages(); }
+        { Training.Configure(session, model, Target?.TroopId); latestPreview = null; BuildTargetRows(); BuildPresetRows(); foreach (var row in SearchRows) row.Refresh(); foreach (string property in new[] { nameof(IsOpen), nameof(IsEditable), nameof(IsManualCapacityEditable), nameof(ShowBasic), nameof(ShowTraining), nameof(TrainingToggleText), nameof(NameText), nameof(CapacityText), nameof(RatioText), nameof(QueryText), nameof(TargetText), nameof(MatchText), nameof(ModeText), nameof(StatusText), nameof(PreviewText) }) OnPropertyChanged(property); VisibilityChanged?.Invoke(); }
+        private void RefreshRowState() { foreach (var row in TargetRows) row.Refresh(); foreach (var row in SearchRows) row.Refresh(); foreach (var row in PresetRows) row.Refresh(); OnPropertyChanged(nameof(IsManualCapacityEditable)); OnPropertyChanged(nameof(CanPreviousPreset)); OnPropertyChanged(nameof(CanNextPreset)); NotifyPages(); }
         internal void PageFinalized(ConfigurationScreen ended) { if (!ReferenceEquals(page, ended)) return; page = null; Close(); }
         private void Close()
         {
             var previousPage = page; page = null;
             commitJob?.Dispose(); commitJob = null; Training.Clear(); model?.Cancel(); model = null; edit = null; search?.Dispose(); search = null;
             catalogReader?.Dispose(); catalogReader = null; catalog = null; names = null; deletePending = false;
-            status = preview = ""; RefreshBindings(); OnPropertyChanged(nameof(CanOpen));
+            presetListOpen = false; presetWindow.SetCount(0, true); status = preview = ""; RefreshBindings(); OnPropertyChanged(nameof(CanOpen));
             latestPreview = null; BuildSearchRows(); targetWindow.SetCount(0, true); searchWindow.SetCount(0, true); dropdownOpen = true;
             previousPage?.CloseFromEditor();
         }

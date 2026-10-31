@@ -36,7 +36,9 @@ namespace TroopCompositionPlanner.Game.UI
                     layer.IsFocusLayer = true; owner.AddLayer(layer); ScreenManager.TrySetFocus(layer);
                     new PlannerLog().Warning("ConfigurationLayerOpened", "Attached to current screen; no screen stack change.");
                 }
-                if (layer != null && ReferenceEquals(ScreenManager.FocusedLayer, layer) && layer.Input.IsKeyReleased(InputKey.Escape)) editor.ExecuteCancel();
+                if (layer != null && ReferenceEquals(ScreenManager.FocusedLayer, layer) && layer.Input.IsKeyReleased(InputKey.Escape)) {
+                    if (editor.IsPresetListOpen) editor.ExecuteClosePresetList(); else editor.ExecuteCancel();
+                }
             } catch (Exception exception) {
                 var failedEditor = editor; lifecycle.Fail(); Release();
                 failedEditor?.ReportPageFailure(); new PlannerLog().Error("ConfigurationLayerFailed", exception); return true;
