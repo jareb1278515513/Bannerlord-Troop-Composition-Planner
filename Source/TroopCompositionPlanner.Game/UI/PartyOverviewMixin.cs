@@ -45,6 +45,7 @@ namespace TroopCompositionPlanner.Game.UI
             if (finalized || ReferenceEquals(session, next)) return;
             session?.DetachPartyScreen(ViewModel);
             session = next; initialized = false;
+            TcpOverview.Editor.Bind(next);
             TcpOverview.Hide(); session?.AttachPartyScreen(ViewModel);
             MemberStatusHost.Bind(ViewModel, next);
         }
@@ -52,6 +53,7 @@ namespace TroopCompositionPlanner.Game.UI
         internal void Update()
         {
             if (session == null || finalized) return;
+            TcpOverview.Editor.Tick();
             var refresh = session.Refresh;
             bool context = session.IsValidScreenContext;
             if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context &&

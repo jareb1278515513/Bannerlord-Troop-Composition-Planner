@@ -10,6 +10,9 @@ namespace TroopCompositionPlanner.Game.UI
 {
     public sealed class PartyOverviewViewModel : ViewModel
     {
+        [DataSourceProperty] public PresetEditorViewModel Editor { get; } = new PresetEditorViewModel();
+        public PartyOverviewViewModel() { Editor.VisibilityChanged = () => OnPropertyChanged(nameof(ShowOverviewDetails)); }
+        [DataSourceProperty] public bool ShowOverviewDetails => IsExpanded && !Editor.IsOpen;
         private bool visible, expanded;
         private string capacity = "", members = "", targets = "", deficit = "", free = "", uncertain = "", prisoners = "", status = "";
         private string scheme = "", soldiers = "", ratio = "", overflow = "";
@@ -17,7 +20,7 @@ namespace TroopCompositionPlanner.Game.UI
         private string configurationStatus = "";
         [DataSourceProperty] public string ConfigurationStatusText { get => configurationStatus; set => SetText(ref configurationStatus, value, nameof(ConfigurationStatusText)); }
         [DataSourceProperty] public bool IsVisible { get => visible; set { if (visible == value) return; visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
-        [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; TargetDetails.SetExpanded(value && IsVisible); OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ToggleText)); } }
+        [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; TargetDetails.SetExpanded(value && IsVisible); OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ShowOverviewDetails)); OnPropertyChanged(nameof(ToggleText)); } }
         [DataSourceProperty] public TargetDetailsViewModel TargetDetails { get; } = new TargetDetailsViewModel();
         [DataSourceProperty] public string ToggleText => PlannerText.Get(IsExpanded ? "close" : "title");
         [DataSourceProperty] public string SchemeText { get => scheme; set => SetText(ref scheme, value, nameof(SchemeText)); }
@@ -41,6 +44,7 @@ namespace TroopCompositionPlanner.Game.UI
 
         internal void Update(CompositionResult result, CompositionPreset preset, PlannerRefreshStatus state, bool validContext)
         {
+            Editor.SetContext(validContext ? result : null);
             IsVisible = validContext;
             if (!validContext) TargetDetails.SetExpanded(false);
             TargetDetails.SetResult(result);
@@ -85,6 +89,6 @@ namespace TroopCompositionPlanner.Game.UI
         }
 
         public override void OnFinalize()
-        { try { TargetDetails.OnFinalize(); Hint.ExecuteEndHint(); } finally { base.OnFinalize(); } }
+        { try { Editor.OnFinalize(); TargetDetails.OnFinalize(); Hint.ExecuteEndHint(); } finally { base.OnFinalize(); } }
     }
 }

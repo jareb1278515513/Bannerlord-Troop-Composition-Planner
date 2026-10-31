@@ -9,6 +9,46 @@ namespace TroopCompositionPlanner.Game.UI
         private static readonly Dictionary<string, string> Defaults = new Dictionary<string, string>
         {
             ["title"] = "编制概览",
+            ["editor_open"] = "编制设置",
+            ["editor_name"] = "方案名称（修改后保存即重命名）",
+            ["editor_capacity"] = "手动容量（普通兵名额会扣除英雄）",
+            ["editor_search"] = "搜索兵种名称或内部ID",
+            ["editor_ratio"] = "当前目标比例（%）",
+            ["editor_save"] = "保存并使用",
+            ["editor_cancel"] = "取消",
+            ["editor_new"] = "新建方案",
+            ["editor_copy"] = "复制方案",
+            ["editor_delete"] = "删除方案",
+            ["editor_confirm_delete"] = "确认删除方案",
+            ["editor_next_preset"] = "下一方案",
+            ["editor_next_target"] = "下一目标",
+            ["editor_remove"] = "移除当前目标",
+            ["editor_next_match"] = "下一搜索结果",
+            ["editor_add"] = "添加当前结果",
+            ["editor_auto"] = "容量：自动（点击切换）",
+            ["editor_manual"] = "容量：手动（点击切换）",
+            ["editor_new_name"] = "新方案",
+            ["editor_copy_name"] = "方案副本",
+            ["editor_no_targets"] = "尚无目标，请搜索并添加。",
+            ["editor_target"] = "目标 {INDEX}/{COUNT}：{NAME}（{ID}）",
+            ["editor_unavailable_troop"] = "兵种不可用",
+            ["editor_searching"] = "正在准备兵种搜索…",
+            ["editor_no_matches"] = "没有匹配的普通兵种。",
+            ["editor_match"] = "结果 {INDEX}/{COUNT}：{NAME}（{ID}）",
+            ["editor_preview"] = "英雄 {HEROES} / 普通兵容量 {CAPACITY}\n已分配 {ASSIGNED}% / 未分配 {PERCENT}%\n自由名额 {FREE} / 当前目标人数 {QUOTA}",
+            ["editor_preview_over"] = "手动容量高于游戏上限！\n英雄 {HEROES} / 普通兵容量 {CAPACITY}\n已分配 {ASSIGNED}% / 未分配 {PERCENT}%\n自由名额 {FREE} / 当前目标人数 {QUOTA}",
+            ["editor_error_InvalidPercentageText"] = "比例须为有效小数，不能包含千位分隔符或过多小数位。",
+            ["editor_error_InvalidPercentage"] = "单项比例必须在0至100之间。",
+            ["editor_error_PercentageTotalExceeded"] = "比例合计超过100%，请调整后再保存或切换方案。",
+            ["editor_error_InvalidCapacityText"] = "容量须为0至2147483647之间的整数。",
+            ["editor_error_PresetNameRequired"] = "请输入方案名称。",
+            ["editor_error_ConfigurationTextTooLong"] = "方案名称或兵种ID过长。",
+            ["editor_error_DuplicateTarget"] = "该兵种已经是目标。",
+            ["editor_error_LastPresetRequired"] = "至少需要保留一套方案。",
+            ["editor_error_StaleEditSession"] = "部队培养分配已经变化，请取消后重新打开设置，避免覆盖新数据。",
+            ["editor_error_CapacityUnavailable"] = "容量数据正在更新，请稍候。",
+            ["editor_error_SearchTooLong"] = "搜索内容最多128个字符。",
+            ["editor_error_fallback"] = "暂时无法保存，请检查输入或取消后重新打开设置。",
             ["close"] = "收起编制概览",
             ["waiting"] = "正在更新编制统计…",
             ["unavailable"] = "编制数据暂不可用，请稍候。",
@@ -74,6 +114,9 @@ namespace TroopCompositionPlanner.Game.UI
             ["member_partial"] = "部分目录或成员无法核验；当前统计基于已识别数据，未知目标的人数不作0。",
             ["member_boundary"] = "培养只代表升级树理论可达，不保证技能、资源等条件已满足或当前可升级。编制缺额扣除现役和有效培养；终级兵缺额只扣现役。伤兵已包含在成员数中，俘虏不抵扣缺额。"
         };
+
+        public static string EditorError(string issue)
+        { string key = "editor_error_" + issue; return Get(Defaults.ContainsKey(key) ? key : "editor_error_fallback"); }
 
         public static string Get(string key, params object[] replacements)
         {

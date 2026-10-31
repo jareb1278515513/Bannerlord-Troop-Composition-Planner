@@ -120,6 +120,11 @@ try {
                         if ($scope -ne $overview -or $p.PropertyType.FullName -cne $details.FullName) { throw 'Invalid target details scope.' }
                         $nodeScope = $details
                     }
+                    '{Editor}' {
+                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'Editor' }
+                        if ($scope -ne $overview -or $p.PropertyType.Name -cne 'PresetEditorViewModel') { throw 'Invalid editor scope.' }
+                        $nodeScope = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'PresetEditorViewModel' }
+                    }
                     '{Rows}' {
                         $p = $scope.Properties | Where-Object { $_.Name -ceq 'Rows' }
                         if ($scope -ne $details -or $p.PropertyType.GenericArguments[0].FullName -cne $detailRow.FullName) { throw 'Invalid target row collection scope.' }
@@ -168,8 +173,23 @@ try {
     $afterActions = @($original.SelectNodes('//@*') | Where-Object { $_.Name.StartsWith('Command.') } | ForEach-Object { $_.Name + '=' + $_.Value })
     if (($originalIds -join '|') -cne ($afterIds -join '|') -or ($originalActions -join '|') -cne ($afterActions -join '|')) { throw 'Original IDs or commands changed.' }
     $buttons = $fragment.SelectNodes('//ButtonWidget')
+    $editorVm = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'PresetEditorViewModel' }
+    foreach ($name in @('NameText','CapacityText','RatioText','QueryText')) {
+        $input = $editorVm.Properties | Where-Object { $_.Name -ceq $name }
+        if (-not $input.SetMethod.IsPublic -or $fragment.SelectNodes("//EditableTextWidget[@Text='@$name']").Count -ne 1) { throw "Editor input not writable/bound: $name" }
+    }
+    $openEditor = $editorVm.Methods | Where-Object { $_.Name -like '*ExecuteOpen*' -and $_.HasBody }
+    # Commands are guarded delegates; inspect all generated editor method bodies for routing.
+    $editorIl = ($editorVm.Methods | Where-Object HasBody | ForEach-Object { $_.Body.Instructions | ForEach-Object { [string]$_.Operand } }) -join "`n"
+    if ($editorIl -notmatch 'CampaignPlannerSession::BeginPresetEdit' -or $editorIl -notmatch 'CampaignPlannerSession::TryCommitPresetEdit') { throw 'Editor bypasses session transaction boundary.' }
+    $editorTick = $editorVm.Methods | Where-Object Name -eq 'Tick'
+    $tickIl = ($editorTick.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
+    if ($tickIl -match 'ConfigurationCodec|TryReadMainParty|TryReadPartyScreen|CompositionCalculator|UpgradeTreeAnalyzer::.ctor') { throw 'Editor tick performs full game/config work.' }
+    if ($tickIl -notmatch 'PlannerWorkBudget::.ctor' -or $tickIl -notmatch 'TroopSearchOperation::Advance') { throw 'Editor search is not budgeted.' }
+    if ($fragment.SelectNodes('//EditableTextWidget').Count -ne 4) { throw 'Unexpected editor input count.' }
     $commands = @($buttons | ForEach-Object { $_.GetAttribute('Command.Click') })
-    if ($buttons.Count -ne 3 -or ($commands -join ',') -cne 'ExecuteToggle,ExecutePrevious,ExecuteNext') { throw 'Overview must expose only its own toggle and paging commands.' }
+    $expectedCommands = @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen','ExecuteNextPreset','ExecuteNew','ExecuteCopy','ExecuteDelete','ExecuteMode','ExecuteNextTarget','ExecuteRemove','ExecuteNextMatch','ExecuteAdd','ExecuteSave','ExecuteCancel')
+    if (@(Compare-Object $commands $expectedCommands).Count -ne 0 -or $buttons.Count -ne $expectedCommands.Count) { throw 'Unexpected overview/editor commands.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
     Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'
 }
