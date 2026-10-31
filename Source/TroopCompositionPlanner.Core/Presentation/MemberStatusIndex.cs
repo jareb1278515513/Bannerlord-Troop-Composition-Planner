@@ -18,17 +18,18 @@ namespace TroopCompositionPlanner.Core.Presentation
         public int FreeOccupation { get; }
         public int FreeOverflow => Math.Max(0, FreeOccupation - FreeSlots);
         public bool IsIncomplete { get; }
+        public bool IsOverTarget { get; }
 
-        internal MemberStatusRow(ClassifiedRosterEntry member, int assignedCount, CompositionResult result, bool incomplete)
+        internal MemberStatusRow(ClassifiedRosterEntry member, int assignedCount, CompositionResult result, bool incomplete, bool isOverTarget)
         {
             Entry = member.Entry; Classification = member.Classification; AssignedCount = assignedCount;
-            IsIncomplete = incomplete;
+            IsIncomplete = incomplete; IsOverTarget = isOverTarget;
             if (Status == TroopStatus.NonTarget) { FreeSlots = result.Quotas.FreeSlots; FreeOccupation = result.FreeOccupation; }
         }
 
-        internal bool Matches(ClassifiedRosterEntry other, int assigned, CompositionResult result, bool incomplete) =>
+        internal bool Matches(ClassifiedRosterEntry other, int assigned, CompositionResult result, bool incomplete, bool isOverTarget) =>
             Entry.Count == other.Entry.Count && Entry.WoundedCount == other.Entry.WoundedCount &&
-            Status == other.Classification.Status && AssignedCount == assigned && IsIncomplete == incomplete &&
+            Status == other.Classification.Status && AssignedCount == assigned && IsIncomplete == incomplete && IsOverTarget == isOverTarget &&
             (Status != TroopStatus.NonTarget || (FreeSlots == result.Quotas.FreeSlots && FreeOccupation == result.FreeOccupation)) &&
             Classification.ReachableTargetIds.SequenceEqual(other.Classification.ReachableTargetIds, StringComparer.Ordinal);
     }
@@ -63,13 +64,22 @@ namespace TroopCompositionPlanner.Core.Presentation
                 source.Add(allocation.TargetTroopId, allocation.Count);
             }
             bool incomplete = !result.IsComplete;
+            var overTargets = new HashSet<string>(result.Targets.Where(t => t.Excess > 0).Select(t => t.TroopId), StringComparer.Ordinal);
             var next = new Dictionary<string, MemberStatusRow>(StringComparer.Ordinal);
             foreach (var member in result.Members)
             {
                 int count; assigned.TryGetValue(member.Entry.TroopId, out count);
+                bool over = false;
+                var status = member.Classification.Status;
+                if (status == TroopStatus.Target || status == TroopStatus.Training)
+                    over = overTargets.Contains(member.Classification.ReachableTargetIds[0]);
+                else if (status == TroopStatus.Ambiguous) {
+                    Dictionary<string, int> shares;
+                    over = nextDirections.TryGetValue(member.Entry.TroopId, out shares) && shares.Keys.Any(overTargets.Contains);
+                }
                 MemberStatusRow old;
-                var row = rows.TryGetValue(member.Entry.TroopId, out old) && old.Matches(member, count, result, incomplete)
-                    ? old : new MemberStatusRow(member, count, result, incomplete);
+                var row = rows.TryGetValue(member.Entry.TroopId, out old) && old.Matches(member, count, result, incomplete, over)
+                    ? old : new MemberStatusRow(member, count, result, incomplete, over);
                 if (!ReferenceEquals(row, old)) changed = true;
                 next.Add(member.Entry.TroopId, row);
             }

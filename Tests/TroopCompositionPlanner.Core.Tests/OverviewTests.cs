@@ -38,11 +38,11 @@ namespace TroopCompositionPlanner.Core.Tests
                 var summary = new OverviewSummary(Calculate(Preset(Target("a", 100)), Roster(Member("a", 20), Member("low_a", 30))));
                 Equal(30, summary.Training.Value); Equal(50, summary.Deficit.Value); Equal(80, summary.FinalTroopDeficit.Value);
             });
-            Test("U06 ambiguity and unresolved occupancy remain visible", () => {
+            Test("U06 automatic branches do not inflate unresolved free occupancy", () => {
                 var summary = new OverviewSummary(Calculate(Preset(Target("a", 50), Target("b", 40)),
                     Roster(Member("shared", 8), Member("missing", 3))));
-                Equal(8, summary.Unassigned); Equal(3, summary.Unresolved); Equal(11, summary.FreeOccupation);
-                Equal(1, summary.FreeOverflow); True(!summary.IsComplete);
+                Equal(0, summary.Unassigned); Equal(3, summary.Unresolved); Equal(3, summary.FreeOccupation);
+                Equal(0, summary.FreeOverflow); True(!summary.IsComplete);
             });
             Test("U07 manual plan and game capacity stay separate", () => {
                 var preset = new CompositionPreset("manual", "Manual", new[] { Target("a", 100) }, CapacityMode.Manual, 150);

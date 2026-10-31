@@ -22,27 +22,27 @@ namespace TroopCompositionPlanner.Core.Tests
                 Equal(60, result.Targets[0].ActiveCount.Value); Equal(20, result.Targets[0].TrainingCount.Value);
                 Equal(20, result.Targets[0].Deficit.Value); Equal(40, result.Targets[0].FinalTroopDeficit.Value);
             });
-            Test("T08 unassigned shared troops do not reduce deficits", () => {
+            Test("T08 shared troops reduce deficits automatically", () => {
                 var result = Calculate(Preset(Target("a", 50), Target("b", 50)), Roster(Member("shared", 20)));
-                Equal(100, result.ResolvedTargetDeficit); Equal(20, result.UnassignedAmbiguousCount);
+                Equal(80, result.ResolvedTargetDeficit); Equal(0, result.UnassignedAmbiguousCount);
             });
-            Test("T09 explicit directions counted only once", () => {
+            Test("T09 legacy directions ignored and automatic shares counted once", () => {
                 var result = Calculate(Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)), Roster(Member("shared", 20)));
-                Equal(12, result.Targets[0].TrainingCount.Value); Equal(8, result.Targets[1].TrainingCount.Value);
+                Equal(10, result.Targets[0].TrainingCount.Value); Equal(10, result.Targets[1].TrainingCount.Value);
                 Equal(0, result.UnassignedAmbiguousCount); Equal(80, result.ResolvedTargetDeficit);
             });
-            Test("B08 reduced directions scale 12 8 to 6 4", () => {
+            Test("B08 automatic directions shrink and grow with current roster", () => {
                 var result = Calculate(Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)), Roster(Member("shared", 10)));
-                Equal(6, result.Targets[0].TrainingCount.Value); Equal(4, result.Targets[1].TrainingCount.Value);
-                True(result.TrainingAllocation.Adjustments.Any(a => a.Code == "AllocationReduced"));
+                Equal(5, result.Targets[0].TrainingCount.Value); Equal(5, result.Targets[1].TrainingCount.Value);
+                Equal(0, result.TrainingAllocation.Adjustments.Count);
                 var persisted = Assigned(result.TrainingAllocation.Allocations.ToArray());
                 var grown = Calculate(persisted, Roster(Member("shared", 20)));
-                Equal(10, grown.UnassignedAmbiguousCount); Equal(6, grown.Targets[0].TrainingCount.Value);
+                Equal(0, grown.UnassignedAmbiguousCount); Equal(10, grown.Targets[0].TrainingCount.Value);
             });
-            Test("invalid directions removed before scaling", () => {
+            Test("legacy invalid runtime directions cannot influence automatic shares", () => {
                 var result = Calculate(Assigned(new TrainingAllocation("shared", "a", 6), new TrainingAllocation("shared", "unavailable", 100)), Roster(Member("shared", 10)));
-                Equal(6, result.Targets[0].TrainingCount.Value); Equal(4, result.UnassignedAmbiguousCount);
-                True(result.TrainingAllocation.Adjustments.Any(a => a.Code == "AllocationDirectionUnavailable"));
+                Equal(5, result.Targets[0].TrainingCount.Value); Equal(0, result.UnassignedAmbiguousCount);
+                Equal(0, result.TrainingAllocation.Adjustments.Count);
             });
             Test("allocation rejects negative and duplicate pairs", () => {
                 Throws<ArgumentException>(() => Calculate(Assigned(new TrainingAllocation("shared", "a", -1)), Roster()));
@@ -65,9 +65,9 @@ namespace TroopCompositionPlanner.Core.Tests
                 var result = Calculate(Preset(Target("a", 90)), Roster(Member("a", 80), Member("other", 8)));
                 Equal(10, result.Targets[0].Deficit.Value); Equal(0, result.FreeOverflow); Equal(2, result.RemainingFreeSlots);
             });
-            Test("B11 ambiguity and unresolved both occupy freedom", () => {
+            Test("B11 allocated shared troops leave only unknown and non targets in freedom", () => {
                 var result = Calculate(Preset(Target("a", 45), Target("b", 45)), Roster(Member("shared", 8), Member("unknown", 2), Member("other", 1)));
-                Equal(11, result.FreeOccupation); Equal(1, result.FreeOverflow); True(!result.IsComplete);
+                Equal(3, result.FreeOccupation); Equal(0, result.FreeOverflow); True(!result.IsComplete);
             });
             Test("T12 T13 T14 prisoners isolated from member counts", () => {
                 var preset = Preset(Target("a", 50), Target("b", 50));

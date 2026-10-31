@@ -38,8 +38,8 @@ namespace TroopCompositionPlanner.Core.Tests
                     new[] { new TrainingAllocation("shared", "a", 4), new TrainingAllocation("shared", "b", 3) });
                 var result = CompositionCalculator.Calculate(preset, 100, Roster(Member("a", 2), Member("low_a", 5), Member("low_b", 1), Member("shared", 10)), Roster(Member("a", 50)), StandardGraph());
                 var view = new TargetDetailsPresenter(); view.SetResult(result); view.SetExpanded(true);
-                Equal(11, view.Rows[0].ActualCount.Value); Equal(4, view.Rows[1].ActualCount.Value);
-                Equal(3, result.UnassignedAmbiguousCount); Equal(50m, view.Rows[0].Target.Percentage); Equal(50, view.Rows[0].Target.Quota);
+                Equal(12, view.Rows[0].ActualCount.Value); Equal(6, view.Rows[1].ActualCount.Value);
+                Equal(0, result.UnassignedAmbiguousCount); Equal(50m, view.Rows[0].Target.Percentage); Equal(50, view.Rows[0].Target.Quota);
             });
             Test("RC08 actual count distinguishes unknown from a verified zero", () => {
                 var view = new TargetDetailsPresenter();

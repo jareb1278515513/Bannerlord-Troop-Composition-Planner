@@ -27,9 +27,7 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public string QuotaText => owner?.DisplayQuota(input.TroopId) ?? "";
         [DataSourceProperty] public bool IsEditable => owner != null && owner.IsEditable;
         [DataSourceProperty] public string RemoveText => PlannerText.Get("page_remove");
-        [DataSourceProperty] public string TrainingText => PlannerText.Get("page_training");
         public void ExecuteRemove() { owner?.RemoveRow(input); }
-        public void ExecuteTraining() { owner?.TrainRow(input); }
         internal void Refresh() { OnPropertyChanged(nameof(NameText)); OnPropertyChanged(nameof(QuotaText)); OnPropertyChanged(nameof(IsEditable)); }
         public override void OnFinalize() { owner = null; base.OnFinalize(); }
     }

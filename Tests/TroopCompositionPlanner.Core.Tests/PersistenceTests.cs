@@ -139,13 +139,13 @@ namespace TroopCompositionPlanner.Core.Tests
                     }
                 }
             });
-            Test("CFG14 confirmed event shrink before next tick is saved", () => {
+            Test("CFG14 automatic event shares are never written to legacy config", () => {
                 using (var r = AssignedRepository(20)) {
                     var source = new RefreshSource { Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
                     using (var refresh = Coordinator(source, r.Configuration.ActivePreset)) { refresh.SetForeground(false);
                         source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 7)), Roster()); source.MemberVersion++;
                         refresh.NotifyMainRosterChanged(); string issue; True(r.TryCaptureConfirmedPreset(refresh.Preset, out issue));
-                        Equal(7, r.Configuration.ActivePreset.TrainingAllocations[0].Count);
+                        Equal(20, r.Configuration.ActivePreset.TrainingAllocations[0].Count); Equal(0, source.AllocationReads);
                     }
                 }
             });

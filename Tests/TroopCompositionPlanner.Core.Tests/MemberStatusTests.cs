@@ -37,21 +37,21 @@ namespace TroopCompositionPlanner.Core.Tests
                 var row = MemberIndex(Calculate(Preset(Target("a", 90)), Roster(Member("a", 100), Member("other", 5)))).Find("other");
                 Equal(5, row.Entry.Count); Equal(15, row.FreeOccupation); Equal(5, row.FreeOverflow);
             });
-            Test("M05 partially allocated branches preserve explicit assigned and pending counts", () => {
+            Test("M05 legacy partial assignment is replaced by complete automatic shares", () => {
                 var index = MemberIndex(Calculate(Assigned(new TrainingAllocation("shared", "a", 6)), Roster(Member("shared", 10))));
                 var row = index.Find("shared"); Equal(TroopStatus.Ambiguous, row.Status);
-                Equal(6, row.AssignedCount); Equal(4, row.UnassignedCount);
-                Equal(6, index.FindAssignedCount("shared", "a")); Equal(0, index.FindAssignedCount("shared", "b"));
-                Equal(6, index.FindTarget("a").TrainingCount.Value); Equal(0, index.FindTarget("b").TrainingCount.Value);
+                Equal(10, row.AssignedCount); Equal(0, row.UnassignedCount);
+                Equal(5, index.FindAssignedCount("shared", "a")); Equal(5, index.FindAssignedCount("shared", "b"));
+                Equal(5, index.FindTarget("a").TrainingCount.Value); Equal(5, index.FindTarget("b").TrainingCount.Value);
             });
             Test("M06 fully assigned branches retain ambiguous identity without pending members", () => {
                 var index = MemberIndex(Calculate(Assigned(new TrainingAllocation("shared", "a", 6), new TrainingAllocation("shared", "b", 4)), Roster(Member("shared", 10))));
                 Equal(TroopStatus.Ambiguous, index.Find("shared").Status); Equal(10, index.Find("shared").AssignedCount);
-                Equal(0, index.Find("shared").UnassignedCount); Equal(4, index.FindAssignedCount("shared", "b"));
+                Equal(0, index.Find("shared").UnassignedCount); Equal(5, index.FindAssignedCount("shared", "b"));
             });
-            Test("M07 reduced assignments are indexed from reconciled results", () => {
+            Test("M07 automatic assignments are indexed from current results", () => {
                 var index = MemberIndex(Calculate(Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)), Roster(Member("shared", 10))));
-                Equal(6, index.FindAssignedCount("shared", "a")); Equal(4, index.FindAssignedCount("shared", "b"));
+                Equal(5, index.FindAssignedCount("shared", "a")); Equal(5, index.FindAssignedCount("shared", "b"));
                 Equal(10, index.Find("shared").AssignedCount);
             });
             Test("M08 wounded members are included once and a wounded change invalidates the row", () => {
@@ -95,7 +95,7 @@ namespace TroopCompositionPlanner.Core.Tests
                 var roster = Roster(Member("shared", 10)); var index = MemberIndex(Calculate(Preset(Target("a", 100)), roster));
                 Equal(TroopStatus.Training, index.Find("shared").Status);
                 index.SetResult(Calculate(Preset(Target("a", 50), Target("b", 50)), roster));
-                Equal(TroopStatus.Ambiguous, index.Find("shared").Status); Equal(10, index.Find("shared").UnassignedCount);
+                Equal(TroopStatus.Ambiguous, index.Find("shared").Status); Equal(0, index.Find("shared").UnassignedCount);
             });
             Test("M15 missing target quotas stay known while counts stay nullable", () => {
                 var index = MemberIndex(Calculate(Preset(Target("missing", 30), Target("a", 70)), Roster(Member("a", 10))));
@@ -121,12 +121,12 @@ namespace TroopCompositionPlanner.Core.Tests
                 foreach (string id in ids) Equal(id, index.Find(id).Entry.TroopId);
                 var row = index.Find("unit1999"); True(!index.SetResult(result)); True(ReferenceEquals(row, index.Find("unit1999")));
             });
-            Test("M19 changing assignments replaces direction counts rather than retaining removed directions", () => {
+            Test("M19 changing target ratios replaces automatic direction counts", () => {
                 var roster = Roster(Member("shared", 10));
-                var index = MemberIndex(Calculate(Assigned(new TrainingAllocation("shared", "a", 6)), roster));
-                index.SetResult(Calculate(Assigned(new TrainingAllocation("shared", "b", 4)), roster));
-                Equal(0, index.FindAssignedCount("shared", "a")); Equal(4, index.FindAssignedCount("shared", "b"));
-                Equal(4, index.Find("shared").AssignedCount); Equal(6, index.Find("shared").UnassignedCount);
+                var index = MemberIndex(Calculate(Preset(Target("a", 60), Target("b", 40)), roster));
+                index.SetResult(Calculate(Preset(Target("a", 0), Target("b", 100)), roster));
+                Equal(0, index.FindAssignedCount("shared", "a")); Equal(10, index.FindAssignedCount("shared", "b"));
+                Equal(10, index.Find("shared").AssignedCount); Equal(0, index.Find("shared").UnassignedCount);
             });
             Test("M20 unchanged membership with new quotas exposes current target snapshot to hover", () => {
                 var roster = Roster(Member("a", 10)); var index = MemberIndex(Calculate(Preset(Target("a", 25)), roster));
@@ -136,11 +136,11 @@ namespace TroopCompositionPlanner.Core.Tests
             });
             Test("M21 changing direction with equal assigned total still invalidates hover details", () => {
                 var roster = Roster(Member("shared", 10));
-                var index = MemberIndex(Calculate(Assigned(new TrainingAllocation("shared", "a", 6)), roster));
+                var index = MemberIndex(Calculate(Preset(Target("a", 60), Target("b", 40)), roster));
                 long revision = index.Revision; var row = index.Find("shared");
-                True(index.SetResult(Calculate(Assigned(new TrainingAllocation("shared", "b", 6)), roster)));
+                True(index.SetResult(Calculate(Preset(Target("a", 40), Target("b", 60)), roster)));
                 True(index.Revision > revision); True(ReferenceEquals(row, index.Find("shared")));
-                Equal(0, index.FindAssignedCount("shared", "a")); Equal(6, index.FindAssignedCount("shared", "b"));
+                Equal(4, index.FindAssignedCount("shared", "a")); Equal(6, index.FindAssignedCount("shared", "b"));
             });
             Test("M22 latest snapshot advances without a false change and clear invalidates its revision", () => {
                 var p = Preset(Target("a", 100)); var members = Roster(Member("a", 5));

@@ -120,6 +120,10 @@ try {
     $finalize = $mixin.Methods | Where-Object Name -eq 'OnFinalize'
     if (-not ($finalize.Body.Instructions | Where-Object { [string]$_.Operand -like '*MemberStatusHost::Unregister*' })) { throw 'Row cleanup must remove its registration.' }
 
-    Write-Output 'PASS: member badge bindings, both native row prefabs, player-side guards, lazy bounded hints, weak registrations and stable-tick gate. Native XML preserved in memory. No game launched; interaction/layout remain unverified.'
+    $badge = $assembly.MainModule.Types | Where-Object Name -eq 'MemberStatusBadgeViewModel'
+    $update = $badge.Methods | Where-Object Name -eq 'Update'
+    $badgeOperands=($update.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
+    if ($badgeOperands -notmatch 'get_IsOverTarget' -or $badgeOperands -match 'get_FreeOverflow' -or $badgeOperands -notmatch '#FF9A88FF' -or $badgeOperands -notmatch '#F2D27BFF') { throw 'Member badges must use target-specific excess and red/yellow warning colors.' }
+    Write-Output 'PASS: member badge bindings, target-specific excess, red non-target/yellow excess colors, native row scope, lazy bounded hints, cleanup and stable-tick gate. No game launched; interaction/layout remain unverified.'
 }
 finally { $assembly.Dispose(); $native.Dispose(); $gauntlet.Dispose(); $extender.Dispose() }

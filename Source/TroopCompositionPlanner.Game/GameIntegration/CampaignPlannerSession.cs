@@ -1,21 +1,16 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Refresh;
 using TroopCompositionPlanner.Core.Persistence;
-using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.GameIntegration
 {
     public sealed class CampaignPlannerSession : IDisposable, IPlannerDataSource, IPlannerStagedCatalogSource
     {
         private readonly PartySnapshotReader reader;
-        private readonly IPlannerLog log;
-        private CompositionPreset observedRuntimePreset;
         private PartyVM screen;
         private bool disposed;
         public PlannerRefreshCoordinator Refresh { get; }
@@ -25,74 +20,23 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public CampaignPlannerSession(IPlannerLog log)
         {
             if (log == null) throw new ArgumentNullException(nameof(log));
-            this.log = log;
             reader = new PartySnapshotReader(log);
             Presets = new PresetRepository();
-            observedRuntimePreset = Presets.Configuration.ActivePreset;
-            Refresh = new PlannerRefreshCoordinator(this, observedRuntimePreset,
+            Refresh = new PlannerRefreshCoordinator(this, Presets.Configuration.ActivePreset,
                 exception => log.Error("RefreshFailed", exception));
             Refresh.SetForeground(false);
         }
 
         public void Tick(float elapsedSeconds)
+        { if (!disposed) Refresh.Tick(elapsedSeconds); }
+
+        public PresetEditSession BeginPresetEdit() => Presets.BeginEdit();
+
+        public bool TryCommitPresetEdit(PresetEditSession edit, out string issue)
         {
-            if (disposed) return;
-            Refresh.Tick(elapsedSeconds); CaptureConfirmedAllocations();
-        }
-
-        private void CaptureConfirmedAllocations()
-        {
-            if (disposed || ReferenceEquals(observedRuntimePreset, Refresh.Preset)) return;
-            string issue;
-            if (!Presets.IsReadOnly && !Presets.TryCaptureConfirmedPreset(Refresh.Preset, out issue))
-            {
-                Presets.MarkCaptureFailed();
-                log.Error("ConfigurationCaptureFailed", new InvalidOperationException(issue));
-            }
-            observedRuntimePreset = Refresh.Preset;
-        }
-
-        public PresetEditSession BeginPresetEdit()
-        { CaptureConfirmedAllocations(); return Presets.BeginEdit(); }
-
-        public bool TryReadTrainingSource(string id, out UpgradeTreeAnalyzer graph, out int count)
-        {
-            graph = null; count = 0; IReadOnlyDictionary<string, int> counts;
-            return !disposed && IsValidScreenContext && id != null && reader.TryGetReadyUpgradeGraph(out graph) &&
-                reader.TryReadAssignmentCounts(new[] { id }, out counts) && counts.TryGetValue(id, out count);
-        }
-
-        internal bool TryGetTrainingGraph(out UpgradeTreeAnalyzer graph)
-        { graph = null; return !disposed && reader.TryGetReadyUpgradeGraph(out graph); }
-
-        public AllocationValidationOperation BeginPresetCommit(PresetEditSession edit, out string issue)
-        {
-            CaptureConfirmedAllocations(); issue = null;
-            if (disposed || edit == null || edit.IsClosed || Presets.IsReadOnly) { issue = "EditSessionClosed"; return null; }
-            UpgradeTreeAnalyzer graph;
-            if (!IsValidScreenContext || !reader.TryGetReadyUpgradeGraph(out graph)) { issue = "AllocationCountsUnavailable"; return null; }
-            var configuration = new PlannerConfiguration(edit.Presets, edit.ActivePresetId);
-            issue = ConfigurationValidator.Validate(configuration);
-            if (issue != null) return null;
-            var ids = configuration.Presets.SelectMany(p => p.TrainingAllocations).Where(a => a.Count > 0).Select(a => a.SourceTroopId).Distinct(StringComparer.Ordinal).ToArray();
-            IReadOnlyDictionary<string, int> counts = new Dictionary<string, int>();
-            if (ids.Length > 0 && !reader.TryReadAssignmentCounts(ids, out counts)) { issue = "AllocationCountsUnavailable"; return null; }
-            return new AllocationValidationOperation(configuration, graph, counts);
-        }
-
-        public bool TryCommitPresetEdit(PresetEditSession edit, AllocationValidationOperation validation, out string issue)
-        {
-            CaptureConfirmedAllocations();
-            issue = "AllocationValidationChanged";
-            UpgradeTreeAnalyzer graph;
-            if (disposed || edit == null || validation == null || validation.IsDisposed || !validation.IsCompleted || validation.IssueCode != null ||
-                !IsValidScreenContext || !reader.TryGetReadyUpgradeGraph(out graph) ||
-                !validation.MatchesDraft(new PlannerConfiguration(edit.Presets, edit.ActivePresetId), graph)) return false;
-            IReadOnlyDictionary<string, int> counts;
-            var ids = validation.Counts.Keys.ToArray();
-            if (ids.Length > 0 && (!reader.TryReadAssignmentCounts(ids, out counts) ||
-                !validation.CountsMatch(counts)))
-            { issue = "AllocationCountsChanged"; return false; }
+            issue = "EditSessionClosed";
+            if (disposed || edit == null || !IsValidScreenContext) return false;
+            // Derived automatic training counts are never config and need no live roster validation.
             if (!Presets.TryCommit(edit, out issue)) return false;
             ApplyActivePreset(); return true;
         }
@@ -104,10 +48,10 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         { if (disposed) return; Presets.MarkLoadFailed(); ApplyActivePreset(); }
 
         public bool TryPrepareSave(out string payload)
-        { CaptureConfirmedAllocations(); return Presets.TryGetSavePayload(out payload); }
+        { return Presets.TryGetSavePayload(out payload); }
 
         private void ApplyActivePreset()
-        { observedRuntimePreset = Presets.Configuration.ActivePreset; Refresh.SetPreset(observedRuntimePreset); }
+        { Refresh.SetPreset(Presets.Configuration.ActivePreset); }
 
         // Only the active PartyVM attaches. An older finalizer cannot clear a newer screen.
         public void AttachPartyScreen(PartyVM viewModel)
@@ -183,18 +127,12 @@ namespace TroopCompositionPlanner.Game.GameIntegration
 
         void IPlannerStagedCatalogSource.ResetCatalog() => reader.ResetCatalog();
 
-        bool IPlannerDataSource.TryReadAllocationCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts)
-        {
-            counts = null;
-            return !disposed && reader.TryReadAssignmentCounts(sourceIds, out counts);
-        }
-
         public void Dispose()
         {
             if (disposed) return;
             disposed = true; screen = null; IsValidScreenContext = false;
             try { reader.ClearContext(); }
-            finally { try { Refresh.Dispose(); } finally { Presets.Dispose(); observedRuntimePreset = null; } }
+            finally { try { Refresh.Dispose(); } finally { Presets.Dispose(); } }
         }
     }
 }

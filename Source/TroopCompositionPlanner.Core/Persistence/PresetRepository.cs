@@ -64,8 +64,8 @@ namespace TroopCompositionPlanner.Core.Persistence
             value = payload; return payload != null;
         }
 
-        // Only permanent real-roster shrinkage may enter here. Temporary UI previews never call it.
-        // The session checks reference equality first, so stable ticks never enumerate configurations.
+        // Historical schema-1 helper retained for compatibility tests. Current Game/UI never calls
+        // this: automatic training shares are derived snapshots and must not mutate configuration.
         public bool TryCaptureConfirmedPreset(CompositionPreset runtime, out string issue)
         {
             issue = disposed ? "RepositoryDisposed" : IsReadOnly ? IssueCode : null;

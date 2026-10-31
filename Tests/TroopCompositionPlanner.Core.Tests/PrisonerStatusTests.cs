@@ -51,7 +51,7 @@ namespace TroopCompositionPlanner.Core.Tests
                 var result = Calculate(Assigned(new TrainingAllocation("shared", "a", 8)), Roster(Member("shared", 10)), Roster(Member("shared", 20)));
                 var row = CaptiveIndex(result).Find("shared"); Equal(TroopStatus.Ambiguous, row.Status);
                 True(row.IsPotentialReinforcement); Equal(20, result.Prisoners.PotentialReinforcements);
-                Equal(8, result.Targets[0].TrainingCount.Value); Equal(0, result.Targets[1].TrainingCount.Value);
+                Equal(5, result.Targets[0].TrainingCount.Value); Equal(5, result.Targets[1].TrainingCount.Value);
                 True(row.CurrentlyRecruitableCount == null);
             });
             Test("C07 missing troop data is unresolved rather than a false non-target", () => {

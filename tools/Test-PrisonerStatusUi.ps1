@@ -97,6 +97,12 @@ try {
     if (($indexType.Properties | Where-Object Name -eq 'Result').PropertyType.Name -cne 'PrisonerResult') { throw 'Prisoner index must not own the member composition result.' }
     $set = $indexType.Methods | Where-Object Name -eq 'SetResult'
     if ($set.Body.Instructions | Where-Object { [string]$_.Operand -match 'CompositionResult|TrainingAllocation|MemberStatusIndex|Quota' }) { throw 'Prisoner projection must not depend on member counts or assignments.' }
-    Write-Output 'PASS: prisoner bindings, combined prefab insertion in both orders, player prisoner scope, lazy bounded hints, cleanup and isolated prisoner index. No game launched; recruitment/cancel semantics and layout await manual tests.'
+    $update=$badge.Methods | Where-Object Name -eq 'Update'
+    $operands=($update.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
+    if ($operands -notmatch 'prisoner_training' -or $operands -match 'prisoner_ambiguous|#F2D27BFF') { throw 'Both prisoner precursor classes must share the blue trainable label.' }
+    $textType=$assembly.MainModule.Types | Where-Object Name -eq 'PlannerText'
+    $labels=(($textType.Methods | Where-Object Name -eq '.cctor').Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
+    if ($labels -match '\[T\] 目标俘虏|\[\^\] 前置俘虏|\[Y\] 多向俘虏' -or $labels -notmatch '\[\^\] 可培养') { throw 'Prisoner labels must stay concise.' }
+    Write-Output 'PASS: concise target/trainable/unknown prisoner labels, isolated projection, scoped native rows, bounded hints and cleanup. No game launched; recruitment/cancel semantics and layout await manual tests.'
 }
 finally { $assembly.Dispose(); $core.Dispose() }

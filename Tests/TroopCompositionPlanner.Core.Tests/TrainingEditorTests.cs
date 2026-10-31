@@ -56,12 +56,12 @@ namespace TroopCompositionPlanner.Core.Tests
                     True(e.TrySetAllocationText("shared", "a", "7", out issue)); True(e.TryFlush(out issue)); Commit(r, draft); Equal(7, r.Configuration.ActivePreset.TrainingAllocations[0].Count);
                 }
             });
-            Test("TE07 split directions retain unassigned members and cannot double count", () => {
+            Test("TE07 legacy partial directions do not constrain automatic shared training", () => {
                 var preset = new CompositionPreset("test", "Test", new[] { Target("a", 50), Target("b", 50) }, trainingAllocations:
                     new[] { new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 3) });
                 using (var v = new AllocationValidationOperation(Book(preset), StandardGraph(), Counts(20))) { Finish(v); Equal<string>(null, v.IssueCode); }
                 var result = TroopCompositionPlanner.Core.Calculations.CompositionCalculator.Calculate(preset, 100, Roster(Member("shared", 20)), Roster(), StandardGraph());
-                Equal(5, result.UnassignedAmbiguousCount); Equal(15, result.Targets.Sum(t => t.TrainingCount.Value));
+                Equal(0, result.UnassignedAmbiguousCount); Equal(20, result.Targets.Sum(t => t.TrainingCount.Value));
             });
             Test("TE08 source totals above actual count including int max sums rejected", () => {
                 foreach (int n in new[] { 12, int.MaxValue }) {

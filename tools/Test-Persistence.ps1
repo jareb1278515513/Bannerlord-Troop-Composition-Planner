@@ -53,28 +53,15 @@ try {
     Require (@($sync.Body.ExceptionHandlers | Where-Object { $_.CatchType.FullName -eq 'System.Exception' }).Count -ge 1) 'Adapter exceptions can escape.'
     Require (-not ($syncCalls -match 'Roster|PartySnapshotReader|System.IO|ConfigurationCodec')) 'Adapter performs unrelated work.'
     Require ((Calls (Method $behavior 'SyncData')) -match 'PlannerConfigurationStore::Sync') 'Behavior does not route persistence.'
-    Require ((Calls (Method $behavior 'Tick')) -match 'CampaignPlannerSession::Tick') 'Behavior bypasses capture-aware session tick.'
+    Require ((Calls (Method $behavior 'Tick')) -match 'CampaignPlannerSession::Tick') 'Behavior bypasses session tick.'
 
-    $capture = Method $session 'CaptureConfirmedAllocations'
-    $captureCalls = Calls $capture
-    $firstPreset = @($capture.Body.Instructions | Where-Object { $_.OpCode.Name -eq 'callvirt' -and $_.Operand.Name -eq 'get_Preset' })[0]
-    $referenceGate = $firstPreset -and ($firstPreset.Next.OpCode.Name -eq 'ceq' -or
-        ($firstPreset.Next.OpCode.Name -in @('bne.un','bne.un.s') -and $firstPreset.Next.Next.OpCode.Name -eq 'ret'))
-    Require ($referenceGate -and $firstPreset.Previous.Previous.Previous.Operand.Name -eq 'observedRuntimePreset') 'Stable capture reference gate missing (check Debug/Release intrinsic forms).'
-    Require ($captureCalls -match 'PlannerRefreshCoordinator::get_Preset') 'Capture does not use permanent preset.'
-    Require (-not ($captureCalls -match 'get_Result|Roster|ConfigurationCodec|TryGetSavePayload')) 'Tick captures previews or serializes data.'
-    Require (-not ((Calls (Method $repository 'TryCaptureConfirmedPreset')) -match 'ConfigurationCodec')) 'Allocation shrink serializes on tick.'
+    $tickCalls = Calls (Method $session 'Tick')
+    Require (-not ($tickCalls -match 'ConfigurationCodec|TryCaptureConfirmedPreset|Roster|TryGetSavePayload')) 'Tick must not serialize or persist derived automatic training counts.'
     $prepareCalls = Calls (Method $session 'TryPrepareSave')
-    Require ($prepareCalls.Count -ge 2 -and $prepareCalls[0] -match 'CaptureConfirmedAllocations' -and $prepareCalls[-1] -match 'TryGetSavePayload') 'Save does not capture pending confirmed shrink first.'
+    Require ($prepareCalls -match 'TryGetSavePayload' -and -not ($prepareCalls -match 'Roster|Capture|TrainingAllocation')) 'Saving must only use the cached configuration payload.'
     $commitCalls = Calls (Method $session 'TryCommitPresetEdit')
-    Require ($commitCalls[0] -match 'CaptureConfirmedAllocations' -and $commitCalls[-1] -match 'ApplyActivePreset') 'Editor save bypasses capture/apply boundary.'
-    Require ($commitCalls -match 'AllocationValidationOperation::MatchesDraft' -and $commitCalls -match 'AllocationValidationOperation::CountsMatch' -and
-        $commitCalls -match 'PartySnapshotReader::TryReadAssignmentCounts') 'Commit does not recheck the validated draft/graph and real counts.'
-    $beginCalls = Calls (Method $session 'BeginPresetCommit')
-    Require ($beginCalls -match 'PartySnapshotReader::TryReadAssignmentCounts' -and $beginCalls -match 'AllocationValidationOperation::.ctor') 'Save validation does not use real count inputs.'
-    Require (-not ($beginCalls -match 'TryReadPartyScreen|TryReadMainParty|::get_Result|Prisoner')) 'Validation uses preview/prisoner counts or a full roster snapshot.'
-    $sourceCalls = Calls (Method $session 'TryReadTrainingSource')
-    Require ($sourceCalls -match 'PartySnapshotReader::TryReadAssignmentCounts' -and -not ($sourceCalls -match 'TryReadPartyScreen|Prisoner|get_Result')) 'Training picker does not use the real member-count adapter.'
+    Require ($commitCalls -match 'PresetRepository::TryCommit' -and $commitCalls[-1] -match 'ApplyActivePreset') 'Editor save bypasses the atomic repository/apply boundary.'
+    Require (-not ($commitCalls -match 'PartySnapshotReader|AllocationValidationOperation|Roster|TryReadAssignmentCounts')) 'Automatic config save must not validate obsolete manual headcounts or read rosters.'
     Require (-not ((Calls (Method $session 'LoadConfiguration')) -match 'Roster|PartySnapshotReader')) 'Loading performs roster reads.'
 
     # Inspect the actual nested implementation; do not infer false from the interface alone.
@@ -95,7 +82,7 @@ try {
     Require ($xml.SelectNodes('//*[@Text="@ConfigurationStatusText"]').Count -eq 1) 'Recovery status not bound in overview.'
     $overview = $gameAssembly.MainModule.Types | Where-Object { $_.Name -eq 'PartyOverviewViewModel' }
     Require (@($overview.Properties | Where-Object { $_.Name -eq 'ConfigurationStatusText' -and @($_.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'TaleWorlds.Library.DataSourceProperty' }).Count }).Count -eq 1) 'Recovery status property is not exported.'
-    Write-Output 'PASS: string-only per-session persistence, typed native missing-key contract, permanent allocation capture, lazy serialization, cleanup and recovery binding. Metadata only; real saves/runtime remain unverified.'
+    Write-Output 'PASS: string-only per-session persistence, typed native missing-key contract, automatic shares excluded from persistence, lazy serialization, cleanup and recovery binding. Metadata only; real saves/runtime remain unverified.'
 }
 finally {
     if ($gameAssembly) { $gameAssembly.Dispose() }

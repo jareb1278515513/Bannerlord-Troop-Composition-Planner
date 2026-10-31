@@ -52,7 +52,7 @@ try {
     $manifest = [Xml.XmlDocument]::new(); $manifest.XmlResolver = $null
     try { $manifest.Load($xmlReader) } finally { $xmlReader.Dispose(); $stringReader.Dispose() }
     Assert-Package ($manifest.Module.Id.value -ceq 'TroopCompositionPlanner') 'Module ID mismatch.'
-    Assert-Package ($manifest.Module.Version.value -ceq 'v0.8.3') 'Package version mismatch.'
+    Assert-Package ($manifest.Module.Version.value -ceq 'v0.8.4') 'Package version mismatch.'
     Assert-Package ($manifest.Module.ModuleCategory.value -ceq 'Singleplayer' -and $manifest.Module.DefaultModule.value -ceq 'false') 'Unexpected module category.'
     $sub = @($manifest.Module.SubModules.SubModule)
     Assert-Package ($sub.Count -eq 1 -and $sub[0].DLLName.value -ceq 'TroopCompositionPlanner.Game.dll' -and
@@ -73,7 +73,7 @@ try {
     Assert-Package ($movieXml.SelectNodes('/Prefab/Window/Widget[@Id="TcpConfigurationPage"]').Count -eq 1) 'Configuration movie root mismatch.'
 
     $info = (Read-Utf8 $data['BUILD-INFO.json']) | ConvertFrom-Json
-    Assert-Package ($info.PackageVersion -ceq 'v0.8.3' -and $info.TargetGameVersion -ceq 'v1.4.8' -and $info.Configuration -ceq 'Release') 'Build metadata mismatch.'
+    Assert-Package ($info.PackageVersion -ceq 'v0.8.4' -and $info.TargetGameVersion -ceq 'v1.4.8' -and $info.Configuration -ceq 'Release') 'Build metadata mismatch.'
     Assert-Package ($info.RuntimeValidated -eq $false -and $info.SourceRevision -match '^[0-9a-f]{40,64}$' -and $info.SourceDirty -is [bool]) 'Missing honest build provenance.'
     $hashes = @{}
     foreach ($line in ((Read-Utf8 $data['CHECKSUMS.sha256']) -split '\r?\n' | Where-Object { $_.Length -gt 0 })) {
@@ -89,7 +89,7 @@ try {
         $assembly = $null
         try {
             $assembly = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($stream)
-            Assert-Package ($assembly.Name.Name -ceq "TroopCompositionPlanner.$kind" -and $assembly.Name.Version.ToString() -ceq '0.8.3.0') 'DLL identity/version mismatch.'
+            Assert-Package ($assembly.Name.Name -ceq "TroopCompositionPlanner.$kind" -and $assembly.Name.Version.ToString() -ceq '0.8.4.0') 'DLL identity/version mismatch.'
             Assert-Package ($assembly.MainModule.RuntimeVersion -eq 'v4.0.30319') 'Unexpected managed runtime.'
             $framework = @($assembly.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'System.Runtime.Versioning.TargetFrameworkAttribute' })
             Assert-Package ($framework.Count -eq 1 -and $framework[0].ConstructorArguments[0].Value -ceq '.NETFramework,Version=v4.7.2') 'Unexpected target framework.'
@@ -101,7 +101,7 @@ try {
                 Assert-Package ($entryPoint.IsPublic -and $entryPoint.BaseType.FullName -ceq 'TaleWorlds.MountAndBlade.MBSubModuleBase') 'Entry type cannot be loaded as a submodule.'
                 Assert-Package (@($entryPoint.Methods | Where-Object { $_.IsConstructor -and $_.IsPublic -and $_.Parameters.Count -eq 0 }).Count -eq 1) 'Entry constructor missing.'
                 $coreRef = @($assembly.MainModule.AssemblyReferences | Where-Object Name -ceq 'TroopCompositionPlanner.Core')
-                Assert-Package ($coreRef.Count -eq 1 -and $coreRef[0].Version.ToString() -ceq '0.8.3.0') 'Game DLL refers to the wrong Core version.'
+                Assert-Package ($coreRef.Count -eq 1 -and $coreRef[0].Version.ToString() -ceq '0.8.4.0') 'Game DLL refers to the wrong Core version.'
                 foreach ($resourceName in @('PartyOverview','MemberStatus','PrisonerStatus')) {
                     Assert-Package (@($assembly.MainModule.Resources | Where-Object Name -ceq "TroopCompositionPlanner.$resourceName.xml").Count -eq 1) 'Embedded UI resource missing.'
                 }

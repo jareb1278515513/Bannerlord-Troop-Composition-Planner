@@ -39,12 +39,13 @@ namespace TroopCompositionPlanner.Game.UI
             if (changed)
             {
                 string key, color;
-                switch (row.Status)
+                if (row.IsOverTarget) { key = "member_overflow"; color = "#F2D27BFF"; }
+                else switch (row.Status)
                 {
                     case TroopStatus.Target: key = "member_target"; color = "#87D99AFF"; break;
                     case TroopStatus.Training: key = "member_training"; color = "#8EC8FFFF"; break;
-                    case TroopStatus.Ambiguous: key = row.UnassignedCount > 0 ? "member_ambiguous" : "member_assigned"; color = "#F2D27BFF"; break;
-                    case TroopStatus.NonTarget: key = row.FreeOverflow > 0 ? "member_overflow" : "member_nontarget"; color = row.FreeOverflow > 0 ? "#FF9A88FF" : "#E4CF9AFF"; break;
+                    case TroopStatus.Ambiguous: key = row.UnassignedCount > 0 ? "member_ambiguous" : "member_assigned"; color = row.UnassignedCount > 0 ? "#D3D6DFFF" : "#8EC8FFFF"; break;
+                    case TroopStatus.NonTarget: key = "member_nontarget"; color = "#FF9A88FF"; break;
                     default: key = "member_unresolved"; color = "#D3D6DFFF"; break;
                 }
                 string text = PlannerText.Get(key);
@@ -89,12 +90,13 @@ namespace TroopCompositionPlanner.Game.UI
             var text = new StringBuilder(PlannerText.Get("member_heading", "NAME", nativeName ?? row.Entry.TroopId,
                 "ID", row.Entry.TroopId, "COUNT", row.Entry.Count, "WOUNDED", row.Entry.WoundedCount));
             string key;
-            switch (row.Status)
+            if (row.IsOverTarget) key = "member_target_excess_hint";
+            else switch (row.Status)
             {
                 case TroopStatus.Target: key = "member_target_hint"; break;
                 case TroopStatus.Training: key = "member_training_hint"; break;
                 case TroopStatus.Ambiguous: key = "member_ambiguous_hint"; break;
-                case TroopStatus.NonTarget: key = row.FreeOverflow > 0 ? "member_overflow_hint" : "member_nontarget_hint"; break;
+                case TroopStatus.NonTarget: key = "member_nontarget_hint"; break;
                 default: key = "member_unresolved_hint"; break;
             }
             text.AppendLine().Append(PlannerText.Get(key, "ASSIGNED", row.AssignedCount, "UNASSIGNED", row.UnassignedCount,

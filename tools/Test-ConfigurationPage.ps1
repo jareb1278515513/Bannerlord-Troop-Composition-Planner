@@ -27,7 +27,7 @@ try {
     $uiHostType=$assembly.MainModule.Types | Where-Object Name -eq 'PlannerUiHost'
     Require ((Instructions $uiHostType 'Tick') -match 'ConfigurationLayerHost::Tick') 'Deferred host is not pumped by the application UI tick.'
     $tick=Instructions $editor 'Tick'
-    Require ($tick -match 'TroopSearchOperation::Advance' -and $tick -match 'AllocationValidationOperation::Advance') 'Search/save validation is not staged.'
+    Require ($tick -match 'TroopSearchOperation::Advance' -and $tick -notmatch 'AllocationValidationOperation|TrainingEditorViewModel') 'Search must remain staged and manual training jobs must be absent.'
     Require ($tick -notmatch 'TryReadMainParty|TryReadPartyScreen|CompositionCalculator|ConfigurationCodec|UpgradeTreeAnalyzer::.ctor') 'Stable page work performs full game work.'
     Require ($tick -match 'IsSelectableSoldier') 'Search catalog must filter non-soldier NPCs before adding entries.'
     $soldierFilter=Instructions $editor 'IsSelectableSoldier'
@@ -36,20 +36,18 @@ try {
         $body=Instructions $editor $name
         Require ($body -match 'get_VisibleCount' -and $body -match 'get_Start') 'Rows must be limited to the current page.'
     }
-    $guard=Instructions $editor 'Guard'
-    Require ($guard -match 'commitJob') 'Pending validation does not guard editing.'
     Require ((Instructions $editor 'ExecuteCancel') -match '::Close') 'Cancel must stay usable during validation.'
 
     [xml]$xml=Get-Content -LiteralPath (Join-Path $root 'Module/GUI/Prefabs/TcpConfiguration.xml') -Raw -Encoding UTF8
     function Check-Node($node,$scope){
         $current=$scope
         if($node.HasAttribute('DataSource')){
-            $binding=$node.GetAttribute('DataSource'); Require ($binding -match '^\{(Training|TargetRows|SearchRows|PresetRows)\}$') 'Unexpected movie data source.'
+            $binding=$node.GetAttribute('DataSource'); Require ($binding -match '^\{(TargetRows|SearchRows|PresetRows)\}$') 'Unexpected movie data source.'
             $name=$Matches[1]; $p=$scope.Properties | Where-Object Name -ceq $name
             Require ($p -and @($p.CustomAttributes | Where-Object {$_.AttributeType.Name -eq 'DataSourceProperty'}).Count) 'Missing nested binding metadata.'
-            $type=if($name -eq 'Training'){$p.PropertyType.FullName}else{$p.PropertyType.GenericArguments[0].FullName}
+            $type=$p.PropertyType.GenericArguments[0].FullName
             $current=$assembly.MainModule.Types | Where-Object FullName -ceq $type
-            if($name -ne 'Training'){Require ($node.SelectNodes('./ItemTemplate').Count -eq 1) 'List needs one item template.'}
+            Require ($node.SelectNodes('./ItemTemplate').Count -eq 1) 'List needs one item template.'
         }
         foreach($a in $node.Attributes){
             if($a.Value.StartsWith('@')){
@@ -62,6 +60,10 @@ try {
         foreach($child in $node.SelectNodes('./*')){Check-Node $child $current}
     }
     Check-Node $xml.DocumentElement $editor
+    Require ($xml.SelectNodes('//*[@Command.Click="ExecuteTraining" or @Command.Click="ExecuteTrainingMode" or @DataSource="{Training}"]').Count -eq 0) 'Manual training controls must be removed.'
+    foreach($binding in @('@CapacityText','@PercentageText')) {
+        Require ($xml.SelectNodes('//BrushWidget[@Brush="SaveLoad.Search.Button"]/Children/EditableTextWidget[@Text="'+$binding+'" and @IsFocusable="true" and @DoNotAcceptEvents="false"]').Count -eq 1) 'Numeric inputs need a visible native frame and focus.'
+    }
     Require ($xml.SelectNodes('//ListPanel[@DataSource="{SearchRows}"]/ItemTemplate/ButtonWidget[@Command.Click="ExecuteSelect"]').Count -eq 1) 'Search results must be directly selectable.'
     Require ($xml.SelectNodes('//ListPanel[@DataSource="{TargetRows}"]//EditableTextWidget[@Text="@PercentageText"]').Count -eq 1) 'Ratios must be editable per target row.'
     Require ($xml.SelectNodes('//EditableTextWidget[@Text="@QueryText" and @MaxLength="128"]').Count -eq 1) 'Name search input missing.'
@@ -83,5 +85,5 @@ try {
     Require ($selectionBody -match 'PresetEditingModel::TrySelect\(System.String') 'Preset choice must use the transactional stable-id model entry.'
     Require ($xml.SelectNodes('//*[@Command.Click="ExecuteCancel" and @IsEnabled]').Count -eq 0) 'Cancel cannot be disabled during validation.'
     Require ($xml.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -eq 0) 'Configuration must not accept troop transfers.'
-    Write-Output 'PASS: deferred full-page layer, unchanged native screen stack, input ownership/cleanup, bounded dropdown/target lists, scoped writable bindings and staged transactions. Actual rendering/input remain unverified.'
+    Write-Output 'PASS: deferred full-page layer, unchanged native screen stack, native framed inputs, bounded lists, scoped bindings and atomic configuration transactions; manual training controls absent. Actual rendering/input remain unverified.'
 } finally {$assembly.Dispose()}

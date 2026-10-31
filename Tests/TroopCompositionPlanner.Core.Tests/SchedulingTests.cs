@@ -119,23 +119,23 @@ namespace TroopCompositionPlanner.Core.Tests
                 Throws<ArgumentException>(() => TrainingAllocationService.ClampToCounts(preset, new Dictionary<string, int> { ["shared"] = -1 }));
                 Equal(0, TrainingAllocationService.ClampToCounts(preset, new Dictionary<string, int> { ["shared"] = 0 }).Allocations.Count);
             });
-            Test("S08 confirmed shrink then recovery before a tick never regrows assignments", () => {
+            Test("S08 hidden shrink and recovery events do not mutate config or read rosters", () => {
                 var source = new RefreshSource { Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster()) };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
                 refresh.SetForeground(false); refresh.NotifyMainRosterChanged();
                 source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()); refresh.NotifyMainRosterChanged();
-                Equal(6, refresh.Preset.TrainingAllocations[0].Count); Equal(4, refresh.Preset.TrainingAllocations[1].Count);
-                refresh.Tick(100); Equal(2, source.AllocationReads);
+                Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(8, refresh.Preset.TrainingAllocations[1].Count);
+                refresh.Tick(100); Equal(0, source.AllocationReads);
                 Equal(0, source.Reads); Equal(0, source.Probes); Equal(0, source.GraphReads); True(refresh.Result == null);
             });
-            Test("S09 failed event count reads never zero assignments or bypass backoff", () => {
+            Test("S09 hidden events never attempt failing count reads", () => {
                 var source = new RefreshSource { ProbeAvailable = false };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12)));
                 refresh.SetForeground(false); refresh.NotifyMainRosterChanged();
                 for (int i = 0; i < 100; i++) refresh.NotifyMainRosterChanged();
-                Equal(1, source.AllocationReads); Equal(12, refresh.Preset.TrainingAllocations[0].Count);
+                Equal(0, source.AllocationReads); Equal(12, refresh.Preset.TrainingAllocations[0].Count);
                 source.ProbeAvailable = true; source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster());
-                refresh.Tick(0.99); Equal(1, source.AllocationReads); refresh.Tick(0.02); Equal(2, source.AllocationReads);
+                refresh.Tick(0.99); Equal(0, source.AllocationReads); refresh.Tick(0.02); Equal(0, source.AllocationReads);
                 Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(0, source.Reads);
             });
             Test("S10 hidden catalog warmup completes without reading any rosters", () => {
@@ -164,20 +164,20 @@ namespace TroopCompositionPlanner.Core.Tests
                 source.Snapshot = new PlannerSnapshot(Roster(Member("a", 7)), Roster()); source.MemberVersion++;
                 refresh.Tick(0); Equal(7, refresh.Result.MemberCount); Equal(1, source.Reads); Equal(0, source.GraphReads);
             });
-            Test("S13 quantity maintenance runs while catalog construction is pending", () => {
+            Test("S13 pending catalog warmup does not inspect or maintain roster counts", () => {
                 var source = new StagedSource { PendingSteps = 5, Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
                 refresh.SetForeground(false); refresh.InvalidateCatalog(); refresh.Tick(0);
                 source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster()); refresh.NotifyMainRosterChanged();
-                refresh.Tick(0); Equal(6, refresh.Preset.TrainingAllocations[0].Count);
-                Equal(2, source.AllocationReads); Equal(2, source.Advances); Equal(0, source.Reads); Equal(0, source.Probes);
+                refresh.Tick(0); Equal(12, refresh.Preset.TrainingAllocations[0].Count);
+                Equal(0, source.AllocationReads); Equal(2, source.Advances); Equal(0, source.Reads); Equal(0, source.Probes);
             });
-            Test("S14 reentrant preset changes discard obsolete assignment counts", () => {
+            Test("S14 events cannot trigger obsolete assignment callbacks", () => {
                 var source = new RefreshSource(); var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12)));
                 var next = Preset(Target("b", 100)); refresh.SetForeground(false);
                 source.DuringAllocationRead = () => { source.DuringAllocationRead = null; refresh.SetPreset(next); };
-                refresh.NotifyMainRosterChanged(); True(ReferenceEquals(next, refresh.Preset));
-                refresh.Tick(100); Equal(1, source.AllocationReads); Equal(0, source.GraphReads); True(refresh.Result == null);
+                refresh.NotifyMainRosterChanged(); True(!ReferenceEquals(next, refresh.Preset));
+                refresh.Tick(100); Equal(0, source.AllocationReads); Equal(0, source.GraphReads); True(refresh.Result == null);
             });
             Test("S15 rebinding a preset reuses targets without stale quantities or capacity", () => {
                 var graph = StandardGraph(); var prepared = new PreparedComposition(Assigned(new TrainingAllocation("shared", "a", 12)), graph);
@@ -206,25 +206,25 @@ namespace TroopCompositionPlanner.Core.Tests
                 source.DuringReset = null; refresh.Tick(1); Equal(1, source.Advances);
                 refresh.Dispose(); Equal(PlannerRefreshStatus.Disposed, refresh.Status);
             });
-            Test("S18 preview events cannot commit temporary assignment reductions", () => {
+            Test("S18 preview events cannot commit derived automatic shares", () => {
                 var source = new RefreshSource { Temporary = true, Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster()) };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
                 refresh.NotifyMainRosterChanged(); refresh.Tick(0);
-                Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(6, refresh.Result.Targets[0].TrainingCount.Value);
+                Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(5, refresh.Result.Targets[0].TrainingCount.Value);
                 Equal(0, source.AllocationReads);
                 source.Temporary = false; source.Context++;
                 source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster());
                 refresh.SetForeground(false); refresh.NotifyMainRosterChanged();
-                Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(1, source.AllocationReads);
+                Equal(12, refresh.Preset.TrainingAllocations[0].Count); Equal(0, source.AllocationReads);
             });
-            Test("S19 successful catalog recovery restores immediate event count capture", () => {
+            Test("S19 catalog recovery does not enable hidden roster reads", () => {
                 var source = new StagedSource { GraphAvailable = false, Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
                 refresh.SetForeground(false); refresh.InvalidateCatalog(); refresh.Tick(0);
-                Equal(1, source.AllocationReads); Equal(PlannerRefreshStatus.Unavailable, refresh.Status);
+                Equal(0, source.AllocationReads); Equal(PlannerRefreshStatus.Unavailable, refresh.Status);
                 source.GraphAvailable = true; refresh.Tick(1);
                 source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster()); refresh.NotifyMainRosterChanged();
-                Equal(2, source.AllocationReads); Equal(6, refresh.Preset.TrainingAllocations[0].Count);
+                Equal(0, source.AllocationReads); Equal(12, refresh.Preset.TrainingAllocations[0].Count);
                 Equal(0, source.Reads); Equal(0, source.GraphReads);
             });
         }

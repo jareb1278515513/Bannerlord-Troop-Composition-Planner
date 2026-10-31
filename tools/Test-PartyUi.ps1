@@ -74,18 +74,11 @@ try {
     if ($catalogStep.Body.Instructions | Where-Object { [string]$_.Operand -like '*UpgradeTreeAnalyzer::.ctor*' }) {
         throw 'Production catalog loading must not construct a whole graph synchronously.'
     }
-    $countRead = $snapshotReader.Methods | Where-Object { $_.Name -eq 'TryReadAssignmentCounts' }
-    if (-not ($countRead.Body.Instructions | Where-Object { [string]$_.Operand -like '*TroopRoster::GetElementCopyAtIndex*' })) {
-        throw 'Assignment maintenance must use read-only roster element access.'
-    }
-    if ($countRead.Body.Instructions | Where-Object { [string]$_.Operand -match 'GetTroopRoster|CopyRoster|get_PrisonRoster|UpgradeTree|CharacterObject::get_All' }) {
-        throw 'Assignment count reads must not copy whole rosters, read prisoners, or build a catalog.'
-    }
     $behavior = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.GameIntegration.PlannerCampaignBehavior' }
     foreach ($name in @('OnPartySizeChanged','OnPlayerUpgradedTroops','OnHeroJoinedParty')) {
         $method = $behavior.Methods | Where-Object { $_.Name -eq $name }
         if (-not ($method.Body.Instructions | Where-Object { [string]$_.Operand -like '*PlannerRefreshCoordinator::NotifyMainRosterChanged*' })) {
-            throw "Real-roster event must capture confirmed assignment reductions: $name"
+            throw "Real-roster event must invalidate the visible snapshot: $name"
         }
     }
     $core = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path (Split-Path $dll) 'TroopCompositionPlanner.Core.dll'))
@@ -94,13 +87,10 @@ try {
         $presenter = $core.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Core.Presentation.TargetDetailsPresenter' }
         $pageSize = $presenter.Fields | Where-Object { $_.Name -eq 'PageSize' }
         if (-not $pageSize.HasConstant -or $pageSize.Constant -ne 3) { throw 'Target pages must remain bounded to three rows.' }
-        $maintenance = $coordinator.Methods | Where-Object { $_.Name -eq 'ReconcileAssignmentCounts' }
-        if (-not ($maintenance.Body.Instructions | Where-Object { [string]$_.Operand -like '*TrainingAllocationService::ClampToCounts*' })) {
-            throw 'Hidden assignment maintenance must use quantity-only reconciliation.'
-        }
-        if ($maintenance.Body.Instructions | Where-Object { [string]$_.Operand -match 'PreparedComposition|CompositionCalculator|TryReadGraph|AdvanceCatalog|::TryRead\(' }) {
-            throw 'Hidden assignment maintenance must not perform a complete statistics refresh.'
-        }
+        $notification=$coordinator.Methods | Where-Object Name -eq 'NotifyMainRosterChanged'
+        if ($notification.Body.Instructions | Where-Object { [string]$_.Operand -match 'Roster|AllocationCounts|ClampToCounts|TryRead' }) { throw 'Roster events must not read or persist automatic training counts.' }
+        if ($coordinator.Methods | Where-Object Name -eq 'ReconcileAssignmentCounts') { throw 'Obsolete hidden assignment maintenance must be absent.' }
+
     }
     finally { $core.Dispose() }
     $hintAssembly = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $game 'bin/Win64_Shipping_Client/TaleWorlds.Core.ViewModelCollection.dll'))
@@ -124,11 +114,6 @@ try {
                         $p = $scope.Properties | Where-Object { $_.Name -ceq 'Editor' }
                         if ($scope -ne $overview -or $p.PropertyType.Name -cne 'PresetEditorViewModel') { throw 'Invalid editor scope.' }
                         $nodeScope = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'PresetEditorViewModel' }
-                    }
-                    '{Training}' {
-                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'Training' }
-                        if ($scope.Name -cne 'PresetEditorViewModel' -or $p.PropertyType.Name -cne 'TrainingEditorViewModel') { throw 'Invalid training scope.' }
-                        $nodeScope = $assembly.MainModule.Types | Where-Object { $_.Name -eq 'TrainingEditorViewModel' }
                     }
                     '{Rows}' {
                         $p = $scope.Properties | Where-Object { $_.Name -ceq 'Rows' }
@@ -177,6 +162,7 @@ try {
     $afterIds = @($original.SelectNodes('//*[@Id]') | ForEach-Object { $_.GetAttribute('Id') })
     $afterActions = @($original.SelectNodes('//@*') | Where-Object { $_.Name.StartsWith('Command.') } | ForEach-Object { $_.Name + '=' + $_.Value })
     if (($originalIds -join '|') -cne ($afterIds -join '|') -or ($originalActions -join '|') -cne ($afterActions -join '|')) { throw 'Original IDs or commands changed.' }
+    if ($fragment.SelectNodes('//*[@Text="@TitleText"]').Count -ne 0) { throw 'Redundant details heading must stay removed.' }
     $detailPanel = $fragment.SelectSingleNode('//*[@Id="TcpOverviewDetails"]/Children')
     if (@($detailPanel.SelectNodes('./TextWidget') | Where-Object { $_.GetAttribute('Text') -notin @('@SchemeText','@StatusText') }).Count -ne 0 -or $fragment.SelectNodes('//*[@Text="@GapsText"]').Count -ne 0) { throw 'Primary scheme details must stay concise.' }
     $detailUpdate = $detailRow.Methods | Where-Object Name -eq 'Update'
@@ -186,7 +172,7 @@ try {
     if (-not $actions -or $actions.SelectNodes('./*[@WidthSizePolicy="StretchToParent"]').Count -ne 2 -or $actions.SelectNodes('./ButtonWidget[@Command.Click="ExecuteToggle"]').Count -ne 1 -or $actions.SelectNodes('./Widget[@DataSource="{Editor}"]/Children/ButtonWidget[@Command.Click="ExecuteOpen"]').Count -ne 1) { throw 'Details and settings must share one row with equal stretch widths.' }
     if (@(Compare-Object $commands @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen')).Count -ne 0 -or $fragment.SelectNodes('//EditableTextWidget').Count -ne 0) { throw 'Party sidebar must contain only overview and configuration entry.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
-    Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'
+    Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and event-only invalidation. No game was launched; layout/runtime are unverified.'
 }
 finally { $assembly.Dispose() }
 

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -50,10 +49,6 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         private UpgradeTreeBuildOperation catalogBuild;
         private UpgradeTreeAnalyzer completedGraph;
         private int catalogSize;
-        private TroopRoster assignmentRoster;
-        private int assignmentVersion;
-        private string[] assignmentIds;
-        private IReadOnlyDictionary<string, int> assignmentCounts;
         // Initial defaults, not a measured guarantee of game frame time.
         private const int CatalogOperationsPerTick = 2048;
         private const double CatalogMillisecondsPerTick = 1;
@@ -177,37 +172,6 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             }
         }
 
-        public bool TryReadAssignmentCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts)
-        {
-            counts = null;
-            try
-            {
-                var main = MobileParty.MainParty;
-                var roster = main?.MemberRoster;
-                if (roster == null) return false;
-                int version = roster.VersionNo;
-                if (ReferenceEquals(roster, assignmentRoster) && version == assignmentVersion &&
-                    assignmentIds != null && assignmentIds.SequenceEqual(sourceIds, StringComparer.Ordinal))
-                { counts = assignmentCounts; return true; }
-                var known = sourceIds.ToDictionary(id => id, id => 0, StringComparer.Ordinal);
-                // Read structs without GetTroopRoster's list copy or immutable entry allocations.
-                // Retain counts only for configured source IDs; never touch prisoners or upgrade data.
-                for (int i = 0; i < roster.Count; i++)
-                {
-                    var entry = roster.GetElementCopyAtIndex(i);
-                    if (entry.Character == null) return false;
-                    string id = entry.Character.StringId;
-                    if (!entry.Character.IsHero && known.ContainsKey(id)) known[id] = checked(known[id] + entry.Number);
-                }
-                if (!ReferenceEquals(main, MobileParty.MainParty) || !ReferenceEquals(roster, main.MemberRoster) ||
-                    version != roster.VersionNo) return false;
-                assignmentRoster = roster; assignmentVersion = version; assignmentIds = sourceIds.ToArray();
-                counts = assignmentCounts = new ReadOnlyDictionary<string, int>(known);
-                return true;
-            }
-            catch (Exception exception) { log.Error("ReadAssignmentCountsFailed", exception); return false; }
-        }
-
         // Probe only references/counters; no enumeration or immutable roster copy here.
         public bool TryProbe(PartyVM viewModel, out RosterStamp stamp)
         {
@@ -259,7 +223,6 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public void ClearContext()
         {
             probedContext = null; probedMembers = null; probedPrisoners = null;
-            assignmentRoster = null; assignmentIds = null; assignmentCounts = null;
             contextIdentity++; membersIdentity++; prisonersIdentity++;
             ResetCatalog();
         }

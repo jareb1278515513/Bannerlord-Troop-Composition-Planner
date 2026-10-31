@@ -19,6 +19,34 @@ namespace TroopCompositionPlanner.Core.Calculations
 
     public static class TrainingAllocationService
     {
+        // Derived snapshot only. Legacy manual allocations never influence automatic shares.
+        internal static TrainingAllocationResult AllocateAutomatically(CompositionPreset preset, IEnumerable<ClassifiedRosterEntry> members)
+        {
+            var weights = preset.Targets.ToDictionary(t => t.TroopId, t => t.Percentage, StringComparer.Ordinal);
+            var allocations = new List<TrainingAllocation>();
+            foreach (var member in members)
+            {
+                if (member.Entry.Count == 0 || member.Classification.Status != TroopStatus.Ambiguous) continue;
+                var shares = new List<WeightedShare>();
+                foreach (var id in member.Classification.ReachableTargetIds)
+                {
+                    decimal weight;
+                    if (weights.TryGetValue(id, out weight) && weight > 0) shares.Add(new WeightedShare { Id = id, Weight = weight });
+                }
+                // No positive reachable ratio means no defensible split, rather than an arbitrary 50/50.
+                if (shares.Count == 0) continue;
+                if (shares.Count == 1) {
+                    allocations.Add(new TrainingAllocation(member.Entry.TroopId, shares[0].Id, member.Entry.Count));
+                    continue;
+                }
+                IntegerApportionment.Allocate(member.Entry.Count, shares);
+                foreach (var share in shares.OrderBy(s => s.Id, StringComparer.Ordinal))
+                    if (share.Count > 0) allocations.Add(new TrainingAllocation(member.Entry.TroopId, share.Id, share.Count));
+            }
+            return new TrainingAllocationResult(allocations, new List<ValidationIssue>());
+        }
+
+        // Historical schema-1 compatibility helpers; current runtime uses AllocateAutomatically.
         // Quantity-only maintenance does not need a graph, prisoners, quotas or UI statistics.
         // Every requested source must have a known count; unavailable data must never mean zero.
         public static TrainingAllocationResult ClampToCounts(CompositionPreset preset, IReadOnlyDictionary<string, int> counts)

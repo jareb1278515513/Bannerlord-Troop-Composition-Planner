@@ -55,7 +55,7 @@ namespace TroopCompositionPlanner.Core.Calculations
             int heroes = classifiedMembers.Where(e => e.Classification.Status == TroopStatus.Hero).Sum(e => e.Entry.Count);
             var capacity = CapacityCalculator.Calculate(preset.CapacityMode, gameLimit, heroes, preset.ManualCapacity);
             var quotas = QuotaCalculator.Calculate(preset, capacity.SoldierCapacity);
-            var allocation = TrainingAllocationService.Reconcile(preset, members, classifier);
+            var allocation = TrainingAllocationService.AllocateAutomatically(preset, classifiedMembers);
             var bySource = allocation.Allocations.GroupBy(a => a.SourceTroopId, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
             var active = preset.Targets.ToDictionary(t => t.TroopId, t => 0, StringComparer.Ordinal);

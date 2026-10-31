@@ -48,7 +48,7 @@ $changes = @(& git -C $root status --porcelain --untracked-files=normal)
 if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect source state.' }
 # Preserve the user's unrelated ignore change; it is not a package input.
 $sourceChanges = @($changes | Where-Object { $_.Substring(3) -cne '.gitignore' })
-$info = [ordered]@{ PackageVersion = 'v0.8.3'; TargetGameVersion = 'v1.4.8'; Configuration = 'Release';
+$info = [ordered]@{ PackageVersion = 'v0.8.4'; TargetGameVersion = 'v1.4.8'; Configuration = 'Release';
     SourceRevision = $revision; SourceDirty = ($sourceChanges.Count -ne 0); RuntimeValidated = $false;
     BuildUtc = [DateTime]::UtcNow.ToString('o'); Verification = 'Core tests + game compilation + UI/persistence metadata + package inventory/hashes; runtime unverified' }
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -56,7 +56,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 $paths = @('SubModule.xml','GUI/Prefabs/TcpConfiguration.xml','bin/Win64_Shipping_Client/TroopCompositionPlanner.Core.dll','bin/Win64_Shipping_Client/TroopCompositionPlanner.Game.dll','INSTALL-README.txt','MANUAL-TESTS.md','BUILD-INFO.json')
 $hashLines = @($paths | ForEach-Object { (Get-FileHash -LiteralPath (Join-Path $module $_) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_ })
 [IO.File]::WriteAllText((Join-Path $module 'CHECKSUMS.sha256'),($hashLines -join "`n") + "`n",$utf8)
-$zipPath = Join-Path $run 'TroopCompositionPlanner-v0.8.3-test.zip'
+$zipPath = Join-Path $run 'TroopCompositionPlanner-v0.8.4-test.zip'
 Add-Type -AssemblyName System.IO.Compression
 $zip = [IO.Compression.ZipFile]::Open($zipPath,[IO.Compression.ZipArchiveMode]::Create)
 try {

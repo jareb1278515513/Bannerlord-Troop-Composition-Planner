@@ -8,7 +8,7 @@
 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" DoNotAcceptEvents="true" Text="@HelpText" MarginTop="44" Brush.FontSize="18" />
 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="55" MarginTop="82">
 <Children>
-<BrushWidget Id="PresetNameInput" UpdateChildrenStates="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="SaveLoad.Search.Button" MarginRight="660">
+<BrushWidget Id="PresetNameInput" UpdateChildrenStates="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="SaveLoad.Search.Button" MarginRight="530">
 <Children>
 <EditableTextWidget Id="PresetNameText" UpdateChildrenStates="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="10" MarginBottom="10" Brush="SaveLoad.Search.InputText" Text="@NameText" DefaultSearchText="@NameLabel" MaxLength="128" IsEnabled="@IsEditable" IsFocusable="true" DoNotAcceptEvents="false" />
 </Children>
@@ -33,11 +33,6 @@
 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteDelete" IsEnabled="@IsEditable">
 <Children>
 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@DeleteText" VerticalAlignment="Center" />
-</Children>
-</ButtonWidget>
-<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteTrainingMode" IsEnabled="@IsEditable">
-<Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@TrainingToggleText" VerticalAlignment="Center" />
 </Children>
 </ButtonWidget>
 </Children>
@@ -104,22 +99,25 @@
 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@ModeText" VerticalAlignment="Center" />
 </Children>
 </ButtonWidget>
-<EditableTextWidget HeightSizePolicy="Fixed" SuggestedHeight="38" Brush="SaveLoad.Search.InputText" Text="@CapacityText" MaxLength="10" IsEnabled="@IsManualCapacityEditable" WidthSizePolicy="Fixed" SuggestedWidth="110" MarginLeft="16" />
+<BrushWidget HeightSizePolicy="Fixed" SuggestedHeight="48" WidthSizePolicy="Fixed" SuggestedWidth="110" MarginLeft="16" Brush="SaveLoad.Search.Button" UpdateChildrenStates="true">
+<Children>
+<EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="6" MarginBottom="6" Brush="SaveLoad.Search.InputText" Text="@CapacityText" MaxLength="10" IsEnabled="@IsManualCapacityEditable" IsFocusable="true" DoNotAcceptEvents="false" />
+</Children>
+</BrushWidget>
 </Children>
 </ListPanel>
-<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="16"><Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="380" Brush="Party.Text.TroopInfo" Text="@TargetsTitle" DoNotAcceptEvents="true"/><TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="90" HorizontalAlignment="Right" MarginRight="280" Brush="Party.Text.TroopInfo" Text="@RatioLabel" DoNotAcceptEvents="true"/><TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="60" HorizontalAlignment="Right" MarginRight="210" Brush="Party.Text.TroopInfo" Text="@QuotaHeader" DoNotAcceptEvents="true"/></Children></Widget>
+<Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="16"><Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="275" Brush="Party.Text.TroopInfo" Text="@TargetsTitle" DoNotAcceptEvents="true"/><TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="90" HorizontalAlignment="Right" MarginRight="175" Brush="Party.Text.TroopInfo" Text="@RatioLabel" DoNotAcceptEvents="true"/><TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="60" HorizontalAlignment="Right" MarginRight="105" Brush="Party.Text.TroopInfo" Text="@QuotaHeader" DoNotAcceptEvents="true"/></Children></Widget>
 <ListPanel DataSource="{TargetRows}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
 <ItemTemplate>
 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="58">
 <Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@NameText" MarginRight="380" VerticalAlignment="Center" />
-<EditableTextWidget HeightSizePolicy="Fixed" SuggestedHeight="38" Brush="SaveLoad.Search.InputText" Text="@PercentageText" MaxLength="32" IsEnabled="@IsEditable" WidthSizePolicy="Fixed" SuggestedWidth="90" HorizontalAlignment="Right" MarginRight="280" VerticalAlignment="Center" />
-<TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Text="@QuotaText" DoNotAcceptEvents="true" HorizontalAlignment="Right" MarginRight="210" VerticalAlignment="Center" />
-<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="100" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteTraining" IsEnabled="@IsEditable" HorizontalAlignment="Right" MarginRight="105" VerticalAlignment="Center">
+<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@NameText" MarginRight="275" VerticalAlignment="Center" />
+<BrushWidget HeightSizePolicy="Fixed" SuggestedHeight="48" WidthSizePolicy="Fixed" SuggestedWidth="90" HorizontalAlignment="Right" MarginRight="175" VerticalAlignment="Center" Brush="SaveLoad.Search.Button" UpdateChildrenStates="true">
 <Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@TrainingText" VerticalAlignment="Center" />
+<EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="6" MarginBottom="6" Brush="SaveLoad.Search.InputText" Text="@PercentageText" MaxLength="32" IsEnabled="@IsEditable" IsFocusable="true" DoNotAcceptEvents="false" />
 </Children>
-</ButtonWidget>
+</BrushWidget>
+<TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Text="@QuotaText" DoNotAcceptEvents="true" HorizontalAlignment="Right" MarginRight="105" VerticalAlignment="Center" />
 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="100" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteRemove" IsEnabled="@IsEditable" HorizontalAlignment="Right" VerticalAlignment="Center">
 <Children>
 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@RemoveText" VerticalAlignment="Center" />
@@ -140,29 +138,6 @@
 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteNextTargetPage" IsEnabled="@CanNextTarget">
 <Children>
 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@NextText" VerticalAlignment="Center" />
-</Children>
-</ButtonWidget>
-</Children>
-</ListPanel>
-</Children>
-</ListPanel>
-<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@ShowTraining">
-<Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@TargetText"  />
-<ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" DataSource="{Training}">
-<Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="100" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@SourceText" />
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@CountLabel"  />
-<EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" Brush="SaveLoad.Search.InputText" Text="@CountText" MaxLength="10" IsEnabled="@CanAssign"  />
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="230" Brush="Party.Text.TroopInfo" Brush.FontSize="22" DoNotAcceptEvents="true" Text="@RouteText" />
-<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteNextRoute">
-<Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@NextRouteText" VerticalAlignment="Center" />
-</Children>
-</ButtonWidget>
-<ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="500" SuggestedHeight="38" Brush="ButtonBrush1" Command.Click="ExecuteClear">
-<Children>
-<TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" Brush="Party.Text.TroopInfo" Brush.FontSize="20" DoNotAcceptEvents="true" Text="@ClearText" VerticalAlignment="Center" />
 </Children>
 </ButtonWidget>
 </Children>

@@ -40,8 +40,8 @@ namespace TroopCompositionPlanner.Game.UI
                 switch (row.Status)
                 {
                     case TroopStatus.Target: key = "prisoner_target"; color = "#87D99AFF"; break;
-                    case TroopStatus.Training: key = "prisoner_training"; color = "#8EC8FFFF"; break;
-                    case TroopStatus.Ambiguous: key = "prisoner_ambiguous"; color = "#F2D27BFF"; break;
+                    case TroopStatus.Training:
+                    case TroopStatus.Ambiguous: key = "prisoner_training"; color = "#8EC8FFFF"; break;
                     default: key = "prisoner_unresolved"; color = "#D3D6DFFF"; break;
                 }
                 string text = PlannerText.Get(key);

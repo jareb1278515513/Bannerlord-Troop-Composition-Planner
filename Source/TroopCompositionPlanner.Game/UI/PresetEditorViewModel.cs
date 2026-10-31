@@ -17,12 +17,9 @@ namespace TroopCompositionPlanner.Game.UI
     // All callbacks belong to this screen. Closing cancels the draft and finite search jobs.
     public sealed class PresetEditorViewModel : ViewModel
     {
-        public PresetEditorViewModel() { Training.ReportError = Error; }
         private CampaignPlannerSession session;
         private PresetEditSession edit;
         private PresetEditingModel model;
-        private AllocationValidationOperation commitJob;
-        private long commitRevision;
         private ConfigurationScreen page;
         private readonly EditorPageWindow targetWindow = new EditorPageWindow(), searchWindow = new EditorPageWindow();
         private readonly EditorPageWindow presetWindow = new EditorPageWindow();
@@ -47,7 +44,7 @@ namespace TroopCompositionPlanner.Game.UI
         internal void SelectPreset(string id) => Guard(() => {
             if (!IsOpen || !presetListOpen) return; string issue;
             if (!model.TrySelect(id, out issue)) { Error(issue); return; }
-            presetListOpen = false; selectedTarget = 0; trainingMode = false; targetWindow.SetCount(0, true);
+            presetListOpen = false; selectedTarget = 0; targetWindow.SetCount(0, true);
             Changed(); RefreshBindings();
         });
         private void BuildPresetRows()
@@ -84,14 +81,11 @@ namespace TroopCompositionPlanner.Game.UI
         internal string DisplayQuota(string id) { int value; return latestPreview != null && latestPreview.Quotas.Targets.TryGetValue(id, out value) ? value.ToString(CultureInfo.CurrentCulture) : "—"; }
         internal void EditRatio(EditorTargetInput input, string value) => Guard(() => { if (IsOpen && model.Targets.Contains(input)) { input.PercentageText = value; Changed(); } });
         internal void RemoveRow(EditorTargetInput input) => Guard(() => { if (!IsOpen) return; model.RemoveTarget(input.TroopId); selectedTarget = 0; Changed(); RefreshBindings(); });
-        internal void TrainRow(EditorTargetInput input) => Guard(() => { if (!IsOpen) return;
-            for (int i = 0; i < model.Targets.Count; i++) if (ReferenceEquals(model.Targets[i], input)) { selectedTarget = i; break; }
-            trainingMode = true; Changed(); RefreshBindings(); });
-        internal bool CanSelectResult(string id) => IsEditable && (trainingMode || !model.Targets.Any(t => t.TroopId == id));
+        internal bool CanSelectResult(string id) => IsEditable && !model.Targets.Any(t => t.TroopId == id);
         internal void SelectResult(int index) => Guard(() => {
             if (!IsOpen || search == null || !search.IsCompleted || index < 0 || index >= search.Results.Count || !CanSelectResult(search.Results[index].Id)) return;
             selectedMatch = index;
-            if (trainingMode) ExecutePickTrainingSource(); else ExecuteAdd();
+            ExecuteAdd();
             foreach (var row in SearchRows) row.Refresh();
         });
         private void BuildTargetRows()
@@ -110,8 +104,7 @@ namespace TroopCompositionPlanner.Game.UI
         }
         private void NotifyPages()
         { foreach (string property in new[] { nameof(TargetPageText), nameof(SearchPageText), nameof(CanPreviousTarget), nameof(CanNextTarget), nameof(CanPreviousSearch), nameof(CanNextSearch), nameof(IsDropdownOpen) }) OnPropertyChanged(property); }
-        [DataSourceProperty] public TrainingEditorViewModel Training { get; } = new TrainingEditorViewModel();
-        [DataSourceProperty] public bool IsEditable => IsOpen && commitJob == null;
+        [DataSourceProperty] public bool IsEditable => IsOpen;
         [DataSourceProperty] public bool IsManualCapacityEditable => IsEditable && !model.IsAutomatic;
         [DataSourceProperty] public string QuotaHeader => PlannerText.Get("page_quota");
         private CompositionResult context;
@@ -124,14 +117,7 @@ namespace TroopCompositionPlanner.Game.UI
         private bool dirty, searchDirty;
         private double pending;
         private bool deletePending;
-        private bool trainingMode;
-        [DataSourceProperty] public bool ShowBasic => IsOpen && !trainingMode;
-        [DataSourceProperty] public bool ShowTraining => IsOpen && trainingMode;
-        [DataSourceProperty] public string TrainingToggleText => PlannerText.Get(trainingMode ? "training_back" : "page_training_settings");
-        [DataSourceProperty] public string TrainingPickText => PlannerText.Get("training_pick");
-        public void ExecuteTrainingMode() => Guard(() => { if (!IsOpen) return; trainingMode = !trainingMode;
-            foreach (var row in SearchRows) row.Refresh();
-            OnPropertyChanged(nameof(ShowBasic)); OnPropertyChanged(nameof(ShowTraining)); OnPropertyChanged(nameof(TrainingToggleText)); });
+        [DataSourceProperty] public bool ShowBasic => IsOpen;
         private long lastTick;
         internal Action VisibilityChanged;
         [DataSourceProperty] public bool IsOpen => model != null;
@@ -201,7 +187,7 @@ namespace TroopCompositionPlanner.Game.UI
             catalog = new List<TroopSearchEntry>(); names = new Dictionary<string, string>(StringComparer.Ordinal);
             catalogReader = CharacterObject.All.GetEnumerator();
             query = ""; selectedTarget = selectedMatch = 0; searchDirty = true; dirty = true; pending = 0;
-            status = ""; trainingMode = false; RefreshBindings();
+            status = ""; RefreshBindings();
             lastTick = Stopwatch.GetTimestamp();
             pageError = ""; OnPropertyChanged(nameof(PageErrorText));
             page = ConfigurationLayerHost.RequestOpen(this);
@@ -211,16 +197,7 @@ namespace TroopCompositionPlanner.Game.UI
         public void ExecuteSave() => Guard(() => {
             if (!IsOpen) return; string issue;
             if (!model.TryFlush(out issue)) { Error(issue); return; }
-            commitJob = session.BeginPresetCommit(edit, out issue);
-            if (commitJob == null) { Error(issue); return; }
-            commitRevision = session.Presets.Revision;
-            status = PlannerText.Get("training_validating"); Training.SetLocked(true);
-            RefreshRowState();
-            OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(IsEditable));
-        });
-        public void ExecutePickTrainingSource() => Guard(() => {
-            if (!IsOpen || search == null || !search.IsCompleted || search.Results.Count == 0) return;
-            var entry = search.Results[selectedMatch]; Training.SelectSource(entry.Id, entry.Name);
+            if (session.TryCommitPresetEdit(edit, out issue)) Close(); else Error(issue);
         });
         public void ExecuteMode() => Guard(() => { if (!IsOpen) return; model.IsAutomatic = !model.IsAutomatic; Changed(); OnPropertyChanged(nameof(ModeText)); OnPropertyChanged(nameof(IsManualCapacityEditable)); });
         public void ExecuteNextPreset() => Guard(() => { if (!IsOpen) return; string issue;
@@ -250,20 +227,6 @@ namespace TroopCompositionPlanner.Game.UI
         internal void Tick()
         {
             if (!IsOpen) return;
-            if (commitJob != null) {
-                TroopCompositionPlanner.Core.Classification.UpgradeTreeAnalyzer currentGraph;
-                if (session.Presets.Revision != commitRevision || !session.TryGetTrainingGraph(out currentGraph) || !ReferenceEquals(currentGraph, commitJob.Graph)) {
-                    commitJob.Dispose(); commitJob = null; Training.SetLocked(false); Error("AllocationValidationChanged");
-                    OnPropertyChanged(nameof(IsEditable)); RefreshRowState(); return;
-                }
-                commitJob.Advance(new PlannerWorkBudget(256, 0.5));
-                if (!commitJob.IsCompleted) return;
-                string commitIssue = commitJob.IssueCode;
-                if (commitIssue == null && session.TryCommitPresetEdit(edit, commitJob, out commitIssue)) { Close(); return; }
-                commitJob.Dispose(); commitJob = null; Training.SetLocked(false); Error(commitIssue);
-                OnPropertyChanged(nameof(IsEditable)); RefreshRowState(); return;
-            }
-            Training.Tick();
             long now = Stopwatch.GetTimestamp();
             double elapsed = (now - lastTick) / (double)Stopwatch.Frequency; lastTick = now;
             pending -= elapsed;
@@ -316,19 +279,19 @@ namespace TroopCompositionPlanner.Game.UI
         }
         private void Error(string issue) { status = PlannerText.EditorError(issue); OnPropertyChanged(nameof(StatusText)); }
         private void RefreshBindings()
-        { Training.Configure(session, model, Target?.TroopId); latestPreview = null; BuildTargetRows(); BuildPresetRows(); foreach (var row in SearchRows) row.Refresh(); foreach (string property in new[] { nameof(IsOpen), nameof(IsEditable), nameof(IsManualCapacityEditable), nameof(ShowBasic), nameof(ShowTraining), nameof(TrainingToggleText), nameof(NameText), nameof(CapacityText), nameof(RatioText), nameof(QueryText), nameof(TargetText), nameof(MatchText), nameof(ModeText), nameof(StatusText), nameof(PreviewText) }) OnPropertyChanged(property); VisibilityChanged?.Invoke(); }
+        { latestPreview = null; BuildTargetRows(); BuildPresetRows(); foreach (var row in SearchRows) row.Refresh(); foreach (string property in new[] { nameof(IsOpen), nameof(IsEditable), nameof(IsManualCapacityEditable), nameof(ShowBasic), nameof(NameText), nameof(CapacityText), nameof(RatioText), nameof(QueryText), nameof(TargetText), nameof(MatchText), nameof(ModeText), nameof(StatusText), nameof(PreviewText) }) OnPropertyChanged(property); VisibilityChanged?.Invoke(); }
         private void RefreshRowState() { foreach (var row in TargetRows) row.Refresh(); foreach (var row in SearchRows) row.Refresh(); foreach (var row in PresetRows) row.Refresh(); OnPropertyChanged(nameof(IsManualCapacityEditable)); OnPropertyChanged(nameof(CanPreviousPreset)); OnPropertyChanged(nameof(CanNextPreset)); NotifyPages(); }
         internal void PageFinalized(ConfigurationScreen ended) { if (!ReferenceEquals(page, ended)) return; page = null; Close(); }
         private void Close()
         {
             var previousPage = page; page = null;
-            commitJob?.Dispose(); commitJob = null; Training.Clear(); model?.Cancel(); model = null; edit = null; search?.Dispose(); search = null;
+            model?.Cancel(); model = null; edit = null; search?.Dispose(); search = null;
             catalogReader?.Dispose(); catalogReader = null; catalog = null; names = null; deletePending = false;
             presetListOpen = false; presetWindow.SetCount(0, true); status = preview = ""; RefreshBindings(); OnPropertyChanged(nameof(CanOpen));
             latestPreview = null; BuildSearchRows(); targetWindow.SetCount(0, true); searchWindow.SetCount(0, true); dropdownOpen = true;
             previousPage?.CloseFromEditor();
         }
-        private void Guard(Action action) { try { if (commitJob == null) action(); } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
-        public override void OnFinalize() { try { Close(); Training.OnFinalize(); session = null; context = null; VisibilityChanged = null; } finally { base.OnFinalize(); } }
+        private void Guard(Action action) { try { action(); } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
+        public override void OnFinalize() { try { Close(); session = null; context = null; VisibilityChanged = null; } finally { base.OnFinalize(); } }
     }
 }
