@@ -31,6 +31,7 @@ namespace TroopCompositionPlanner.Core.Tests
             RegisterGraphTests();
             RegisterCompositionTests();
             RegisterRefreshTests();
+            RegisterOverviewTests();
             int failed = 0;
             var watch = Stopwatch.StartNew();
             foreach (var item in Cases)

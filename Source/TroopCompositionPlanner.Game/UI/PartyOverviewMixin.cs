@@ -1,0 +1,68 @@
+using System;
+using Bannerlord.UIExtenderEx.Attributes;
+using Bannerlord.UIExtenderEx.ViewModels;
+using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
+using TaleWorlds.Library;
+using TroopCompositionPlanner.Core.Models;
+using TroopCompositionPlanner.Core.Refresh;
+using TroopCompositionPlanner.Game.GameIntegration;
+
+namespace TroopCompositionPlanner.Game.UI
+{
+    [ViewModelMixin("RefreshValues")]
+    public sealed class PartyOverviewMixin : BaseViewModelMixin<PartyVM>
+    {
+        private CampaignPlannerSession session;
+        private CompositionResult lastResult;
+        private PlannerRefreshStatus lastStatus;
+        private bool lastContext, initialized, finalized;
+        [DataSourceProperty] public PartyOverviewViewModel TcpOverview { get; }
+
+        public PartyOverviewMixin(PartyVM viewModel) : base(viewModel)
+        {
+            try { TcpOverview = new PartyOverviewViewModel(); PlannerUiHost.Activate(this); }
+            catch (Exception exception) { finalized = true; new PlannerLog().Error("CreateOverviewFailed", exception); }
+        }
+
+        public override void OnRefresh()
+        {
+            try
+            {
+                if (!finalized && PlannerUiHost.IsActive(this))
+                {
+                    Bind(PlannerUiHost.Session);
+                    session?.Refresh.NotifyChanged();
+                }
+            }
+            catch (Exception exception) { PlannerUiHost.Fail(exception); }
+        }
+
+        internal void Bind(CampaignPlannerSession next)
+        {
+            if (finalized || ReferenceEquals(session, next)) return;
+            session?.DetachPartyScreen(ViewModel);
+            session = next; initialized = false;
+            TcpOverview.Hide(); session?.AttachPartyScreen(ViewModel);
+        }
+
+        internal void Update()
+        {
+            if (session == null || finalized) return;
+            var refresh = session.Refresh;
+            bool context = session.IsValidScreenContext;
+            if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context) return;
+            TcpOverview.Update(refresh.Result, refresh.Preset, refresh.Status, context);
+            lastResult = refresh.Result; lastStatus = refresh.Status; lastContext = context; initialized = true;
+        }
+
+        public override void OnFinalize()
+        {
+            if (finalized) return;
+            try { Bind(null); }
+            catch (Exception exception) { new PlannerLog().Error("DetachOverviewFailed", exception); }
+            finally { finalized = true; PlannerUiHost.Deactivate(this); }
+            try { TcpOverview?.OnFinalize(); }
+            catch (Exception exception) { new PlannerLog().Error("FinalizeOverviewFailed", exception); }
+        }
+    }
+}

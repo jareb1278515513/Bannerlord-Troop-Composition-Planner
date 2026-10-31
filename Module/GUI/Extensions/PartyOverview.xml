@@ -1,0 +1,26 @@
+<ListPanel Id="TcpOverviewRoot" DataSource="{TcpOverview}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsVisible" MarginBottom="10">
+  <Children>
+    <ButtonWidget Id="TcpOverviewToggle" DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" Brush="ButtonBrush1" Command.Click="ExecuteToggle">
+      <Children>
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@ToggleText" />
+        <HintWidget DataSource="{Hint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+      </Children>
+    </ButtonWidget>
+    <ListPanel Id="TcpOverviewDetails" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsExpanded">
+      <Children>
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@SchemeText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@CapacityText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@MembersText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@SoldiersText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@TargetsText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@DeficitText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@FreeText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@RatioText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@UncertainText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonersText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@OverflowText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@StatusText" />
+      </Children>
+    </ListPanel>
+  </Children>
+</ListPanel>

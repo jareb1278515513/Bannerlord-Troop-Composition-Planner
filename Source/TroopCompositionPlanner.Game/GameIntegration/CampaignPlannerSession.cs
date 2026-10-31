@@ -12,6 +12,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         private PartyVM screen;
         private bool disposed;
         public PlannerRefreshCoordinator Refresh { get; }
+        public bool IsValidScreenContext { get; private set; }
 
         public CampaignPlannerSession(IPlannerLog log)
         {
@@ -23,25 +24,27 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 exception => log.Error("RefreshFailed", exception));
         }
 
-        // Stage 4 will attach/detach the actual PartyVM. An older finalizer cannot clear a newer screen.
+        // Only the active PartyVM attaches. An older finalizer cannot clear a newer screen.
         public void AttachPartyScreen(PartyVM viewModel)
         {
             if (disposed) return;
             if (viewModel == null) throw new ArgumentNullException(nameof(viewModel));
             if (ReferenceEquals(screen, viewModel)) return;
-            screen = viewModel; Refresh.NotifyChanged();
+            screen = viewModel; IsValidScreenContext = false; Refresh.NotifyChanged();
         }
 
         public void DetachPartyScreen(PartyVM viewModel)
         {
             if (disposed || !ReferenceEquals(screen, viewModel)) return;
-            screen = null; Refresh.NotifyChanged();
+            screen = null; IsValidScreenContext = false; Refresh.NotifyChanged();
         }
 
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)
         {
             stamp = null;
-            return !disposed && reader.TryProbe(screen, out stamp);
+            bool success = !disposed && reader.TryProbe(screen, out stamp);
+            IsValidScreenContext = success && screen != null;
+            return success;
         }
 
         bool IPlannerDataSource.TryRead(RosterStamp expected, out PlannerSnapshot snapshot)
@@ -59,7 +62,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public void Dispose()
         {
             if (disposed) return;
-            disposed = true; screen = null; reader.ClearContext(); Refresh.Dispose();
+            disposed = true; screen = null; IsValidScreenContext = false; reader.ClearContext(); Refresh.Dispose();
         }
     }
 }
