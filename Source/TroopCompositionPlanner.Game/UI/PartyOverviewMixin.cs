@@ -31,6 +31,7 @@ namespace TroopCompositionPlanner.Game.UI
                 if (!finalized && PlannerUiHost.IsActive(this))
                 {
                     Bind(PlannerUiHost.Session);
+                    MemberStatusHost.InvalidateRows();
                     // RefreshValues also runs for text/localization changes. Roster stamps, not this
                     // generic callback, decide whether a copy/calculation is actually necessary.
                 }
@@ -44,6 +45,7 @@ namespace TroopCompositionPlanner.Game.UI
             session?.DetachPartyScreen(ViewModel);
             session = next; initialized = false;
             TcpOverview.Hide(); session?.AttachPartyScreen(ViewModel);
+            MemberStatusHost.Bind(ViewModel, next);
         }
 
         internal void Update()
@@ -53,6 +55,7 @@ namespace TroopCompositionPlanner.Game.UI
             bool context = session.IsValidScreenContext;
             if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context) return;
             TcpOverview.Update(refresh.Result, refresh.Preset, refresh.Status, context);
+            MemberStatusHost.Publish(ViewModel, session);
             lastResult = refresh.Result; lastStatus = refresh.Status; lastContext = context; initialized = true;
         }
 

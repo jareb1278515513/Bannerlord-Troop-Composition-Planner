@@ -174,3 +174,5 @@ try {
     Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'
 }
 finally { $assembly.Dispose() }
+
+& (Join-Path $PSScriptRoot 'Test-MemberStatusUi.ps1') -GameRoot $game -Configuration $Configuration -CecilPath $CecilPath

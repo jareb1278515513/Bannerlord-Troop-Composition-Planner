@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
@@ -41,6 +42,21 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             if (disposed || !ReferenceEquals(screen, viewModel)) return;
             screen = null; IsValidScreenContext = false;
             Refresh.SetForeground(false); Refresh.NotifyMainRosterChanged();
+        }
+
+        // Constant-time scope check; no row, roster or catalog enumeration and no private fields.
+        internal bool OwnsMemberRow(PartyCharacterVM row)
+        {
+            if (disposed || !IsValidScreenContext || screen == null || row == null || row.IsPrisoner || row.IsHero) return false;
+            var main = MobileParty.MainParty;
+            var logic = screen.PartyScreenLogic;
+            if (main == null || logic == null) return false;
+            bool left = ReferenceEquals(logic.LeftOwnerParty, main.Party), right = ReferenceEquals(logic.RightOwnerParty, main.Party);
+            if (left == right) return false;
+            var side = left ? PartyScreenLogic.PartyRosterSide.Left : PartyScreenLogic.PartyRosterSide.Right;
+            var rosters = logic.MemberRosters;
+            return row.Side == side && rosters != null && rosters.Length > (int)side &&
+                rosters[(int)side] != null && ReferenceEquals(row.Troops, rosters[(int)side]);
         }
 
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)

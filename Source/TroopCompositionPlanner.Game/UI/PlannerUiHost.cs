@@ -39,7 +39,7 @@ namespace TroopCompositionPlanner.Game.UI
 
         public static void Tick()
         {
-            try { Current?.Update(); }
+            try { Current?.Update(); MemberStatusHost.Flush(); }
             catch (Exception exception) { Fail(exception); }
         }
 
@@ -47,12 +47,13 @@ namespace TroopCompositionPlanner.Game.UI
         {
             var previous = Current; active = null;
             try { previous?.Bind(null); } catch (Exception) { }
+            try { MemberStatusHost.Clear(); } catch (Exception) { }
             Log.Error("PartyOverviewDisabled", exception);
         }
 
         public static void Clear()
         {
-            SetSession(null); active = null;
+            SetSession(null); active = null; MemberStatusHost.Clear();
         }
     }
 }

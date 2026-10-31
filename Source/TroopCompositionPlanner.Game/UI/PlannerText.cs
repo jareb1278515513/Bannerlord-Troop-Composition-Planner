@@ -36,7 +36,26 @@ namespace TroopCompositionPlanner.Game.UI
             ["target_gaps"] = "编制缺 {DEFICIT} / 终级兵缺 {FINAL} / 超额 {EXCESS}",
             ["target_missing"] = "当前目录缺失该目标或目标类型无效，相关人数无法核验；比例和规划配额仍保留。",
             ["target_partial"] = "成员中存在无法核验项；培养及缺额按已识别数据计算，请结合概览警告解读。",
-            ["target_hint"] = "{NAME}\n兵种ID：{ID}\n比例 {PERCENT}% / 目标 {QUOTA}\n现役 {ACTIVE} / 培养 {TRAINING}\n编制缺额 {DEFICIT} / 终级兵缺额 {FINAL} / 超额 {EXCESS}\n编制缺额计入有效培养人数；终级兵缺额仅扣除现役目标兵。超额为现役与有效培养合计超过配额的部分。\n培养只表示升级路线理论可达，不保证当前可升级。俘虏不抵扣这两类缺额。\n{NOTICE}"
+            ["target_hint"] = "{NAME}\n兵种ID：{ID}\n比例 {PERCENT}% / 目标 {QUOTA}\n现役 {ACTIVE} / 培养 {TRAINING}\n编制缺额 {DEFICIT} / 终级兵缺额 {FINAL} / 超额 {EXCESS}\n编制缺额计入有效培养人数；终级兵缺额仅扣除现役目标兵。超额为现役与有效培养合计超过配额的部分。\n培养只表示升级路线理论可达，不保证当前可升级。俘虏不抵扣这两类缺额。\n{NOTICE}",
+            ["member_target"] = "[T] 目标",
+            ["member_training"] = "[^] 培养",
+            ["member_ambiguous"] = "[Y] 待分配",
+            ["member_assigned"] = "[Y] 已分配",
+            ["member_nontarget"] = "[!] 非目标",
+            ["member_overflow"] = "[!] 超自由",
+            ["member_unresolved"] = "[?] 无法核验",
+            ["member_heading"] = "{NAME}\n兵种ID：{ID}\n成员 {COUNT} / 其中伤兵 {WOUNDED}",
+            ["member_target_hint"] = "目标兵种：计入本目标现役，不重复计为其他目标的培养兵。",
+            ["member_training_hint"] = "唯一目标培养兵：本行成员计入该目标的培养人数。",
+            ["member_ambiguous_hint"] = "多目标分支：已分配 {ASSIGNED} / 待分配 {UNASSIGNED}。仅已生效分配计入对应目标培养；未分配部分不抵扣任一目标缺额。",
+            ["member_nontarget_hint"] = "非目标兵种：不计入任一目标现役或培养，仍占用自由名额。当前已识别数据中全队未超自由名额。自由名额 {SLOTS} / 占用 {USED}。",
+            ["member_overflow_hint"] = "非目标兵种，队伍已超过自由名额。自由名额 {SLOTS} / 全队占用 {USED} / 超自由 {OVER}。占用同时包含目标超额、待分配和无法核验成员，不能将全队超额归因于本行。",
+            ["member_unresolved_hint"] = "无法可靠核验：目录缺失或升级路径异常；不当作确定的非目标兵，也不猜测可升级方向。相关成员仍占用自由名额。已知路线仅供排查，不自动计入培养。",
+            ["member_direction"] = "\n目标 {NAME}（{ID}）\n目标 {QUOTA} / 现役 {ACTIVE} / 培养 {TRAINING}\n编制缺额 {DEFICIT} / 终级兵缺额 {FINAL} / 超额 {EXCESS}",
+            ["member_direction_assigned"] = "\n本来源向此目标的有效分配：{COUNT}",
+            ["member_more"] = "另有 {COUNT} 个理论可达目标；完整目标统计见编制概览。",
+            ["member_partial"] = "部分目录或成员无法核验；当前统计基于已识别数据，未知目标的人数不作0。",
+            ["member_boundary"] = "培养只代表升级树理论可达，不保证技能、资源等条件已满足或当前可升级。编制缺额扣除现役和有效培养；终级兵缺额只扣现役。伤兵已包含在成员数中，俘虏不抵扣缺额。"
         };
 
         public static string Get(string key, params object[] replacements)
