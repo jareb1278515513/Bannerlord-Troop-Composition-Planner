@@ -40,6 +40,7 @@
     <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(GameBin)/TaleWorlds.ObjectSystem.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="TaleWorlds.MountAndBlade"><HintPath>$(GameBin)/TaleWorlds.MountAndBlade.dll</HintPath><Private>False</Private></Reference>
     <Compile Include="GameIntegration/**/*.cs;UI/**/*.cs;SubModule.cs" />
+    <Compile Include="../AssemblyInfo.cs" />
     <EmbeddedResource Include="../../Module/GUI/Extensions/PartyOverview.xml"><LogicalName>TroopCompositionPlanner.PartyOverview.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/GUI/Extensions/MemberStatus.xml"><LogicalName>TroopCompositionPlanner.MemberStatus.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/GUI/Extensions/PrisonerStatus.xml"><LogicalName>TroopCompositionPlanner.PrisonerStatus.xml</LogicalName></EmbeddedResource>

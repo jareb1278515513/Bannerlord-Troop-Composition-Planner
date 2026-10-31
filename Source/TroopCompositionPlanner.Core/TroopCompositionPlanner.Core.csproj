@@ -20,6 +20,7 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Numerics" />
     <Reference Include="System.Xml" />
+    <Compile Include="../AssemblyInfo.cs" />
     <Compile Include="Models/**/*.cs;Calculations/**/*.cs;Classification/**/*.cs;Refresh/**/*.cs;Presentation/**/*.cs;Persistence/**/*.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)/Microsoft.CSharp.targets" />
