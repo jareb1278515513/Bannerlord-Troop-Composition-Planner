@@ -58,7 +58,7 @@ namespace TroopCompositionPlanner.Core.Refresh
 
     public enum PlannerRefreshStatus { Waiting, Ready, Unavailable, Disposed }
 
-    // Single-threaded: events only invalidate; Tick performs coalesced reads on the game thread.
+    // Single-threaded: events invalidate; Tick coalesces visible refreshes and allocation maintenance.
     public sealed class PlannerRefreshCoordinator : IDisposable
     {
         private readonly IPlannerDataSource source;
@@ -77,7 +77,6 @@ namespace TroopCompositionPlanner.Core.Refresh
         public CompositionResult Result { get; private set; }
         public PlannerRefreshStatus Status { get; private set; } = PlannerRefreshStatus.Waiting;
         public const double PollSeconds = 0.2;
-        public const double BackgroundPollSeconds = 2;
 
         // Switching to the party screen may shorten the next probe, but cannot bypass failure backoff.
         public void SetForeground(bool value)
@@ -124,9 +123,12 @@ namespace TroopCompositionPlanner.Core.Refresh
             if (Status == PlannerRefreshStatus.Disposed) return;
             if (double.IsNaN(elapsedSeconds) || double.IsInfinity(elapsedSeconds) || elapsedSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
+            // Hidden statistics have no consumer. Only explicit changes with existing assignments
+            // need one real-roster reconciliation, so a later recovery cannot expand a reduction.
+            if (!foreground && (!dirty || Preset.TrainingAllocations.Count == 0)) return;
             remaining -= elapsedSeconds;
             if (remaining > 0) return;
-            remaining = foreground ? PollSeconds : BackgroundPollSeconds;
+            remaining = PollSeconds;
             long observedGeneration = generation;
             try
             {

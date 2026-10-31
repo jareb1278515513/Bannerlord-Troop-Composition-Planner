@@ -217,13 +217,19 @@ namespace TroopCompositionPlanner.Core.Tests
                 refresh.Tick(0); True(refresh.Result == null); refresh.Tick(0.2);
                 Equal("b", refresh.Result.Targets[0].TroopId); Equal(100, refresh.Result.Targets[0].Deficit.Value);
             });
-            Test("P01 background polling is lower frequency without losing dirty changes", () => {
+            Test("P01 hidden statistics defer event bursts until opening with fresh inputs", () => {
                 var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(false); refresh.Tick(0);
-                source.MemberVersion++; refresh.NotifyChanged(); refresh.Tick(0.2); Equal(1, source.Probes);
-                refresh.Tick(1.8); Equal(2, source.Probes); Equal(2, source.Reads);
+                source.MemberVersion++; source.PrisonerVersion++; source.Limit = 120;
+                source.Snapshot = new PlannerSnapshot(Roster(Member("a", 3)), Roster(Member("a", 7)));
+                for (int i = 0; i < 1000; i++) { refresh.NotifyChanged(); refresh.Tick(1); }
+                Equal(0, source.Probes); Equal(0, source.Reads); Equal(0, source.GraphReads); True(refresh.Result == null);
+                refresh.SetForeground(true); refresh.NotifyChanged(); refresh.Tick(0.2);
+                Equal(1, source.Reads); Equal(3, refresh.Result.MemberCount);
+                Equal(120, refresh.Result.Capacity.GameLimit); Equal(7, refresh.Result.Prisoners.TargetCount);
             });
-            Test("P02 entering a screen shortens background wait without forcing stable data copies", () => {
-                var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(false); refresh.Tick(0);
+            Test("P02 hidden idle and repeated foreground calls preserve caches", () => {
+                var source = new RefreshSource(); var refresh = Coordinator(source); refresh.Tick(0);
+                refresh.SetForeground(false); refresh.Tick(3600); Equal(1, source.Probes);
                 refresh.SetForeground(true); refresh.Tick(0.2); Equal(2, source.Probes); Equal(1, source.Reads);
                 for (int i = 0; i < 1000; i++) { refresh.SetForeground(true); refresh.Tick(0); }
                 Equal(2, source.Probes); Equal(1, source.GraphReads);
@@ -238,9 +244,60 @@ namespace TroopCompositionPlanner.Core.Tests
                     var source = new RefreshSource(); var refresh = Coordinator(source); refresh.SetForeground(foreground);
                     refresh.Tick(0);
                     for (int i = 0; i < 6000; i++) refresh.Tick(0.01);
-                    True(source.Probes <= (foreground ? 301 : 31)); Equal(1, source.Reads); Equal(1, source.GraphReads);
-                    refresh.Tick(3600); Equal(1, source.Reads); // No catch-up loop after a long pause.
+                    True(source.Probes <= (foreground ? 301 : 0));
+                    Equal(foreground ? 1 : 0, source.Reads); Equal(foreground ? 1 : 0, source.GraphReads);
+                    int probes = source.Probes;
+                    refresh.Tick(3600); Equal(foreground ? 1 : 0, source.Reads);
+                    True(source.Probes - probes <= (foreground ? 1 : 0)); // No catch-up loop after a long pause.
                 }
+            });
+            Test("P10 hidden assignments reconcile only notified changes and never regrow", () => {
+                var source = new RefreshSource { Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
+                var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
+                refresh.SetForeground(false); refresh.Tick(0); Equal(1, source.Reads);
+                for (int i = 0; i < 6000; i++) refresh.Tick(0.01);
+                Equal(1, source.Probes); Equal(1, source.GraphReads);
+                source.MemberVersion++; source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster());
+                for (int i = 0; i < 100; i++) { refresh.NotifyChanged(); refresh.Tick(0); }
+                Equal(1, source.Reads); refresh.Tick(0.2);
+                Equal(6, refresh.Preset.TrainingAllocations[0].Count); Equal(4, refresh.Preset.TrainingAllocations[1].Count);
+                source.MemberVersion++; source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster());
+                refresh.NotifyChanged(); refresh.Tick(0.2); Equal(6, refresh.Preset.TrainingAllocations[0].Count);
+                Equal(10, refresh.Result.UnassignedAmbiguousCount); Equal(3, source.Reads);
+                refresh.Tick(3600); Equal(3, source.Probes); Equal(1, source.GraphReads);
+            });
+            Test("P11 closing a preview reconciles real assignments for cancel and confirm", () => {
+                foreach (bool cancelled in new[] { true, false }) {
+                    var source = new RefreshSource { Temporary = true, Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster()) };
+                    var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
+                    refresh.Tick(0); Equal(6, refresh.Result.Targets[0].TrainingCount.Value);
+                    source.Temporary = false; source.Context++;
+                    source.Snapshot = new PlannerSnapshot(Roster(Member("shared", cancelled ? 20 : 10)), Roster());
+                    refresh.SetForeground(false); refresh.NotifyChanged(); refresh.Tick(0.2);
+                    Equal(cancelled ? 12 : 6, refresh.Preset.TrainingAllocations[0].Count);
+                    refresh.Tick(3600); Equal(2, source.Reads);
+                    refresh.SetForeground(true); refresh.NotifyChanged(); refresh.Tick(0.2);
+                    Equal(cancelled ? 12 : 6, refresh.Result.Targets[0].TrainingCount.Value);
+                }
+            });
+            Test("P12 equal headcount composition changes still refresh visible statistics", () => {
+                var source = new RefreshSource(); var refresh = Coordinator(source, Preset(Target("a", 50), Target("b", 50)));
+                refresh.Tick(0); source.MemberVersion++;
+                source.Snapshot = new PlannerSnapshot(Roster(Member("b", 10)), Roster()); refresh.Tick(0.2);
+                Equal(10, refresh.Result.MemberCount); Equal(0, refresh.Result.Targets[0].ActiveCount.Value);
+                Equal(10, refresh.Result.Targets[1].ActiveCount.Value); Equal(2, source.Reads);
+            });
+            Test("P13 notified hidden assignment failures retain bounded retry backoff", () => {
+                var source = new RefreshSource { ProbeAvailable = false,
+                    Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
+                var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12)));
+                refresh.SetForeground(false); refresh.Tick(0);
+                for (int i = 0; i < 100; i++) { refresh.NotifyChanged(); refresh.Tick(0); }
+                refresh.Tick(0.9); Equal(1, source.Probes);
+                refresh.Tick(0.11); Equal(2, source.Probes);
+                source.ProbeAvailable = true; refresh.Tick(2); Equal(PlannerRefreshStatus.Ready, refresh.Status);
+                refresh.Tick(3600); Equal(3, source.Probes); Equal(1, source.Reads);
+                refresh.SetPreset(Preset(Target("a", 100))); refresh.Tick(3600); Equal(3, source.Probes);
             });
             Test("P05 repeated diagnostic code is throttled and recovers", () => {
                 var limiter = new DiagnosticRateLimiter(); True(limiter.ShouldWrite("Error", 0));
