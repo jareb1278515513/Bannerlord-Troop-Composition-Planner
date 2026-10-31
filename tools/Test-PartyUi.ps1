@@ -40,6 +40,20 @@ try {
     finally { $reader.Dispose() }
 
     $overview = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.UI.PartyOverviewViewModel' }
+    $details = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.UI.TargetDetailsViewModel' }
+    $detailRow = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.UI.TargetDetailRowViewModel' }
+    foreach ($name in @('ExecutePrevious','ExecuteNext')) {
+        $method = $details.Methods | Where-Object { $_.Name -eq $name }
+        if (-not ($method.Body.Instructions | Where-Object { [string]$_.Operand -like '*TargetDetailsPresenter::MovePage*' })) { throw "Paging command does not use bounded presenter: $name" }
+        if ($method.Body.Instructions | Where-Object { [string]$_.Operand -match 'PlannerRefreshCoordinator|CompositionCalculator|UpgradeTree|Roster' }) { throw 'Paging must not refresh game statistics.' }
+    }
+    $rowUpdate = $detailRow.Methods | Where-Object { $_.Name -eq 'Update' }
+    if ($rowUpdate.Body.Instructions | Where-Object { [string]$_.Operand -match 'CharacterObject::get_All|PlannerRefreshCoordinator|CompositionCalculator|UpgradeTree|Roster' }) { throw 'Detail row formatting must not scan a catalog or calculate statistics.' }
+    if ($rowUpdate.Body.Instructions | Where-Object { [string]$_.Operand -like '*HintViewModel::ExecuteEndHint*' }) { throw 'Row updates must route hint cleanup through ownership checks.' }
+    $ownedEnd = $detailRow.Methods | Where-Object { $_.Name -eq 'EndOwnedHint' }
+    if (-not ($ownedEnd.Body.Instructions | Where-Object { [string]$_.Operand -like '*TargetDetailRowViewModel::hintActive*' })) { throw 'Detail hint cleanup needs an ownership flag.' }
+    $rowHint = $fragment.SelectSingleNode("//*[@Id='TcpTargetRows']//HintWidget")
+    if (-not $rowHint -or $rowHint.HasAttribute('DataSource')) { throw 'Row hover commands must use the owning row scope.' }
     $mixin = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.UI.PartyOverviewMixin' }
     $property = $mixin.Properties | Where-Object { $_.Name -eq 'TcpOverview' }
     if (-not ($property.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'TaleWorlds.Library.DataSourceProperty' })) { throw 'Mixin overview binding missing.' }
@@ -77,6 +91,9 @@ try {
     $core = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path (Split-Path $dll) 'TroopCompositionPlanner.Core.dll'))
     try {
         $coordinator = $core.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Core.Refresh.PlannerRefreshCoordinator' }
+        $presenter = $core.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Core.Presentation.TargetDetailsPresenter' }
+        $pageSize = $presenter.Fields | Where-Object { $_.Name -eq 'PageSize' }
+        if (-not $pageSize.HasConstant -or $pageSize.Constant -ne 3) { throw 'Target pages must remain bounded to three rows.' }
         $maintenance = $coordinator.Methods | Where-Object { $_.Name -eq 'ReconcileAssignmentCounts' }
         if (-not ($maintenance.Body.Instructions | Where-Object { [string]$_.Operand -like '*TrainingAllocationService::ClampToCounts*' })) {
             throw 'Hidden assignment maintenance must use quantity-only reconciliation.'
@@ -89,24 +106,50 @@ try {
     $hintAssembly = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $game 'bin/Win64_Shipping_Client/TaleWorlds.Core.ViewModelCollection.dll'))
     try {
         $hint = $hintAssembly.MainModule.Types | Where-Object { $_.Name -eq 'HintViewModel' }
-        foreach ($node in $fragment.SelectNodes('//*')) {
-            $inHint = $node.Name -eq 'HintWidget'
-            foreach ($item in $node.Attributes) {
-                if ($item.Name -eq 'DataSource') {
-                    $expected = if ($node.Name -eq 'HintWidget') { '{Hint}' } else { '{TcpOverview}' }
-                    if ($item.Value -ne $expected) { throw "Unexpected data source: $($item.Value)" }
+        function Assert-TcpNode($node, $scope) {
+            $nodeScope = $scope
+            if ($node.HasAttribute('DataSource')) {
+                $binding = $node.GetAttribute('DataSource')
+                switch -CaseSensitive ($binding) {
+                    '{TcpOverview}' {
+                        if ($node -ne $fragment.DocumentElement) { throw 'Overview source must be on the fragment root.' }
+                        $nodeScope = $overview
+                    }
+                    '{TargetDetails}' {
+                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'TargetDetails' }
+                        if ($scope -ne $overview -or $p.PropertyType.FullName -cne $details.FullName) { throw 'Invalid target details scope.' }
+                        $nodeScope = $details
+                    }
+                    '{Rows}' {
+                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'Rows' }
+                        if ($scope -ne $details -or $p.PropertyType.GenericArguments[0].FullName -cne $detailRow.FullName) { throw 'Invalid target row collection scope.' }
+                        if ($node.SelectNodes('./ItemTemplate').Count -ne 1) { throw 'Row collection needs exactly one item template.' }
+                        $nodeScope = $detailRow
+                    }
+                    '{Hint}' {
+                        $p = $scope.Properties | Where-Object { $_.Name -ceq 'Hint' }
+                        if ($p.PropertyType.FullName -cne $hint.FullName) { throw 'Invalid hint source scope.' }
+                        $nodeScope = $hint
+                    }
+                    default { throw "Unexpected data source: $binding" }
                 }
-                if ($item.Value.StartsWith('@')) {
-                    $name = $item.Value.Substring(1)
-                    $found = $overview.Properties | Where-Object { $_.Name -eq $name -and ($_.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'TaleWorlds.Library.DataSourceProperty' }) }
-                    if (-not $found) { throw "Missing UI property: $name" }
-                }
-                if ($item.Name.StartsWith('Command.')) {
-                    $type = if ($inHint) { $hint } else { $overview }
-                    if (-not ($type.Methods | Where-Object { $_.Name -eq $item.Value -and $_.IsPublic })) { throw "Missing UI command: $($item.Value)" }
+                if ($binding -cne '{TcpOverview}' -and -not ($p.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'TaleWorlds.Library.DataSourceProperty' })) {
+                    throw "Data source property lacks binding metadata: $binding"
                 }
             }
+            foreach ($item in $node.Attributes) {
+                if ($item.Value.StartsWith('@')) {
+                    $name = $item.Value.Substring(1)
+                    $found = $nodeScope.Properties | Where-Object { $_.Name -ceq $name -and ($_.CustomAttributes | Where-Object { $_.AttributeType.FullName -eq 'TaleWorlds.Library.DataSourceProperty' }) }
+                    if (-not $found) { throw "Missing UI property $name on $($nodeScope.FullName)" }
+                }
+                if ($item.Name.StartsWith('Command.')) {
+                    if (-not ($nodeScope.Methods | Where-Object { $_.Name -ceq $item.Value -and $_.IsPublic })) { throw "Missing UI command: $($item.Value)" }
+                }
+            }
+            foreach ($child in $node.SelectNodes('./*')) { Assert-TcpNode $child $nodeScope }
         }
+        Assert-TcpNode $fragment.DocumentElement $overview
     }
     finally { $hintAssembly.Dispose() }
 
@@ -117,7 +160,7 @@ try {
     if ($target.FirstChild) { [void]$target.InsertBefore($insert, $target.FirstChild) }
     else { [void]$target.AppendChild($insert) }
     if ($target.ChildNodes.Count -ne $before + 1) { throw 'Unexpected child count after insertion.' }
-    foreach ($id in @('TcpOverviewRoot','MainPartyTroopsList','MainPartyPrisonersList','MainPartyInnerPanel')) {
+    foreach ($id in @('TcpOverviewRoot','TcpTargetDetails','TcpTargetRows','TcpTargetPaging','MainPartyTroopsList','MainPartyPrisonersList','MainPartyInnerPanel')) {
         if ($original.SelectNodes("//*[@Id='$id']").Count -ne 1) { throw "Missing or duplicated ID: $id" }
     }
     [void]$target.RemoveChild($insert)
@@ -125,8 +168,9 @@ try {
     $afterActions = @($original.SelectNodes('//@*') | Where-Object { $_.Name.StartsWith('Command.') } | ForEach-Object { $_.Name + '=' + $_.Value })
     if (($originalIds -join '|') -cne ($afterIds -join '|') -or ($originalActions -join '|') -cne ($afterActions -join '|')) { throw 'Original IDs or commands changed.' }
     $buttons = $fragment.SelectNodes('//ButtonWidget')
-    if ($buttons.Count -ne 1 -or $buttons[0].GetAttribute('Command.Click') -ne 'ExecuteToggle') { throw 'Overview must expose only its own toggle command.' }
+    $commands = @($buttons | ForEach-Object { $_.GetAttribute('Command.Click') })
+    if ($buttons.Count -ne 3 -or ($commands -join ',') -cne 'ExecuteToggle,ExecutePrevious,ExecuteNext') { throw 'Overview must expose only its own toggle and paging commands.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
-    Write-Output 'PASS: local XPath, resource, bindings, in-memory insertion, staged catalog and quantity-only maintenance guards. No game was launched; layout/runtime are unverified.'
+    Write-Output 'PASS: scoped overview/detail/row bindings, bounded paging, original UI preservation, staged catalog and quantity maintenance. No game was launched; layout/runtime are unverified.'
 }
 finally { $assembly.Dispose() }

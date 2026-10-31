@@ -14,7 +14,8 @@ namespace TroopCompositionPlanner.Game.UI
         private string capacity = "", members = "", targets = "", deficit = "", free = "", uncertain = "", prisoners = "", status = "";
         private string scheme = "", soldiers = "", ratio = "", overflow = "";
         [DataSourceProperty] public bool IsVisible { get => visible; set { if (visible == value) return; visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
-        [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ToggleText)); } }
+        [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; TargetDetails.SetExpanded(value && IsVisible); OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ToggleText)); } }
+        [DataSourceProperty] public TargetDetailsViewModel TargetDetails { get; } = new TargetDetailsViewModel();
         [DataSourceProperty] public string ToggleText => PlannerText.Get(IsExpanded ? "close" : "title");
         [DataSourceProperty] public string SchemeText { get => scheme; set => SetText(ref scheme, value, nameof(SchemeText)); }
         [DataSourceProperty] public string SoldiersText { get => soldiers; set => SetText(ref soldiers, value, nameof(SoldiersText)); }
@@ -35,6 +36,9 @@ namespace TroopCompositionPlanner.Game.UI
         internal void Update(CompositionResult result, CompositionPreset preset, PlannerRefreshStatus state, bool validContext)
         {
             IsVisible = validContext;
+            if (!validContext) TargetDetails.SetExpanded(false);
+            TargetDetails.SetResult(result);
+            TargetDetails.SetExpanded(validContext && IsExpanded);
             SchemeText = preset == null ? "" : PlannerText.Get("scheme", "NAME", new TextObject(preset.Name).ToString());
             if (result == null)
             {
@@ -67,7 +71,10 @@ namespace TroopCompositionPlanner.Game.UI
 
         internal void Hide()
         {
-            IsVisible = false; IsExpanded = false; Hint.ExecuteEndHint();
+            IsVisible = false; IsExpanded = false; TargetDetails.Clear(); Hint.ExecuteEndHint();
         }
+
+        public override void OnFinalize()
+        { try { TargetDetails.OnFinalize(); Hint.ExecuteEndHint(); } finally { base.OnFinalize(); } }
     }
 }

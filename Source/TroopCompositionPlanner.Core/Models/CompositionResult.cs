@@ -11,6 +11,7 @@ namespace TroopCompositionPlanner.Core.Models
     {
         public string TroopId { get; }
         public int Quota { get; }
+        public decimal Percentage { get; }
         public bool IsAvailable { get; }
         public int? ActiveCount { get; }
         public int? TrainingCount { get; }
@@ -19,9 +20,9 @@ namespace TroopCompositionPlanner.Core.Models
         public int? FinalTroopDeficit { get; }
         public int? Excess { get; }
 
-        internal TargetResult(string troopId, int quota, bool available, int active, int training)
+        internal TargetResult(string troopId, decimal percentage, int quota, bool available, int active, int training)
         {
-            TroopId = troopId; Quota = quota; IsAvailable = available;
+            TroopId = troopId; Percentage = percentage; Quota = quota; IsAvailable = available;
             if (!available) return;
             ActiveCount = active; TrainingCount = training;
             EffectiveCount = checked(active + training);

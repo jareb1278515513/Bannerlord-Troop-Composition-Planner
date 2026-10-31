@@ -79,7 +79,7 @@ namespace TroopCompositionPlanner.Core.Calculations
                     case TroopStatus.Unresolved: unresolved += count; break;
                 }
             }
-            var results = preset.Targets.Select(t => new TargetResult(t.TroopId, quotas.Targets[t.TroopId],
+            var results = preset.Targets.Select(t => new TargetResult(t.TroopId, t.Percentage, quotas.Targets[t.TroopId],
                 graph.Contains(t.TroopId) && !graph.IsHero(t.TroopId), active[t.TroopId], training[t.TroopId])).ToList();
             var prisonerResult = new PrisonerResult(prisoners.Entries.Select(e => new ClassifiedRosterEntry(e,
                 classifier.Classify(e.TroopId, e.IsHero))).ToList());
