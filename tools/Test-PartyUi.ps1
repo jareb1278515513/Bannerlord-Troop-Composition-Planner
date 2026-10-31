@@ -177,6 +177,10 @@ try {
     $afterIds = @($original.SelectNodes('//*[@Id]') | ForEach-Object { $_.GetAttribute('Id') })
     $afterActions = @($original.SelectNodes('//@*') | Where-Object { $_.Name.StartsWith('Command.') } | ForEach-Object { $_.Name + '=' + $_.Value })
     if (($originalIds -join '|') -cne ($afterIds -join '|') -or ($originalActions -join '|') -cne ($afterActions -join '|')) { throw 'Original IDs or commands changed.' }
+    $detailPanel = $fragment.SelectSingleNode('//*[@Id="TcpOverviewDetails"]/Children')
+    if (@($detailPanel.SelectNodes('./TextWidget') | Where-Object { $_.GetAttribute('Text') -notin @('@SchemeText','@StatusText') }).Count -ne 0 -or $fragment.SelectNodes('//*[@Text="@GapsText"]').Count -ne 0) { throw 'Primary scheme details must stay concise.' }
+    $detailUpdate = $detailRow.Methods | Where-Object Name -eq 'Update'
+    if (-not ($detailUpdate.Body.Instructions | Where-Object { [string]$_.Operand -match 'TargetDetailRow::get_ActualCount' })) { throw 'Actual count must include the effective low-tier training count.' }
     $commands = @($fragment.SelectNodes('//ButtonWidget') | ForEach-Object { $_.GetAttribute('Command.Click') })
     if (@(Compare-Object $commands @('ExecuteToggle','ExecutePrevious','ExecuteNext','ExecuteOpen')).Count -ne 0 -or $fragment.SelectNodes('//EditableTextWidget').Count -ne 0) { throw 'Party sidebar must contain only overview and configuration entry.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }

@@ -11,15 +11,21 @@ function Instructions($type,$name){return (($type.Methods | Where-Object {$_.Nam
 try {
     $editor=$assembly.MainModule.Types | Where-Object Name -eq 'PresetEditorViewModel'
     $screen=$assembly.MainModule.Types | Where-Object Name -eq 'ConfigurationScreen'
-    Require ($screen.BaseType.FullName -eq 'TaleWorlds.ScreenSystem.ScreenBase') 'Configuration must own a separate native screen.'
-    $initialize=Instructions $screen 'OnInitialize'
-    Require ($initialize -match 'LoadMovie' -and $initialize -match 'TcpConfiguration' -and $initialize -match 'SetInputRestrictions' -and $initialize -match 'set_IsFocusLayer') 'Movie/input focus setup missing.'
+    Require ($screen.BaseType.FullName -eq 'System.Object') 'Configuration must not push a standalone native ScreenBase.'
+    $pump=Instructions $screen 'Pump'
+    Require ($pump -match 'LoadMovie' -and $pump -match 'TcpConfiguration' -and $pump -match 'SetInputRestrictions' -and $pump -match 'AddLayer') 'Deferred layer setup missing.'
     $close=Instructions $screen 'CloseFromEditor'
-    Require ($close -match 'get_TopScreen' -and $close -match 'PopScreen') 'Screen must check ownership before pop.'
-    $finalize=Instructions $screen 'OnFinalize'
-    Require ($finalize -match 'ReleaseMovie' -and $finalize -match 'ResetInputRestrictions' -and $finalize -match 'RemoveLayer' -and $finalize -match 'PageFinalized') 'Screen cleanup incomplete.'
+    Require ($close -match 'RequestClose' -and $close -notmatch 'ReleaseMovie|RemoveLayer') 'UI callback must only queue close.'
+    $release=Instructions $screen 'Release'
+    Require ($release -match 'ReleaseMovie' -and $release -match 'ResetInputRestrictions' -and $release -match 'RemoveLayer' -and $release -match 'get_IsFinalized') 'Layer cleanup must guard already-finalized native objects.'
     $allEditor=($editor.Methods | Where-Object HasBody | ForEach-Object {$_.Body.Instructions | ForEach-Object {[string]$_.Operand}}) -join "`n"
-    Require ($allEditor -match 'ScreenManager::PushScreen' -and $allEditor -match 'BeginPresetEdit' -and $allEditor -match 'BeginPresetCommit' -and $allEditor -match 'TryCommitPresetEdit') 'Page bypasses lifecycle/transactions.'
+    Require ($allEditor -match 'ConfigurationLayerHost::RequestOpen' -and $allEditor -match 'BeginPresetEdit' -and $allEditor -match 'TryCommitPresetEdit') 'Page bypasses deferred lifecycle/transactions.'
+    foreach ($type in $assembly.MainModule.Types) {
+        $body=($type.Methods | Where-Object HasBody | ForEach-Object {$_.Body.Instructions | ForEach-Object {[string]$_.Operand}}) -join "`n"
+        Require ($body -notmatch 'ScreenManager::(PushScreen|PopScreen|CleanAndPushScreen|ReplaceTopScreen)') 'Mod must not desynchronize the campaign screen stack.'
+    }
+    $uiHostType=$assembly.MainModule.Types | Where-Object Name -eq 'PlannerUiHost'
+    Require ((Instructions $uiHostType 'Tick') -match 'ConfigurationLayerHost::Tick') 'Deferred host is not pumped by the application UI tick.'
     $tick=Instructions $editor 'Tick'
     Require ($tick -match 'TroopSearchOperation::Advance' -and $tick -match 'AllocationValidationOperation::Advance') 'Search/save validation is not staged.'
     Require ($tick -notmatch 'TryReadMainParty|TryReadPartyScreen|CompositionCalculator|ConfigurationCodec|UpgradeTreeAnalyzer::.ctor') 'Stable page work performs full game work.'
@@ -59,5 +65,5 @@ try {
     Require ($xml.SelectNodes('//*[@Command.Click="ExecuteNextTarget" or @Command.Click="ExecuteNextMatch"]').Count -eq 0) 'One-at-a-time troop navigation must not return.'
     Require ($xml.SelectNodes('//*[@Command.Click="ExecuteCancel" and @IsEnabled]').Count -eq 0) 'Cancel cannot be disabled during validation.'
     Require ($xml.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -eq 0) 'Configuration must not accept troop transfers.'
-    Write-Output 'PASS: independent screen, input ownership/cleanup, bounded dropdown/target lists, scoped writable bindings and staged transactions. Actual rendering/input remain unverified.'
+    Write-Output 'PASS: deferred full-page layer, unchanged native screen stack, input ownership/cleanup, bounded dropdown/target lists, scoped writable bindings and staged transactions. Actual rendering/input remain unverified.'
 } finally {$assembly.Dispose()}

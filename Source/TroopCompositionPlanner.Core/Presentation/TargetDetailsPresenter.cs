@@ -7,6 +7,9 @@ namespace TroopCompositionPlanner.Core.Presentation
     public sealed class TargetDetailRow
     {
         public TargetResult Target { get; }
+        // EffectiveCount already includes unique precursors and explicitly assigned shared troops.
+        // Unknown data stays null; prisoners and unassigned shared troops are excluded.
+        public int? ActualCount => Target.EffectiveCount;
         public bool HasUnresolvedMembers { get; }
         internal TargetDetailRow(TargetResult target, bool hasUnresolvedMembers)
         { Target = target; HasUnresolvedMembers = hasUnresolvedMembers; }

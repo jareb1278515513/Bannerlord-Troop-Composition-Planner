@@ -27,6 +27,9 @@ namespace TroopCompositionPlanner.Game.UI
         private readonly EditorPageWindow targetWindow = new EditorPageWindow(), searchWindow = new EditorPageWindow();
         private PresetQuotaPreview latestPreview;
         private bool dropdownOpen = true;
+        private string pageError = "";
+        [DataSourceProperty] public string PageErrorText => pageError;
+        internal void ReportPageFailure() { Close(); pageError = PlannerText.Get("page_open_failed"); OnPropertyChanged(nameof(PageErrorText)); }
         [DataSourceProperty] public MBBindingList<ConfigurationTargetRow> TargetRows { get; } = new MBBindingList<ConfigurationTargetRow>();
         [DataSourceProperty] public MBBindingList<ConfigurationSearchRow> SearchRows { get; } = new MBBindingList<ConfigurationSearchRow>();
         [DataSourceProperty] public bool IsDropdownOpen => IsOpen && dropdownOpen;
@@ -170,7 +173,9 @@ namespace TroopCompositionPlanner.Game.UI
             query = ""; selectedTarget = selectedMatch = 0; searchDirty = true; dirty = true; pending = 0;
             status = ""; trainingMode = false; RefreshBindings();
             lastTick = Stopwatch.GetTimestamp();
-            page = new ConfigurationScreen(this); TaleWorlds.ScreenSystem.ScreenManager.PushScreen(page);
+            pageError = ""; OnPropertyChanged(nameof(PageErrorText));
+            page = ConfigurationLayerHost.RequestOpen(this);
+            if (page == null) ReportPageFailure();
         });
         public void ExecuteCancel() { try { Close(); } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
         public void ExecuteSave() => Guard(() => {

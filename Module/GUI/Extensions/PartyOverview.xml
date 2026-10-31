@@ -7,23 +7,19 @@
       </Children>
     </ButtonWidget>
     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@ConfigurationStatusText" />
-<ListPanel DataSource="{Editor}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren"><Children><ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" Brush="ButtonBrush1" IsEnabled="@CanOpen" Command.Click="ExecuteOpen"><Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Party.Text.TroopInfo" DoNotAcceptEvents="true" Text="@OpenText" /></Children></ButtonWidget></Children></ListPanel>
+    <ListPanel DataSource="{Editor}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren">
+      <Children>
+        <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" Brush="ButtonBrush1" IsEnabled="@CanOpen" Command.Click="ExecuteOpen">
+          <Children>
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Party.Text.TroopInfo" DoNotAcceptEvents="true" Text="@OpenText" />
+          </Children>
+        </ButtonWidget>
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PageErrorText" />
+      </Children>
+    </ListPanel>
     <ListPanel Id="TcpOverviewDetails" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@ShowOverviewDetails">
       <Children>
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@SchemeText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@CapacityText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@MembersText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@SoldiersText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@TargetsText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@DeficitText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@FreeText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@RatioText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@UncertainText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonersText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerTypesText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerOtherText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerReadyText" />
-        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@OverflowText" />
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@StatusText" />
         <ListPanel Id="TcpTargetDetails" DataSource="{TargetDetails}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasTargets" MarginTop="8">
           <Children>
@@ -39,7 +35,6 @@
                       </Children>
                     </Widget>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@CountsText" />
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@GapsText" />
                   </Children>
                 </ListPanel>
               </ItemTemplate>
@@ -47,11 +42,15 @@
             <ListPanel Id="TcpTargetPaging" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
                 <ButtonWidget Id="TcpTargetPrevious" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="80" Brush="ButtonBrush1" IsEnabled="@CanPrevious" Command.Click="ExecutePrevious">
-                  <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PreviousText" /></Children>
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PreviousText" />
+                  </Children>
                 </ButtonWidget>
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PageText" />
                 <ButtonWidget Id="TcpTargetNext" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="80" Brush="ButtonBrush1" IsEnabled="@CanNext" Command.Click="ExecuteNext">
-                  <Children><TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@NextText" /></Children>
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@NextText" />
+                  </Children>
                 </ButtonWidget>
               </Children>
             </ListPanel>

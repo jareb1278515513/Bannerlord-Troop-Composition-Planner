@@ -91,7 +91,7 @@ namespace TroopCompositionPlanner.Game.UI
             nextEnd = page?.NextEndId;
             string key = route == null || !route.IsReliable ? "training_uncertain" :
                 !route.Reaches(targetId) ? "training_no_route" : !route.IsAmbiguous ? "training_automatic" : "training_route";
-            routeText = PlannerText.Get(key, "PATH", page == null ? "" : string.Join(" → ", page.Nodes),
+            routeText = PlannerText.Get(key, "PATH", page == null ? "" : string.Join("\n→ ", page.Nodes),
                 "SOURCE", sourceId ?? "", "TARGET", targetId ?? "", "MORE", nextEnd == null ? "" : PlannerText.Get("training_more"));
         }
         public void ExecuteNextRoute() => Guard(() => { if (locked || route == null || !route.IsCompleted) return; ShowPage(nextEnd ?? targetId); Notify(); });

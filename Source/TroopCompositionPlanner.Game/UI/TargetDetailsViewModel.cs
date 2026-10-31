@@ -36,11 +36,12 @@ namespace TroopCompositionPlanner.Game.UI
             }
             string percent = t.Percentage.ToString("0.############################", CultureInfo.CurrentCulture);
             NameText = PlannerText.Get("target_name", "NAME", resolvedName, "PERCENT", percent);
-            CountsText = PlannerText.Get("target_counts", "QUOTA", t.Quota, "ACTIVE", Display(t.ActiveCount), "TRAINING", Display(t.TrainingCount));
+            CountsText = PlannerText.Get("target_counts", "QUOTA", t.Quota, "ACTUAL", Display(row.ActualCount));
             GapsText = PlannerText.Get("target_gaps", "DEFICIT", Display(t.Deficit), "FINAL", Display(t.FinalTroopDeficit), "EXCESS", Display(t.Excess));
             string notice = !t.IsAvailable ? PlannerText.Get("target_missing") :
                 row.HasUnresolvedMembers ? PlannerText.Get("target_partial") : "";
             string text = PlannerText.Get("target_hint", "NAME", resolvedName, "ID", troopId, "PERCENT", percent,
+                "ACTUAL", Display(row.ActualCount),
                 "QUOTA", t.Quota, "ACTIVE", Display(t.ActiveCount), "TRAINING", Display(t.TrainingCount),
                 "DEFICIT", Display(t.Deficit), "FINAL", Display(t.FinalTroopDeficit), "EXCESS", Display(t.Excess), "NOTICE", notice);
             if (text != hintText)

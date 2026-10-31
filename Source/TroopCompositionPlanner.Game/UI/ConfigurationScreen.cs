@@ -1,58 +1,85 @@
 using System;
+using System.Linq;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.ScreenSystem;
+using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.UI
 {
-    // A real ScreenBase on top of the party screen: independent space and input focus.
-    internal sealed class ConfigurationScreen : ScreenBase
+    // Full-page layer on the existing party screen: never modifies the native screen stack.
+    internal sealed class ConfigurationScreen
     {
         private PresetEditorViewModel editor;
+        private readonly ScreenBase owner;
+        private readonly DeferredPageLifecycle lifecycle = new DeferredPageLifecycle();
         private GauntletLayer layer;
         private GauntletMovieIdentifier movie;
-        private bool layerAdded, failed;
-        internal ConfigurationScreen(PresetEditorViewModel editor) { this.editor = editor; }
-        protected override void OnInitialize()
+        private ScreenLayer previousFocus;
+        private bool disposed;
+        internal ConfigurationScreen(PresetEditorViewModel editor, ScreenBase owner)
+        { this.editor = editor; this.owner = owner; lifecycle.RequestOpen(); }
+        internal void CloseFromEditor() { lifecycle.RequestClose(); }
+        // Native changes run after VM callbacks have returned, on the application thread.
+        internal bool Pump()
         {
-            base.OnInitialize();
+            if (disposed) return true;
+            if (editor == null || !editor.IsOpen || owner.IsFinalized || !ReferenceEquals(ScreenManager.TopScreen, owner)) lifecycle.RequestClose();
+            if (lifecycle.BeginClose() || lifecycle.State == DeferredPageState.Closed) { Release(); return true; }
             try {
-                layer = new GauntletLayer("TroopCompositionPlanner.Configuration", 300, true);
-                movie = layer.LoadMovie("TcpConfiguration", editor);
-                layer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
-                layer.IsFocusLayer = true; AddLayer(layer); layerAdded = true; ScreenManager.TrySetFocus(layer);
-            } catch (Exception exception) { failed = true; new PlannerLog().Error("ConfigurationPageFailed", exception); }
-        }
-        protected override void OnActivate()
-        { base.OnActivate(); if (layerAdded && !failed) ScreenManager.TrySetFocus(layer); }
-        protected override void OnFrameTick(float dt)
-        {
-            base.OnFrameTick(dt);
-            try {
-                if (failed) { editor?.ExecuteCancel(); CloseFromEditor(); return; }
-                if (editor == null || !editor.IsOpen) { CloseFromEditor(); return; }
-                if (layer != null && layer.Input.IsKeyReleased(InputKey.Escape)) editor.ExecuteCancel();
-            } catch (Exception exception) { editor?.ExecuteCancel(); new PlannerLog().Error("ConfigurationPageTickFailed", exception); }
-        }
-        internal void CloseFromEditor()
-        { if (ReferenceEquals(ScreenManager.TopScreen, this)) ScreenManager.PopScreen(); }
-        protected override void OnFinalize()
-        {
-            var previous = editor; editor = null;
-            try { previous?.PageFinalized(this); }
-            catch (Exception exception) { new PlannerLog().Error("ConfigurationDraftCleanupFailed", exception); }
-            var oldLayer = layer; var oldMovie = movie; layer = null; movie = null;
-            try {
-                if (oldLayer != null) {
-                    try { ScreenManager.TryLoseFocus(oldLayer); }
-                    finally {
-                        try { oldLayer.InputRestrictions.ResetInputRestrictions(); }
-                        finally { try { if (oldMovie != null) oldLayer.ReleaseMovie(oldMovie); } finally { if (layerAdded) RemoveLayer(oldLayer); layerAdded = false; } }
-                    }
+                if (lifecycle.BeginOpen()) {
+                    previousFocus = ScreenManager.FocusedLayer;
+                    layer = new GauntletLayer("TroopCompositionPlanner.Configuration", 300, false);
+                    movie = layer.LoadMovie("TcpConfiguration", editor);
+                    layer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
+                    layer.IsFocusLayer = true; owner.AddLayer(layer); ScreenManager.TrySetFocus(layer);
+                    new PlannerLog().Warning("ConfigurationLayerOpened", "Attached to current screen; no screen stack change.");
                 }
-            } catch (Exception exception) { new PlannerLog().Error("ConfigurationPageCleanupFailed", exception); }
-            finally { base.OnFinalize(); }
+                if (layer != null && ReferenceEquals(ScreenManager.FocusedLayer, layer) && layer.Input.IsKeyReleased(InputKey.Escape)) editor.ExecuteCancel();
+            } catch (Exception exception) {
+                var failedEditor = editor; lifecycle.Fail(); Release();
+                failedEditor?.ReportPageFailure(); new PlannerLog().Error("ConfigurationLayerFailed", exception); return true;
+            }
+            return false;
         }
+        internal void Release()
+        {
+            if (disposed) return; disposed = true; lifecycle.Fail();
+            var previous = editor; editor = null;
+            var oldLayer = layer; var oldMovie = movie; layer = null; movie = null;
+            bool restore = oldLayer != null && ReferenceEquals(ScreenManager.FocusedLayer, oldLayer);
+            try {
+                // The native owner might already have finalized its layers during campaign exit.
+                if (oldLayer != null && !oldLayer.IsFinalized) {
+                    try { ScreenManager.TryLoseFocus(oldLayer); }
+                    finally { try { oldLayer.InputRestrictions.ResetInputRestrictions(); }
+                        finally { try { if (oldMovie != null) oldLayer.ReleaseMovie(oldMovie); }
+                            finally { owner.RemoveLayer(oldLayer); } } }
+                }
+            } catch (Exception exception) { new PlannerLog().Error("ConfigurationLayerCleanupFailed", exception); }
+            finally {
+                try {
+                    if (restore && !owner.IsFinalized && ReferenceEquals(ScreenManager.TopScreen, owner) && ScreenManager.FocusedLayer == null &&
+                        previousFocus != null && !previousFocus.IsFinalized && previousFocus.IsActive && owner.Layers.Any(l => ReferenceEquals(l, previousFocus)))
+                        ScreenManager.TrySetFocus(previousFocus);
+                } catch (Exception exception) { new PlannerLog().Error("ConfigurationFocusRestoreFailed", exception); }
+                previousFocus = null;
+                try { previous?.PageFinalized(this); }
+                catch (Exception exception) { new PlannerLog().Error("ConfigurationDraftCleanupFailed", exception); }
+            }
+        }
+    }
+
+    internal static class ConfigurationLayerHost
+    {
+        private static ConfigurationScreen active;
+        internal static ConfigurationScreen RequestOpen(PresetEditorViewModel editor)
+        {
+            if (active != null || ScreenManager.TopScreen == null) return null;
+            active = new ConfigurationScreen(editor, ScreenManager.TopScreen); return active;
+        }
+        internal static void Tick() { if (active != null && active.Pump()) active = null; }
+        internal static void Clear() { var previous = active; active = null; previous?.Release(); }
     }
 }

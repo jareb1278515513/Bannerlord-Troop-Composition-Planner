@@ -41,6 +41,7 @@ namespace TroopCompositionPlanner.Game.UI
         {
             try { Current?.Update(); MemberStatusHost.Flush(); }
             catch (Exception exception) { Fail(exception); }
+            finally { ConfigurationLayerHost.Tick(); }
         }
 
         public static void Fail(Exception exception)
@@ -53,7 +54,7 @@ namespace TroopCompositionPlanner.Game.UI
 
         public static void Clear()
         {
-            SetSession(null); active = null; MemberStatusHost.Clear();
+            SetSession(null); active = null; MemberStatusHost.Clear(); ConfigurationLayerHost.Clear();
         }
     }
 }
