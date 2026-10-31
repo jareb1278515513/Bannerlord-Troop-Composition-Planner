@@ -1,0 +1,10 @@
+# Normalize authored source and documentation.
+* text=auto
+*.md text eol=lf
+*.cs text eol=lf
+*.ps1 text eol=lf
+
+# Preserve the original requirement documents byte for byte, including CRLF
+# and their existing Markdown hard breaks. Do not restyle these snapshots.
+docs/requirements.md -text whitespace=-blank-at-eol,-blank-at-eof
+docs/GIT管理方法.md -text whitespace=-blank-at-eol,-blank-at-eof
