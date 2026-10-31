@@ -1,0 +1,62 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using TroopCompositionPlanner.Core.Classification;
+using TroopCompositionPlanner.Core.Models;
+
+namespace TroopCompositionPlanner.Core.Calculations
+{
+    public sealed class TrainingAllocationResult
+    {
+        public ReadOnlyCollection<TrainingAllocation> Allocations { get; }
+        public ReadOnlyCollection<ValidationIssue> Adjustments { get; }
+        internal TrainingAllocationResult(List<TrainingAllocation> allocations, List<ValidationIssue> adjustments)
+        {
+            Allocations = allocations.AsReadOnly(); Adjustments = adjustments.AsReadOnly();
+        }
+    }
+
+    public static class TrainingAllocationService
+    {
+        public static TrainingAllocationResult Reconcile(CompositionPreset preset, RosterSnapshot members, TroopClassifier classifier)
+        {
+            PresetValidator.RequireValid(preset);
+            if (members == null) throw new ArgumentNullException(nameof(members));
+            if (classifier == null) throw new ArgumentNullException(nameof(classifier));
+            var counts = members.Entries.ToDictionary(e => e.TroopId, StringComparer.Ordinal);
+            var effective = new List<TrainingAllocation>();
+            var adjustments = new List<ValidationIssue>();
+            foreach (var group in preset.TrainingAllocations.GroupBy(a => a.SourceTroopId, StringComparer.Ordinal)
+                .OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                RosterEntry source;
+                counts.TryGetValue(group.Key, out source);
+                var status = classifier.Classify(group.Key, source != null && source.IsHero);
+                var valid = new List<WeightedShare>();
+                foreach (var allocation in group)
+                {
+                    if (allocation.Count == 0) continue;
+                    if (status.Status != TroopStatus.Ambiguous || !status.ReachableTargetIds.Contains(allocation.TargetTroopId))
+                    {
+                        adjustments.Add(new ValidationIssue("AllocationDirectionUnavailable", group.Key));
+                        continue;
+                    }
+                    valid.Add(new WeightedShare { Id = allocation.TargetTroopId, Weight = allocation.Count });
+                }
+                if (valid.Count == 0) continue;
+                decimal requested = valid.Sum(s => s.Weight);
+                int available = source == null ? 0 : source.Count;
+                if (requested > available)
+                {
+                    IntegerApportionment.Allocate(available, valid);
+                    adjustments.Add(new ValidationIssue("AllocationReduced", group.Key));
+                }
+                else foreach (var share in valid) share.Count = (int)share.Weight;
+                effective.AddRange(valid.Where(s => s.Count > 0).OrderBy(s => s.Id, StringComparer.Ordinal)
+                    .Select(s => new TrainingAllocation(group.Key, s.Id, s.Count)));
+            }
+            return new TrainingAllocationResult(effective, adjustments);
+        }
+    }
+}

@@ -1,0 +1,44 @@
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{F492D174-6139-4642-A734-2394140FF63A}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>TroopCompositionPlanner.Game</RootNamespace>
+    <AssemblyName>TroopCompositionPlanner.Game</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutputPath>bin/$(Configuration)/</OutputPath>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+  </PropertyGroup>
+  <Import Project="../../GamePaths.local.props" Condition="Exists('../../GamePaths.local.props')" />
+  <PropertyGroup>
+    <GameBin>$(GameRoot)/bin/Win64_Shipping_Client</GameBin>
+  </PropertyGroup>
+  <Target Name="ValidateGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameRoot)' == ''" Text="Provide /p:GameRoot or an ignored GamePaths.local.props. No game path is committed." />
+    <Error Condition="!Exists('$(GameBin)/TaleWorlds.CampaignSystem.dll')" Text="Local CampaignSystem assembly not found." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="netstandard"><HintPath>$(TargetFrameworkRootPath)/.NETFramework/v4.7.2/Facades/netstandard.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(GameBin)/TaleWorlds.CampaignSystem.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection"><HintPath>$(GameBin)/TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.Core"><HintPath>$(GameBin)/TaleWorlds.Core.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.Library"><HintPath>$(GameBin)/TaleWorlds.Library.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.Localization"><HintPath>$(GameBin)/TaleWorlds.Localization.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.ObjectSystem"><HintPath>$(GameBin)/TaleWorlds.ObjectSystem.dll</HintPath><Private>False</Private></Reference>
+    <Compile Include="GameIntegration/**/*.cs" />
+    <ProjectReference Include="../TroopCompositionPlanner.Core/TroopCompositionPlanner.Core.csproj">
+      <Project>{F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}</Project>
+      <Name>TroopCompositionPlanner.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)/Microsoft.CSharp.targets" />
+</Project>
