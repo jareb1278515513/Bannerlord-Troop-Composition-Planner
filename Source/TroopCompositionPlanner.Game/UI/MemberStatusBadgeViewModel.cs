@@ -17,13 +17,18 @@ namespace TroopCompositionPlanner.Game.UI
         private MemberStatusIndex index;
         private MemberStatusRow rendered;
         private long hintRevision = -1;
-        private string nativeName, badgeText = "", colorKey;
+        private string nativeName, badgeText = "", excessText = "", colorKey;
         private Color badgeColor = Color.White;
-        private bool visible, textDirty, hintActive;
+        private readonly Color excessColor = Color.ConvertStringToColor("#F2D27BFF");
+        private bool visible, excessVisible, textDirty, hintActive;
         private HintViewModel hint;
         [DataSourceProperty] public bool IsVisible => visible;
         [DataSourceProperty] public string BadgeText => badgeText;
         [DataSourceProperty] public Color BadgeColor => badgeColor;
+        [DataSourceProperty] public bool ExcessVisible => excessVisible;
+        [DataSourceProperty] public string ExcessText => excessText;
+        [DataSourceProperty] public Color ExcessColor => excessColor;
+        [DataSourceProperty] public float BadgeHeight => excessVisible ? 36f : 18f;
 
         internal void InvalidateText() { textDirty = true; hintRevision = -1; }
         internal void Update(MemberStatusIndex next, string troopId, string name)
@@ -32,15 +37,14 @@ namespace TroopCompositionPlanner.Game.UI
             if (row == null || !row.IsVisible)
             {
                 EndOwnedHint(); index = null; rendered = null; nativeName = null;
-                SetVisible(false); return;
+                SetExcess(false); SetVisible(false); return;
             }
             bool changed = !ReferenceEquals(rendered, row) || nativeName != name || textDirty;
             index = next; rendered = row; nativeName = name;
             if (changed)
             {
                 string key, color;
-                if (row.IsOverTarget) { key = "member_overflow"; color = "#F2D27BFF"; }
-                else switch (row.Status)
+                switch (row.Status)
                 {
                     case TroopStatus.Target: key = "member_target"; color = "#87D99AFF"; break;
                     case TroopStatus.Training: key = "member_training"; color = "#8EC8FFFF"; break;
@@ -51,6 +55,9 @@ namespace TroopCompositionPlanner.Game.UI
                 string text = PlannerText.Get(key);
                 if (badgeText != text) { badgeText = text; OnPropertyChangedWithValue(text, nameof(BadgeText)); }
                 if (colorKey != color) { colorKey = color; badgeColor = Color.ConvertStringToColor(color); OnPropertyChangedWithValue(badgeColor, nameof(BadgeColor)); }
+                string warning = PlannerText.Get("member_overflow");
+                if (excessText != warning) { excessText = warning; OnPropertyChangedWithValue(warning, nameof(ExcessText)); }
+                SetExcess(row.IsOverTarget);
                 textDirty = false;
             }
             SetVisible(true);
@@ -59,6 +66,11 @@ namespace TroopCompositionPlanner.Game.UI
 
         private void SetVisible(bool value)
         { if (visible != value) { visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
+        private void SetExcess(bool value)
+        {
+            if (excessVisible == value) return;
+            excessVisible = value; OnPropertyChanged(nameof(ExcessVisible)); OnPropertyChanged(nameof(BadgeHeight));
+        }
         public void ExecuteBeginHint()
         {
             try { if (visible && rendered != null && index?.Result != null) ShowHint(); }
@@ -90,8 +102,7 @@ namespace TroopCompositionPlanner.Game.UI
             var text = new StringBuilder(PlannerText.Get("member_heading", "NAME", nativeName ?? row.Entry.TroopId,
                 "ID", row.Entry.TroopId, "COUNT", row.Entry.Count, "WOUNDED", row.Entry.WoundedCount));
             string key;
-            if (row.IsOverTarget) key = "member_target_excess_hint";
-            else switch (row.Status)
+            switch (row.Status)
             {
                 case TroopStatus.Target: key = "member_target_hint"; break;
                 case TroopStatus.Training: key = "member_training_hint"; break;
@@ -101,6 +112,7 @@ namespace TroopCompositionPlanner.Game.UI
             }
             text.AppendLine().Append(PlannerText.Get(key, "ASSIGNED", row.AssignedCount, "UNASSIGNED", row.UnassignedCount,
                 "SLOTS", row.FreeSlots, "USED", row.FreeOccupation, "OVER", row.FreeOverflow));
+            if (row.IsOverTarget) text.AppendLine().Append(PlannerText.Get("member_target_excess_hint"));
             var ids = row.Classification.ReachableTargetIds;
             for (int i = 0; i < Math.Min(ids.Count, HintTargetLimit); i++)
             {
