@@ -32,7 +32,8 @@ $cases = @(
     @{Name='entry-type'; Path='SubModule.xml'; ReplaceFrom='TroopCompositionPlanner.Game.SubModule'; ReplaceTo='Invalid.Entry'; Error='Invalid managed entry point'},
     @{Name='checksum'; Path='CHECKSUMS.sha256'; Bytes=[Text.Encoding]::UTF8.GetBytes('bad checksum record'); Error='Malformed hash record'},
     @{Name='runtime-claim'; Path='BUILD-INFO.json'; ReplaceFrom='"RuntimeValidated": false'; ReplaceTo='"RuntimeValidated": true'; Error='Missing honest build provenance'},
-    @{Name='oversized'; Path='INSTALL-README.txt'; Bytes=[byte[]]::new(16MB+1); Error='Invalid/unbounded archive entry size'}
+    @{Name='oversized'; Path='INSTALL-README.txt'; Bytes=[byte[]]::new(16MB+1); Error='Invalid/unbounded archive entry size'},
+    @{Name='configuration-movie'; Path='GUI/Prefabs/TcpConfiguration.xml'; Bytes=[Text.Encoding]::UTF8.GetBytes('<Prefab/>'); Error='Configuration movie root mismatch'}
 )
 foreach ($case in $cases) {
     $fixture = Join-Path $folder ($case.Name + '.zip')
@@ -59,4 +60,4 @@ foreach ($case in $cases) {
     if ($null -eq $failure -or -not $failure.Contains($case.Error)) { throw ('Expected rejection missing for ' + $case.Name + ': ' + $failure) }
     Write-Output ('PASS guard: ' + $case.Name)
 }
-Write-Output 'PASS: 8 invalid-package guards rejected their fixtures. No game code executed.'
+Write-Output ('PASS: ' + $cases.Count + ' invalid-package guards rejected their fixtures. No game code executed.')

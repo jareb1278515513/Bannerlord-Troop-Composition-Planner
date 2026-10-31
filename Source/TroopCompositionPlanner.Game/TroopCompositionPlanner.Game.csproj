@@ -29,6 +29,9 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="TaleWorlds.ScreenSystem"><HintPath>$(GameBin)/TaleWorlds.ScreenSystem.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.Engine.GauntletUI"><HintPath>$(GameBin)/TaleWorlds.Engine.GauntletUI.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="TaleWorlds.InputSystem"><HintPath>$(GameBin)/TaleWorlds.InputSystem.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="netstandard"><HintPath>$(TargetFrameworkRootPath)/.NETFramework/v4.7.2/Facades/netstandard.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="TaleWorlds.CampaignSystem"><HintPath>$(GameBin)/TaleWorlds.CampaignSystem.dll</HintPath><Private>False</Private></Reference>
     <Reference Include="TaleWorlds.CampaignSystem.ViewModelCollection"><HintPath>$(GameBin)/TaleWorlds.CampaignSystem.ViewModelCollection.dll</HintPath><Private>False</Private></Reference>
