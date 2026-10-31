@@ -176,3 +176,4 @@ try {
 finally { $assembly.Dispose() }
 
 & (Join-Path $PSScriptRoot 'Test-MemberStatusUi.ps1') -GameRoot $game -Configuration $Configuration -CecilPath $CecilPath
+& (Join-Path $PSScriptRoot 'Test-PrisonerStatusUi.ps1') -GameRoot $game -Configuration $Configuration -CecilPath $CecilPath

@@ -59,6 +59,20 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 rosters[(int)side] != null && ReferenceEquals(row.Troops, rosters[(int)side]);
         }
 
+        internal bool OwnsPrisonerRow(PartyCharacterVM row)
+        {
+            if (disposed || !IsValidScreenContext || screen == null || row == null || !row.IsPrisoner || row.IsHero) return false;
+            var main = MobileParty.MainParty;
+            var logic = screen.PartyScreenLogic;
+            if (main == null || logic == null) return false;
+            bool left = ReferenceEquals(logic.LeftOwnerParty, main.Party), right = ReferenceEquals(logic.RightOwnerParty, main.Party);
+            if (left == right) return false;
+            var side = left ? PartyScreenLogic.PartyRosterSide.Left : PartyScreenLogic.PartyRosterSide.Right;
+            var rosters = logic.PrisonerRosters;
+            return row.Side == side && rosters != null && rosters.Length > (int)side &&
+                rosters[(int)side] != null && ReferenceEquals(row.Troops, rosters[(int)side]);
+        }
+
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)
         {
             stamp = null;

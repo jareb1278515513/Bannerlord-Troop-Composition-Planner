@@ -109,6 +109,9 @@ try {
     $earlyExit = $gate | Where-Object { $_.OpCode.Name -eq 'ret' -or ($_.OpCode.Name -in @('br','br.s') -and $_.Operand.OpCode.Name -eq 'ret') }
     if (-not $reset -or -not $earlyExit -or -not ($gate | Where-Object { [string]$_.Operand -like '*::pending*' }) -or
         ($gate | Where-Object { $_.OpCode.Name -in @('call','callvirt','newobj') })) { throw 'Stable UI ticks must return before enumerating native lists.' }
+    foreach ($flag in @('pending','prisonersPending')) {
+        if (-not ($gate | Where-Object { $_.OpCode.Name -eq 'ldsfld' -and ([string]$_.Operand).EndsWith('::' + $flag) })) { throw 'Stable ticks must check both member and prisoner pending flags.' }
+    }
     $rows = $statusHost.Fields | Where-Object Name -eq 'Rows'
     if ($rows.FieldType.FullName -notlike '*WeakReference*') { throw 'Native row registrations must be weak.' }
     foreach ($required in @('HashSet`1<TaleWorlds.CampaignSystem.ViewModelCollection.Party.PartyCharacterVM>::Contains', 'CampaignPlannerSession::OwnsMemberRow')) {

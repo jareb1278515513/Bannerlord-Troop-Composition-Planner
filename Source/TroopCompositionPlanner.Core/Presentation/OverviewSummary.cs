@@ -29,6 +29,13 @@ namespace TroopCompositionPlanner.Core.Presentation
         public int Unresolved { get; }
         public int Prisoners { get; }
         public int PotentialReinforcements { get; }
+        public int PrisonerTargets { get; }
+        public int PrisonerPredecessors { get; }
+        public int PrisonerAmbiguous { get; }
+        public int PrisonerNonTarget { get; }
+        public int PrisonerUnresolved { get; }
+        public int PrisonerHeroes { get; }
+        public int? PrisonerRecruitable { get; }
         public bool IsComplete { get; }
 
         public OverviewSummary(CompositionResult result)
@@ -52,6 +59,10 @@ namespace TroopCompositionPlanner.Core.Presentation
             Unassigned = result.UnassignedAmbiguousCount; Unresolved = result.UnresolvedMemberCount;
             Prisoners = result.Prisoners.Entries.Sum(e => e.Entry.Count);
             PotentialReinforcements = result.Prisoners.PotentialReinforcements; IsComplete = result.IsComplete;
+            PrisonerTargets = result.Prisoners.TargetCount; PrisonerPredecessors = result.Prisoners.TrainingCount;
+            PrisonerAmbiguous = result.Prisoners.AmbiguousCount; PrisonerNonTarget = result.Prisoners.NonTargetCount;
+            PrisonerUnresolved = result.Prisoners.UnresolvedCount; PrisonerHeroes = result.Prisoners.HeroCount;
+            PrisonerRecruitable = result.Prisoners.CurrentlyRecruitableCount;
         }
     }
 }

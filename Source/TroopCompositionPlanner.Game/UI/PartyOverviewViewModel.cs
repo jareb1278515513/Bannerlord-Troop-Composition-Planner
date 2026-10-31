@@ -13,6 +13,7 @@ namespace TroopCompositionPlanner.Game.UI
         private bool visible, expanded;
         private string capacity = "", members = "", targets = "", deficit = "", free = "", uncertain = "", prisoners = "", status = "";
         private string scheme = "", soldiers = "", ratio = "", overflow = "";
+        private string prisonerTypes = "", prisonerOther = "", prisonerReady = "";
         [DataSourceProperty] public bool IsVisible { get => visible; set { if (visible == value) return; visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
         [DataSourceProperty] public bool IsExpanded { get => expanded; set { if (expanded == value) return; expanded = value; TargetDetails.SetExpanded(value && IsVisible); OnPropertyChangedWithValue(value, nameof(IsExpanded)); OnPropertyChanged(nameof(ToggleText)); } }
         [DataSourceProperty] public TargetDetailsViewModel TargetDetails { get; } = new TargetDetailsViewModel();
@@ -28,6 +29,9 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public string FreeText { get => free; set => SetText(ref free, value, nameof(FreeText)); }
         [DataSourceProperty] public string UncertainText { get => uncertain; set => SetText(ref uncertain, value, nameof(UncertainText)); }
         [DataSourceProperty] public string PrisonersText { get => prisoners; set => SetText(ref prisoners, value, nameof(PrisonersText)); }
+        [DataSourceProperty] public string PrisonerTypesText { get => prisonerTypes; set => SetText(ref prisonerTypes, value, nameof(PrisonerTypesText)); }
+        [DataSourceProperty] public string PrisonerOtherText { get => prisonerOther; set => SetText(ref prisonerOther, value, nameof(PrisonerOtherText)); }
+        [DataSourceProperty] public string PrisonerReadyText { get => prisonerReady; set => SetText(ref prisonerReady, value, nameof(PrisonerReadyText)); }
         [DataSourceProperty] public string StatusText { get => status; set => SetText(ref status, value, nameof(StatusText)); }
         [DataSourceProperty] public HintViewModel Hint { get; } = new HintViewModel(new TextObject(PlannerText.Get("hint")));
 
@@ -44,6 +48,7 @@ namespace TroopCompositionPlanner.Game.UI
             {
                 CapacityText = MembersText = TargetsText = DeficitText = FreeText = UncertainText = PrisonersText = "";
                 SoldiersText = RatioText = OverflowText = "";
+                PrisonerTypesText = PrisonerOtherText = PrisonerReadyText = "";
                 StatusText = PlannerText.Get(state == PlannerRefreshStatus.Unavailable ? "unavailable" : "waiting");
                 return;
             }
@@ -59,6 +64,9 @@ namespace TroopCompositionPlanner.Game.UI
                 ? PlannerText.Get("overflow", "PLAN", result.PlannedCapacityOverflow, "GAME", result.GameLimitOverflow, "HEROES", result.Capacity.HeroOverflow) : "";
             UncertainText = PlannerText.Get("uncertain", "UNASSIGNED", s.Unassigned, "UNRESOLVED", s.Unresolved);
             PrisonersText = PlannerText.Get("prisoners", "PRISONERS", s.Prisoners, "POTENTIAL", s.PotentialReinforcements);
+            PrisonerTypesText = PlannerText.Get("prisoner_types", "TARGET", s.PrisonerTargets, "PREDECESSOR", s.PrisonerPredecessors, "AMBIGUOUS", s.PrisonerAmbiguous);
+            PrisonerOtherText = PlannerText.Get("prisoner_other", "OTHER", s.PrisonerNonTarget, "UNKNOWN", s.PrisonerUnresolved, "HEROES", s.PrisonerHeroes);
+            PrisonerReadyText = PlannerText.Get("prisoner_ready", "READY", Display(s.PrisonerRecruitable));
             StatusText = !s.IsComplete ? PlannerText.Get("incomplete") : s.TargetCount == 0 ? PlannerText.Get("empty") : "";
         }
 

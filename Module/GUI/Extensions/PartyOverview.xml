@@ -18,6 +18,9 @@
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@RatioText" />
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@UncertainText" />
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonersText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerTypesText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerOtherText" />
+        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@PrisonerReadyText" />
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@OverflowText" />
         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" Brush="Party.Text.TroopInfo" Text="@StatusText" />
         <ListPanel Id="TcpTargetDetails" DataSource="{TargetDetails}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasTargets" MarginTop="8">
