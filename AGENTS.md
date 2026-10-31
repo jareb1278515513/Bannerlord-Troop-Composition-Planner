@@ -1,11 +1,50 @@
-# Project execution rules
+# 部队编制规划器开发约定
 
-- The target game is Bannerlord v1.4.8, not e1.4.8.
-- Never launch the game, launcher, BLSE, Steam launch URI, or any game executable for testing. The user explicitly prohibits agent-operated game tests. Build tools and independent core test executables are permitted.
-- When runtime validation is needed, provide manual steps and request the user's actual result. Never mark game integration or UI as passed from compilation alone.
-- Treat the existing game installation and Modules as read-only. Do not deploy, patch, upgrade, remove, or change module load settings without explicit authorization for those changes.
-- Keep the pure core and its tests free of TaleWorlds and UI framework references.
-- Use local DLLs only as compile-time references. Never commit or redistribute game DLLs, prerequisite DLLs, or personal saves.
-- Preserve unrelated user changes, including ignore rules.
-- Use tools/Test-Core.ps1 for offline core verification and tools/Test-GameBridge.ps1 for compile-only integration verification. Neither script may start the game.
-- Report unfinished UI, persistence and game validation honestly. Source requirements are in docs/requirements.md; the current plan and test matrix distinguish offline evidence from manual game acceptance.
+本文件适用于本项目及子目录。用户在会话中的最新明确要求优先于本文及原始计划；不得把文档中的旧安排当作新的授权。本文记录长期执行规则，具体进度以代码、测试证据和docs中的最新状态为准，不在本文维护易过期的完成数量。
+
+## 开始任务前
+
+1. 检查Git状态、分支及本次已有改动，保留用户未提交内容，包括忽略规则。
+2. 阅读docs/requirements.md、docs/开发实施计划书.md以及本次相关源码和文档。
+3. 涉及验证时阅读docs/测试验收矩阵.md；提交遵守docs/GIT管理方法.md。
+4. 明确当前阶段、剩余工作和本次交付，不因接口存在或编译成功宣称整个阶段完成。
+
+## 阶段顺序与进度
+
+- 按计划推进：环境核验 → 核心算法 → 游戏数据接入 → 原版士兵和俘虏界面 → 完整配置 → 综合测试 → 发布。
+- 用户已授权继续离线开发，不必因尚待用户手测而停止无运行依赖的工作；不得把待手测项目标为通过。
+- 阶段3需包括数据适配、刷新协调及生命周期接入。仅完成数据读取适配层不能标记阶段3完成。
+- 后续阶段的必要基础代码可以提前准备，但须说明依赖关系，不能以此跳过当前阶段，或宣称后续功能完整。
+- 完成实质改动后更新实施计划最新状态、相关测试记录、README和CHANGELOG，按实际影响选择更新范围。当前状态须明确覆盖历史基线说明。
+
+## 游戏与安装目录边界
+
+- 唯一首要游戏版本为Bannerlord v1.4.8，不能与e1.4.8混淆，也不能由其他MOD的适配版本反推游戏版本。
+- 严禁代理启动游戏、启动器、BLSE、Steam游戏启动链接或其他游戏可执行程序进行测试。编译工具及独立核心测试程序允许运行。
+- 所有游戏内加载、UI交互、名册实际语义、存档和禁用回归均由用户手动测试。需要时提供可执行步骤、预期结果和需反馈的信息，等待真实结果。
+- 游戏安装目录和Modules只读。未经明确授权不得部署、修改、升级、删除已有MOD或变更加载设置，不写入用户存档。
+- 未有可安装模块时明确说明，不要求用户把单独的Core或Game DLL当成完整MOD安装。
+
+## 代码与兼容性
+
+- Core和独立测试不得引用TaleWorlds或UI框架。游戏读取、UI和持久化分层，游戏对象不能写入核心数据模型或配置载荷。
+- 游戏API、方法签名和UI节点以用户本地程序集及资源核验为准，不猜测其他版本接口。
+- 游戏与前置DLL只作本地编译引用，不提交、不复制进发布物。机器绝对路径用参数或被忽略的本地配置传入。
+- 不硬编码大型MOD兵种ID，不按中文名猜升级路线，不自动招募、升级、解散或转移士兵，不改游戏DLL、战斗机制或兵种属性。
+- UI优先局部扩展，不替换整套原版界面。自定义Harmony补丁须有已验证的目标、必要性和回退方案。
+- 未知统计保留不可核验状态，不用0冒充；俘虏与现役统计隔离，培养士兵不能重复抵扣多个目标。
+
+## 验证与结果
+
+- 核心验证使用tools/Test-Core.ps1，覆盖相关正常、边界与回归情形；必要时分别验证Debug和Release。
+- 只读游戏桥接使用tools/Test-GameBridge.ps1对本地DLL编译，接口探针使用tools/Test-ApiSurface.ps1；均不得启动游戏。
+- 区分独立算法通过、接口编译通过和游戏内验收通过。测试未执行、失败或缺少环境须如实记录，不预报成功。
+- 保持核心可独立构建。游戏图不每帧重建，遵循正确生命周期和线程；界面失败不能阻断原版操作。
+- 纯文档改动检查差异、引用和内容一致性即可，不为无代码改动重复运行整套算法测试。
+
+## Git与交付
+
+- 保留已有历史和用户改动。分支默认使用codex/前缀，提交采用Conventional Commits，只提交本次相关文件。
+- 不自动推送、重写公共历史、强推或删除远程分支。依赖、存档、生成产物和机器配置不得提交。
+- Git忽略规则不授权删除或覆盖用户文档；更新已跟踪文档时可以按路径暂存已跟踪修改，不擅自强制添加其他忽略内容。
+- 结束时报告实际完成内容、编译测试结果、未完成事项、下一阶段及本地提交哈希。需要用户手测时给出明确入口，不能以手测通过为前提陈述结果。
