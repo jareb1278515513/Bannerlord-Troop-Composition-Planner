@@ -2,7 +2,7 @@
 
 为《骑马与砍杀2：霸主》规划部队组成：设置目标兵种和比例，查看目标人数、实际人数与培养情况。
 
-**适用游戏：Bannerlord v1.4.8** · **当前版本：v0.8.5 测试版**
+**适用游戏：Bannerlord v1.4.8** · **当前版本：v0.9.0 测试版**
 
 ## 功能
 
@@ -17,7 +17,7 @@
 
 需要 **Harmony** 和 **UIExtenderEx**，并使用适配当前游戏的前置版本。
 
-1. 准备构建好的 `TroopCompositionPlanner-v0.8.5-test.zip`；只有源码时，先按[构建说明](docs/开发实施计划书.md#开发与构建)生成测试包。GitHub的源码ZIP不能直接安装。
+1. 准备构建好的 `TroopCompositionPlanner-v0.9.0-test.zip`；只有源码时，先按[构建说明](docs/开发实施计划书.md#开发与构建)生成测试包。GitHub的源码ZIP不能直接安装。
 2. 关闭游戏和启动器，将包内整个 `TroopCompositionPlanner` 文件夹复制到游戏的 `Modules` 目录。正确结构为 `Modules/TroopCompositionPlanner/SubModule.xml`；升级也须包含GUI文件。
 3. 启动器勾选 **Troop Composition Planner (Test)**，排在Harmony、UIExtenderEx及原版战役模块之后；剧情模式同时排在StoryMode之后。
 4. 首次使用请用测试战役或存档副本验证。详细安装、升级和卸载步骤见[安装说明](Module/INSTALL-README.txt)。
@@ -46,7 +46,7 @@
 
 ## 当前状态
 
-当前为测试版，已通过282项独立核心测试及接口编译、UI/持久化静态检查和测试包检查。游戏内交互、旧档重载、真实性能及其他MOD组合兼容仍需手动验证，见[手测清单](Module/MANUAL-TESTS.md)。
+v0.9.0进入现有功能收敛与稳定性验证阶段。2026年11月1日，用户反馈“游戏内部基本正常使用”；目前已通过282项独立核心测试及接口编译、UI/持久化静态检查和测试包检查。保存重载、转移/招募统计、禁用回归、连续游玩及MOD组合兼容仍需专项确认，见[手测清单](Module/MANUAL-TESTS.md)。完成这些验证并修复严重问题后再进入1.0。
 
 选兵筛选依赖兵种职业标记；第三方MOD标记不规范时可能漏选或混入NPC。损坏配置会保留原文并只读降级，目前没有交互恢复工具。
 
