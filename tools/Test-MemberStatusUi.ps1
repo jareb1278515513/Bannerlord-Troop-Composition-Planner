@@ -123,7 +123,14 @@ try {
     $badge = $assembly.MainModule.Types | Where-Object Name -eq 'MemberStatusBadgeViewModel'
     $update = $badge.Methods | Where-Object Name -eq 'Update'
     $badgeOperands=($update.Body.Instructions | ForEach-Object { [string]$_.Operand }) -join "`n"
-    if ($badgeOperands -notmatch 'get_IsOverTarget' -or $badgeOperands -match 'get_FreeOverflow' -or $badgeOperands -notmatch '#FF9A88FF' -or $badgeOperands -notmatch '#F2D27BFF') { throw 'Member badges must use target-specific excess and red/yellow warning colors.' }
-    Write-Output 'PASS: member badge bindings, target-specific excess, red non-target/yellow excess colors, native row scope, lazy bounded hints, cleanup and stable-tick gate. No game launched; interaction/layout remain unverified.'
+    if ($badgeOperands -notmatch 'get_IsOverTarget' -or $badgeOperands -match 'get_FreeOverflow' -or $badgeOperands -notmatch '#FF9A88FF' -or $badgeOperands -match '#F2D27BFF') { throw 'Primary member label must retain its original color independently of excess.' }
+    $constructor=($badge.Methods | Where-Object Name -eq '.ctor').Body.Instructions | ForEach-Object { [string]$_.Operand }
+    if ($constructor -notcontains '#F2D27BFF') { throw 'Secondary excess label must be yellow.' }
+    $primary=$fragment.SelectSingleNode('//TextWidget[@Text="@BadgeText" and @Brush.FontColor="@BadgeColor"]')
+    $warning=$fragment.SelectSingleNode('//TextWidget[@Text="@ExcessText" and @Brush.FontColor="@ExcessColor" and @IsVisible="@ExcessVisible"]')
+    if (-not $primary -or -not $warning -or $fragment.SelectNodes('//TextWidget').Count -ne 2 -or $primary.HasAttribute('IsVisible') -or $primary.VerticalAlignment -ne 'Top' -or $warning.VerticalAlignment -ne 'Bottom' -or $primary.SuggestedHeight -ne '18' -or $warning.SuggestedHeight -ne '18' -or $fragment.DocumentElement.SuggestedHeight -cne '@BadgeHeight') { throw 'Identity and excess must use two separate non-overlapping labels and a conditional row height.' }
+    $height=($badge.Methods | Where-Object Name -eq 'get_BadgeHeight').Body.Instructions | ForEach-Object { $_.Operand }
+    if ($height -notcontains ([single]18) -or $height -notcontains ([single]36)) { throw 'Badge height must collapse from two lines to one when excess clears.' }
+    Write-Output 'PASS: independent identity/original-color and yellow excess labels, conditional two-line layout, native scope, bounded hints, cleanup and stable-tick gate. No game launched; interaction/layout remain unverified.'
 }
 finally { $assembly.Dispose(); $native.Dispose(); $gauntlet.Dispose(); $extender.Dispose() }
