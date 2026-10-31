@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TroopCompositionPlanner.Core.Calculations;
 using TroopCompositionPlanner.Core.Classification;
@@ -54,11 +55,21 @@ namespace TroopCompositionPlanner.Core.Refresh
         bool TryProbe(out RosterStamp stamp);
         bool TryRead(RosterStamp expected, out PlannerSnapshot snapshot);
         bool TryReadGraph(out UpgradeTreeAnalyzer graph);
+        bool TryReadAllocationCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts);
+    }
+
+    public enum PlannerCatalogStatus { Pending, Ready, Unavailable }
+
+    // Production sources advance a bounded catalog job; simple independent sources can return a ready graph.
+    public interface IPlannerStagedCatalogSource
+    {
+        PlannerCatalogStatus AdvanceCatalog(out UpgradeTreeAnalyzer graph);
+        void ResetCatalog();
     }
 
     public enum PlannerRefreshStatus { Waiting, Ready, Unavailable, Disposed }
 
-    // Single-threaded: events invalidate; Tick coalesces visible refreshes and allocation maintenance.
+    // Single-threaded: real events capture reductions; Tick advances catalog and coalesced refresh work.
     public sealed class PlannerRefreshCoordinator : IDisposable
     {
         private readonly IPlannerDataSource source;
@@ -72,6 +83,8 @@ namespace TroopCompositionPlanner.Core.Refresh
         private double remaining;
         private int failures;
         private bool dirty = true;
+        private bool allocationDirty = true;
+        private bool warmingCatalog;
         private bool foreground = true;
         public CompositionPreset Preset { get; private set; }
         public CompositionResult Result { get; private set; }
@@ -99,16 +112,27 @@ namespace TroopCompositionPlanner.Core.Refresh
             ThrowIfDisposed();
             PresetValidator.RequireValid(preset);
             if (ReferenceEquals(Preset, preset)) return;
-            Preset = preset; previewPreset = null; prepared = null;
+            Preset = preset; previewPreset = null;
             NotifyChanged();
         }
 
         public void NotifyChanged()
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
-            generation++; dirty = true; Result = null;
+            generation++; dirty = true; allocationDirty = true; Result = null;
             Status = PlannerRefreshStatus.Waiting;
             // Notifications do not reset the deadline: bursts cannot defeat throttling/backoff.
+        }
+
+        // Confirmed real-roster events capture reductions before a later event can restore counts.
+        // While a preview is attached, permanent maintenance waits for the real roster after close.
+        public void NotifyMainRosterChanged()
+        {
+            NotifyChanged();
+            if (Status == PlannerRefreshStatus.Disposed || foreground || failures != 0 ||
+                Preset.TrainingAllocations.Count == 0) return;
+            try { ReconcileAssignmentCounts(generation); }
+            catch (Exception exception) { ReportFailure(exception); }
         }
 
         public void InvalidateCatalog()
@@ -116,6 +140,10 @@ namespace TroopCompositionPlanner.Core.Refresh
             ThrowIfDisposed();
             graph = null; prepared = null; lastStamp = null; previewPreset = null;
             NotifyChanged();
+            var staged = source as IPlannerStagedCatalogSource;
+            warmingCatalog = staged != null;
+            try { staged?.ResetCatalog(); }
+            catch (Exception exception) { ReportFailure(exception); }
         }
 
         public void Tick(double elapsedSeconds)
@@ -123,27 +151,37 @@ namespace TroopCompositionPlanner.Core.Refresh
             if (Status == PlannerRefreshStatus.Disposed) return;
             if (double.IsNaN(elapsedSeconds) || double.IsInfinity(elapsedSeconds) || elapsedSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
-            // Hidden statistics have no consumer. Only explicit changes with existing assignments
-            // need one real-roster reconciliation, so a later recovery cannot expand a reduction.
-            if (!foreground && (!dirty || Preset.TrainingAllocations.Count == 0)) return;
+            // Catalog warmup is a finite job. Hidden roster maintenance never calculates statistics.
+            bool assignmentWork = !foreground && allocationDirty && Preset.TrainingAllocations.Count > 0;
+            if (!foreground && !assignmentWork && !warmingCatalog) return;
             remaining -= elapsedSeconds;
             if (remaining > 0) return;
-            remaining = PollSeconds;
             long observedGeneration = generation;
             try
             {
+                if (assignmentWork && !ReconcileAssignmentCounts(observedGeneration)) return;
+                if (graph == null)
+                {
+                    var staged = source as IPlannerStagedCatalogSource;
+                    // Assignment maintenance does not cause catalog loading.
+                    if (!foreground && !warmingCatalog) { remaining = PollSeconds; return; }
+                    UpgradeTreeAnalyzer loadedGraph;
+                    var state = staged == null
+                        ? (source.TryReadGraph(out loadedGraph) ? PlannerCatalogStatus.Ready : PlannerCatalogStatus.Unavailable)
+                        : staged.AdvanceCatalog(out loadedGraph);
+                    if (observedGeneration != generation) return;
+                    if (state == PlannerCatalogStatus.Pending) { remaining = 0; return; }
+                    if (state != PlannerCatalogStatus.Ready || loadedGraph == null) { Fail(); return; }
+                    graph = loadedGraph; warmingCatalog = false; failures = 0;
+                    Status = PlannerRefreshStatus.Waiting;
+                }
+                if (!foreground) { remaining = PollSeconds; return; }
+                remaining = PollSeconds;
                 RosterStamp stamp;
                 if (!source.TryProbe(out stamp) || stamp == null) { Fail(); return; }
                 if (observedGeneration != generation) return;
                 if (!dirty && stamp.Equals(lastStamp)) return;
                 Result = null; Status = PlannerRefreshStatus.Waiting;
-                if (graph == null)
-                {
-                    UpgradeTreeAnalyzer loadedGraph;
-                    if (!source.TryReadGraph(out loadedGraph) || loadedGraph == null) { Fail(); return; }
-                    if (observedGeneration != generation) return;
-                    graph = loadedGraph;
-                }
                 PlannerSnapshot snapshot;
                 if (!source.TryRead(stamp, out snapshot) || snapshot == null) { Fail(); return; }
                 if (observedGeneration != generation) return;
@@ -155,7 +193,7 @@ namespace TroopCompositionPlanner.Core.Refresh
                 var effective = stamp.IsTemporary ? (sameContext ? previewPreset : null) ?? Preset : Preset;
                 if (prepared == null || !ReferenceEquals(preparedPreset, effective))
                 {
-                    prepared = new PreparedComposition(effective, graph);
+                    prepared = prepared == null ? new PreparedComposition(effective, graph) : prepared.WithPreset(effective);
                     preparedPreset = effective;
                 }
                 var result = prepared.Calculate(stamp.GameLimit, snapshot.Members, snapshot.Prisoners);
@@ -167,15 +205,35 @@ namespace TroopCompositionPlanner.Core.Refresh
                         effective.CapacityMode, effective.ManualCapacity, allocations);
                 if (stamp.IsTemporary) previewPreset = effective;
                 else { Preset = effective; previewPreset = null; }
-                lastStamp = stamp; Result = result; dirty = false; failures = 0;
+                lastStamp = stamp; Result = result; dirty = false; allocationDirty = false; failures = 0;
                 Status = PlannerRefreshStatus.Ready;
             }
             catch (Exception exception)
             {
-                Fail();
-                // Diagnostics must not break the original game/UI when a sink fails.
-                try { onError(exception); } catch (Exception) { }
+                ReportFailure(exception);
             }
+        }
+
+        private bool ReconcileAssignmentCounts(long observedGeneration)
+        {
+            var ids = Preset.TrainingAllocations.Select(a => a.SourceTroopId).Distinct(StringComparer.Ordinal).ToArray();
+            IReadOnlyDictionary<string, int> counts;
+            if (!source.TryReadAllocationCounts(ids, out counts) || counts == null) { Fail(); return false; }
+            if (observedGeneration != generation) return false;
+            var allocations = TrainingAllocationService.ClampToCounts(Preset, counts).Allocations;
+            if (!Preset.TrainingAllocations.Select(a => Tuple.Create(a.SourceTroopId, a.TargetTroopId, a.Count))
+                .SequenceEqual(allocations.Select(a => Tuple.Create(a.SourceTroopId, a.TargetTroopId, a.Count))))
+                Preset = new CompositionPreset(Preset.Id, Preset.Name, Preset.Targets,
+                    Preset.CapacityMode, Preset.ManualCapacity, allocations);
+            allocationDirty = false; failures = 0; Status = PlannerRefreshStatus.Waiting;
+            // No UI result was calculated; opening will still read a fresh complete snapshot.
+            return true;
+        }
+
+        private void ReportFailure(Exception exception)
+        {
+            Fail();
+            try { onError(exception); } catch (Exception) { }
         }
 
         private void Fail()
@@ -196,6 +254,9 @@ namespace TroopCompositionPlanner.Core.Refresh
             if (Status == PlannerRefreshStatus.Disposed) return;
             generation++; Result = null; graph = null; prepared = null; preparedPreset = null;
             lastStamp = null; previewPreset = null; Preset = null; Status = PlannerRefreshStatus.Disposed;
+            warmingCatalog = false;
+            try { (source as IPlannerStagedCatalogSource)?.ResetCatalog(); }
+            catch (Exception exception) { try { onError(exception); } catch (Exception) { } }
         }
     }
 }

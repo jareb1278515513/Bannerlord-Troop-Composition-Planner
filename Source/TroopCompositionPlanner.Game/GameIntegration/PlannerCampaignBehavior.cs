@@ -61,17 +61,17 @@ namespace TroopCompositionPlanner.Game.GameIntegration
 
         private void OnPartySizeChanged(PartyBase party)
         {
-            if (!disposed && ReferenceEquals(party, MobileParty.MainParty?.Party)) Session.Refresh.NotifyChanged();
+            if (!disposed && ReferenceEquals(party, MobileParty.MainParty?.Party)) Session.Refresh.NotifyMainRosterChanged();
         }
 
         private void OnPlayerUpgradedTroops(CharacterObject source, CharacterObject target, int count)
         {
-            if (!disposed) Session.Refresh.NotifyChanged();
+            if (!disposed) Session.Refresh.NotifyMainRosterChanged();
         }
 
         private void OnHeroJoinedParty(Hero hero, MobileParty party)
         {
-            if (!disposed && ReferenceEquals(party, MobileParty.MainParty)) Session.Refresh.NotifyChanged();
+            if (!disposed && ReferenceEquals(party, MobileParty.MainParty)) Session.Refresh.NotifyMainRosterChanged();
         }
 
         // Application tick also runs while the party screen pauses campaign time.

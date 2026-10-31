@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -44,6 +45,18 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         private object probedContext;
         private TroopRoster probedMembers, probedPrisoners;
         private long contextIdentity, membersIdentity, prisonersIdentity;
+        private IEnumerator<CharacterObject> catalogEntries;
+        private List<TroopDefinition> catalogDefinitions;
+        private UpgradeTreeBuildOperation catalogBuild;
+        private UpgradeTreeAnalyzer completedGraph;
+        private int catalogSize;
+        private TroopRoster assignmentRoster;
+        private int assignmentVersion;
+        private string[] assignmentIds;
+        private IReadOnlyDictionary<string, int> assignmentCounts;
+        // Initial defaults, not a measured guarantee of game frame time.
+        private const int CatalogOperationsPerTick = 2048;
+        private const double CatalogMillisecondsPerTick = 1;
         public PartySnapshotReader(IPlannerLog log)
         {
             this.log = log ?? throw new ArgumentNullException(nameof(log));
@@ -93,34 +106,106 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             catch (Exception exception) { log.Error("ReadPartyScreenFailed", exception); return false; }
         }
 
-        public bool TryReadUpgradeGraph(out UpgradeTreeAnalyzer graph)
+        public bool TryGetReadyUpgradeGraph(out UpgradeTreeAnalyzer graph)
         {
-            graph = null;
+            graph = completedGraph;
+            return graph != null;
+        }
+
+        public PlannerCatalogStatus AdvanceUpgradeCatalog(out UpgradeTreeAnalyzer graph)
+        {
+            graph = completedGraph;
+            if (graph != null) return PlannerCatalogStatus.Ready;
             try
             {
+                var budget = new PlannerWorkBudget(CatalogOperationsPerTick, CatalogMillisecondsPerTick);
                 var loaded = CharacterObject.All;
                 if (loaded == null || loaded.Count == 0)
                 {
                     log.Warning("TroopCatalogUnavailable", "Troop definitions have not loaded.");
-                    return false;
+                    ResetCatalog(); return PlannerCatalogStatus.Unavailable;
                 }
-                var definitions = new List<TroopDefinition>();
-                foreach (var character in loaded)
+                if (catalogEntries == null && catalogBuild == null)
                 {
+                    catalogSize = loaded.Count;
+                    catalogEntries = loaded.GetEnumerator();
+                    catalogDefinitions = new List<TroopDefinition>();
+                }
+                if (catalogSize != loaded.Count) { ResetCatalog(); return PlannerCatalogStatus.Unavailable; }
+                while (catalogEntries != null && budget.TrySpend())
+                {
+                    if (!catalogEntries.MoveNext())
+                    {
+                        catalogEntries.Dispose(); catalogEntries = null;
+                        if (catalogDefinitions.Count == 0) { ResetCatalog(); return PlannerCatalogStatus.Unavailable; }
+                        catalogBuild = new UpgradeTreeBuildOperation(catalogDefinitions);
+                        catalogDefinitions = null;
+                        break;
+                    }
+                    var character = catalogEntries.Current;
                     if (character == null || character.IsHero) continue;
                     var upgrades = character.UpgradeTargets;
-                    definitions.Add(new TroopDefinition(character.StringId,
+                    catalogDefinitions.Add(new TroopDefinition(character.StringId,
                         upgrades == null ? null : upgrades.Select(t => t == null ? null : t.StringId)));
                 }
-                if (definitions.Count == 0) return false;
-                graph = new UpgradeTreeAnalyzer(definitions);
+                if (catalogBuild == null) return PlannerCatalogStatus.Pending;
+                catalogBuild.Advance(budget);
+                if (!catalogBuild.IsCompleted) return PlannerCatalogStatus.Pending;
+                graph = completedGraph = catalogBuild.Result;
+                catalogBuild.Dispose(); catalogBuild = null;
                 foreach (var diagnostic in graph.Diagnostics.Take(20))
                     log.Warning(diagnostic.Code, diagnostic.TroopId + " -> " + diagnostic.ReferencedId);
                 if (graph.Diagnostics.Count > 20)
                     log.Warning("CatalogDiagnosticsTruncated", "Total=" + graph.Diagnostics.Count + "; first 20 considered for logging. Full diagnostics retained in result.");
+                return PlannerCatalogStatus.Ready;
+            }
+            catch (Exception exception)
+            {
+                ResetCatalog(); log.Error("ReadTroopCatalogFailed", exception);
+                return PlannerCatalogStatus.Unavailable;
+            }
+        }
+
+        public void ResetCatalog()
+        {
+            try { catalogEntries?.Dispose(); }
+            finally
+            {
+                catalogEntries = null; catalogDefinitions = null; completedGraph = null;
+                try { catalogBuild?.Dispose(); }
+                finally { catalogBuild = null; }
+            }
+        }
+
+        public bool TryReadAssignmentCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts)
+        {
+            counts = null;
+            try
+            {
+                var main = MobileParty.MainParty;
+                var roster = main?.MemberRoster;
+                if (roster == null) return false;
+                int version = roster.VersionNo;
+                if (ReferenceEquals(roster, assignmentRoster) && version == assignmentVersion &&
+                    assignmentIds != null && assignmentIds.SequenceEqual(sourceIds, StringComparer.Ordinal))
+                { counts = assignmentCounts; return true; }
+                var known = sourceIds.ToDictionary(id => id, id => 0, StringComparer.Ordinal);
+                // Read structs without GetTroopRoster's list copy or immutable entry allocations.
+                // Retain counts only for configured source IDs; never touch prisoners or upgrade data.
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    var entry = roster.GetElementCopyAtIndex(i);
+                    if (entry.Character == null) return false;
+                    string id = entry.Character.StringId;
+                    if (!entry.Character.IsHero && known.ContainsKey(id)) known[id] = checked(known[id] + entry.Number);
+                }
+                if (!ReferenceEquals(main, MobileParty.MainParty) || !ReferenceEquals(roster, main.MemberRoster) ||
+                    version != roster.VersionNo) return false;
+                assignmentRoster = roster; assignmentVersion = version; assignmentIds = sourceIds.ToArray();
+                counts = assignmentCounts = new ReadOnlyDictionary<string, int>(known);
                 return true;
             }
-            catch (Exception exception) { log.Error("ReadTroopCatalogFailed", exception); return false; }
+            catch (Exception exception) { log.Error("ReadAssignmentCountsFailed", exception); return false; }
         }
 
         // Probe only references/counters; no enumeration or immutable roster copy here.
@@ -174,7 +259,9 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public void ClearContext()
         {
             probedContext = null; probedMembers = null; probedPrisoners = null;
+            assignmentRoster = null; assignmentIds = null; assignmentCounts = null;
             contextIdentity++; membersIdentity++; prisonersIdentity++;
+            ResetCatalog();
         }
 
         internal static RosterSnapshot CopyRoster(TroopRoster roster)

@@ -52,6 +52,40 @@ try {
     if ($refreshMethod.Body.Instructions | Where-Object { [string]$_.Operand -like '*PlannerRefreshCoordinator::NotifyChanged*' }) {
         throw 'Generic PartyVM refresh must not force a roster recalculation.'
     }
+    $snapshotReader = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.GameIntegration.PartySnapshotReader' }
+    $catalogStep = $snapshotReader.Methods | Where-Object { $_.Name -eq 'AdvanceUpgradeCatalog' }
+    if (-not ($catalogStep.Body.Instructions | Where-Object { [string]$_.Operand -like '*UpgradeTreeBuildOperation::Advance*' })) {
+        throw 'Production catalog loading must use the staged graph builder.'
+    }
+    if ($catalogStep.Body.Instructions | Where-Object { [string]$_.Operand -like '*UpgradeTreeAnalyzer::.ctor*' }) {
+        throw 'Production catalog loading must not construct a whole graph synchronously.'
+    }
+    $countRead = $snapshotReader.Methods | Where-Object { $_.Name -eq 'TryReadAssignmentCounts' }
+    if (-not ($countRead.Body.Instructions | Where-Object { [string]$_.Operand -like '*TroopRoster::GetElementCopyAtIndex*' })) {
+        throw 'Assignment maintenance must use read-only roster element access.'
+    }
+    if ($countRead.Body.Instructions | Where-Object { [string]$_.Operand -match 'GetTroopRoster|CopyRoster|get_PrisonRoster|UpgradeTree|CharacterObject::get_All' }) {
+        throw 'Assignment count reads must not copy whole rosters, read prisoners, or build a catalog.'
+    }
+    $behavior = $assembly.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Game.GameIntegration.PlannerCampaignBehavior' }
+    foreach ($name in @('OnPartySizeChanged','OnPlayerUpgradedTroops','OnHeroJoinedParty')) {
+        $method = $behavior.Methods | Where-Object { $_.Name -eq $name }
+        if (-not ($method.Body.Instructions | Where-Object { [string]$_.Operand -like '*PlannerRefreshCoordinator::NotifyMainRosterChanged*' })) {
+            throw "Real-roster event must capture confirmed assignment reductions: $name"
+        }
+    }
+    $core = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path (Split-Path $dll) 'TroopCompositionPlanner.Core.dll'))
+    try {
+        $coordinator = $core.MainModule.Types | Where-Object { $_.FullName -eq 'TroopCompositionPlanner.Core.Refresh.PlannerRefreshCoordinator' }
+        $maintenance = $coordinator.Methods | Where-Object { $_.Name -eq 'ReconcileAssignmentCounts' }
+        if (-not ($maintenance.Body.Instructions | Where-Object { [string]$_.Operand -like '*TrainingAllocationService::ClampToCounts*' })) {
+            throw 'Hidden assignment maintenance must use quantity-only reconciliation.'
+        }
+        if ($maintenance.Body.Instructions | Where-Object { [string]$_.Operand -match 'PreparedComposition|CompositionCalculator|TryReadGraph|AdvanceCatalog|::TryRead\(' }) {
+            throw 'Hidden assignment maintenance must not perform a complete statistics refresh.'
+        }
+    }
+    finally { $core.Dispose() }
     $hintAssembly = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $game 'bin/Win64_Shipping_Client/TaleWorlds.Core.ViewModelCollection.dll'))
     try {
         $hint = $hintAssembly.MainModule.Types | Where-Object { $_.Name -eq 'HintViewModel' }
@@ -93,6 +127,6 @@ try {
     $buttons = $fragment.SelectNodes('//ButtonWidget')
     if ($buttons.Count -ne 1 -or $buttons[0].GetAttribute('Command.Click') -ne 'ExecuteToggle') { throw 'Overview must expose only its own toggle command.' }
     if ($fragment.SelectNodes('//*[@AcceptDrop or @Command.Drop]').Count -ne 0) { throw 'Overview must not accept troop transfers.' }
-    Write-Output 'PASS: unique local XPath, source/resource equality, bindings, commands and in-memory insertion. No game was launched; layout/runtime are unverified.'
+    Write-Output 'PASS: local XPath, resource, bindings, in-memory insertion, staged catalog and quantity-only maintenance guards. No game was launched; layout/runtime are unverified.'
 }
 finally { $assembly.Dispose() }

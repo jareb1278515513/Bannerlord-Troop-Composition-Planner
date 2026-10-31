@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TroopCompositionPlanner.Core.Classification;
 using TroopCompositionPlanner.Core.Models;
@@ -6,7 +7,7 @@ using TroopCompositionPlanner.Core.Refresh;
 
 namespace TroopCompositionPlanner.Game.GameIntegration
 {
-    public sealed class CampaignPlannerSession : IDisposable, IPlannerDataSource
+    public sealed class CampaignPlannerSession : IDisposable, IPlannerDataSource, IPlannerStagedCatalogSource
     {
         private readonly PartySnapshotReader reader;
         private PartyVM screen;
@@ -39,7 +40,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         {
             if (disposed || !ReferenceEquals(screen, viewModel)) return;
             screen = null; IsValidScreenContext = false;
-            Refresh.SetForeground(false); Refresh.NotifyChanged();
+            Refresh.SetForeground(false); Refresh.NotifyMainRosterChanged();
         }
 
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)
@@ -59,13 +60,29 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         bool IPlannerDataSource.TryReadGraph(out UpgradeTreeAnalyzer graph)
         {
             graph = null;
-            return !disposed && reader.TryReadUpgradeGraph(out graph);
+            return !disposed && reader.TryGetReadyUpgradeGraph(out graph);
+        }
+
+        PlannerCatalogStatus IPlannerStagedCatalogSource.AdvanceCatalog(out UpgradeTreeAnalyzer graph)
+        {
+            graph = null;
+            return disposed ? PlannerCatalogStatus.Unavailable : reader.AdvanceUpgradeCatalog(out graph);
+        }
+
+        void IPlannerStagedCatalogSource.ResetCatalog() => reader.ResetCatalog();
+
+        bool IPlannerDataSource.TryReadAllocationCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts)
+        {
+            counts = null;
+            return !disposed && reader.TryReadAssignmentCounts(sourceIds, out counts);
         }
 
         public void Dispose()
         {
             if (disposed) return;
-            disposed = true; screen = null; IsValidScreenContext = false; reader.ClearContext(); Refresh.Dispose();
+            disposed = true; screen = null; IsValidScreenContext = false;
+            try { reader.ClearContext(); }
+            finally { Refresh.Dispose(); }
         }
     }
 }

@@ -19,6 +19,34 @@ namespace TroopCompositionPlanner.Core.Calculations
 
     public static class TrainingAllocationService
     {
+        // Quantity-only maintenance does not need a graph, prisoners, quotas or UI statistics.
+        // Every requested source must have a known count; unavailable data must never mean zero.
+        public static TrainingAllocationResult ClampToCounts(CompositionPreset preset, IReadOnlyDictionary<string, int> counts)
+        {
+            PresetValidator.RequireValid(preset);
+            if (counts == null) throw new ArgumentNullException(nameof(counts));
+            var effective = new List<TrainingAllocation>();
+            var adjustments = new List<ValidationIssue>();
+            foreach (var group in preset.TrainingAllocations.GroupBy(a => a.SourceTroopId, StringComparer.Ordinal)
+                .OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                int available;
+                if (!counts.TryGetValue(group.Key, out available) || available < 0)
+                    throw new ArgumentException("A known nonnegative count is required for " + group.Key, nameof(counts));
+                var shares = group.Where(a => a.Count > 0)
+                    .Select(a => new WeightedShare { Id = a.TargetTroopId, Weight = a.Count }).ToList();
+                if (shares.Sum(s => s.Weight) > available)
+                {
+                    IntegerApportionment.Allocate(available, shares);
+                    adjustments.Add(new ValidationIssue("AllocationReduced", group.Key));
+                }
+                else foreach (var share in shares) share.Count = (int)share.Weight;
+                effective.AddRange(shares.Where(s => s.Count > 0).OrderBy(s => s.Id, StringComparer.Ordinal)
+                    .Select(s => new TrainingAllocation(group.Key, s.Id, s.Count)));
+            }
+            return new TrainingAllocationResult(effective, adjustments);
+        }
+
         public static TrainingAllocationResult Reconcile(CompositionPreset preset, RosterSnapshot members, TroopClassifier classifier)
         {
             PresetValidator.RequireValid(preset);

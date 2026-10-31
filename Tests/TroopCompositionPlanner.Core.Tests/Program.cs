@@ -29,6 +29,7 @@ namespace TroopCompositionPlanner.Core.Tests
         {
             RegisterCapacityTests();
             RegisterGraphTests();
+            RegisterSchedulingTests();
             RegisterCompositionTests();
             RegisterRefreshTests();
             RegisterOverviewTests();

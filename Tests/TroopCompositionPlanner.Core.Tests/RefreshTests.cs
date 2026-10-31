@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TroopCompositionPlanner.Core.Calculations;
 using TroopCompositionPlanner.Core.Classification;
@@ -9,16 +10,17 @@ namespace TroopCompositionPlanner.Core.Tests
 {
     internal static partial class Program
     {
-        private sealed class RefreshSource : IPlannerDataSource
+        private class RefreshSource : IPlannerDataSource
         {
             public long Context = 1, MembersToken = 2, PrisonersToken = 3;
             public int MemberVersion, PrisonerVersion, Limit = 100, Heroes;
             public bool Temporary, ProbeAvailable = true, ReadAvailable = true, GraphAvailable = true, ThrowOnRead;
-            public int Probes, Reads, GraphReads;
+            public int Probes, Reads, GraphReads, AllocationReads;
             public PlannerSnapshot Snapshot = new PlannerSnapshot(Roster(Member("a", 10)), Roster());
             public UpgradeTreeAnalyzer Graph = StandardGraph();
             public Action DuringRead;
             public Action DuringGraphRead;
+            public Action DuringAllocationRead;
             public RosterStamp Stamp() => new RosterStamp(Context, MembersToken, PrisonersToken,
                 MemberVersion, PrisonerVersion, Heroes, Limit, Temporary);
             public bool TryProbe(out RosterStamp stamp)
@@ -35,6 +37,16 @@ namespace TroopCompositionPlanner.Core.Tests
             {
                 DuringGraphRead?.Invoke();
                 GraphReads++; graph = GraphAvailable ? Graph : null; return GraphAvailable;
+            }
+            public bool TryReadAllocationCounts(IReadOnlyCollection<string> sourceIds, out IReadOnlyDictionary<string, int> counts)
+            {
+                AllocationReads++; counts = null;
+                DuringAllocationRead?.Invoke();
+                if (!ProbeAvailable || !ReadAvailable) return false;
+                if (ThrowOnRead) throw new InvalidOperationException("Synthetic count read failure");
+                counts = sourceIds.ToDictionary(id => id,
+                    id => Snapshot.Members.Entries.Where(e => e.TroopId == id && !e.IsHero).Sum(e => e.Count), StringComparer.Ordinal);
+                return true;
             }
         }
 
@@ -254,17 +266,19 @@ namespace TroopCompositionPlanner.Core.Tests
             Test("P10 hidden assignments reconcile only notified changes and never regrow", () => {
                 var source = new RefreshSource { Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster()) };
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12), new TrainingAllocation("shared", "b", 8)));
-                refresh.SetForeground(false); refresh.Tick(0); Equal(1, source.Reads);
+                refresh.SetForeground(false); refresh.Tick(0); Equal(1, source.AllocationReads);
                 for (int i = 0; i < 6000; i++) refresh.Tick(0.01);
-                Equal(1, source.Probes); Equal(1, source.GraphReads);
+                Equal(0, source.Probes); Equal(0, source.GraphReads); Equal(0, source.Reads);
                 source.MemberVersion++; source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 10)), Roster());
                 for (int i = 0; i < 100; i++) { refresh.NotifyChanged(); refresh.Tick(0); }
-                Equal(1, source.Reads); refresh.Tick(0.2);
+                Equal(1, source.AllocationReads); refresh.Tick(0.2);
                 Equal(6, refresh.Preset.TrainingAllocations[0].Count); Equal(4, refresh.Preset.TrainingAllocations[1].Count);
                 source.MemberVersion++; source.Snapshot = new PlannerSnapshot(Roster(Member("shared", 20)), Roster());
                 refresh.NotifyChanged(); refresh.Tick(0.2); Equal(6, refresh.Preset.TrainingAllocations[0].Count);
-                Equal(10, refresh.Result.UnassignedAmbiguousCount); Equal(3, source.Reads);
-                refresh.Tick(3600); Equal(3, source.Probes); Equal(1, source.GraphReads);
+                True(refresh.Result == null); Equal(3, source.AllocationReads);
+                refresh.Tick(3600); Equal(0, source.Probes); Equal(0, source.GraphReads);
+                refresh.SetForeground(true); refresh.Tick(0.2);
+                Equal(10, refresh.Result.UnassignedAmbiguousCount); Equal(1, source.Reads);
             });
             Test("P11 closing a preview reconciles real assignments for cancel and confirm", () => {
                 foreach (bool cancelled in new[] { true, false }) {
@@ -275,7 +289,7 @@ namespace TroopCompositionPlanner.Core.Tests
                     source.Snapshot = new PlannerSnapshot(Roster(Member("shared", cancelled ? 20 : 10)), Roster());
                     refresh.SetForeground(false); refresh.NotifyChanged(); refresh.Tick(0.2);
                     Equal(cancelled ? 12 : 6, refresh.Preset.TrainingAllocations[0].Count);
-                    refresh.Tick(3600); Equal(2, source.Reads);
+                    refresh.Tick(3600); Equal(1, source.Reads); Equal(1, source.AllocationReads);
                     refresh.SetForeground(true); refresh.NotifyChanged(); refresh.Tick(0.2);
                     Equal(cancelled ? 12 : 6, refresh.Result.Targets[0].TrainingCount.Value);
                 }
@@ -293,11 +307,11 @@ namespace TroopCompositionPlanner.Core.Tests
                 var refresh = Coordinator(source, Assigned(new TrainingAllocation("shared", "a", 12)));
                 refresh.SetForeground(false); refresh.Tick(0);
                 for (int i = 0; i < 100; i++) { refresh.NotifyChanged(); refresh.Tick(0); }
-                refresh.Tick(0.9); Equal(1, source.Probes);
-                refresh.Tick(0.11); Equal(2, source.Probes);
-                source.ProbeAvailable = true; refresh.Tick(2); Equal(PlannerRefreshStatus.Ready, refresh.Status);
-                refresh.Tick(3600); Equal(3, source.Probes); Equal(1, source.Reads);
-                refresh.SetPreset(Preset(Target("a", 100))); refresh.Tick(3600); Equal(3, source.Probes);
+                refresh.Tick(0.9); Equal(1, source.AllocationReads);
+                refresh.Tick(0.11); Equal(2, source.AllocationReads);
+                source.ProbeAvailable = true; refresh.Tick(2); Equal(PlannerRefreshStatus.Waiting, refresh.Status);
+                refresh.Tick(3600); Equal(3, source.AllocationReads); Equal(0, source.Reads); Equal(0, source.GraphReads);
+                refresh.SetPreset(Preset(Target("a", 100))); refresh.Tick(3600); Equal(3, source.AllocationReads);
             });
             Test("P05 repeated diagnostic code is throttled and recovers", () => {
                 var limiter = new DiagnosticRateLimiter(); True(limiter.ShouldWrite("Error", 0));

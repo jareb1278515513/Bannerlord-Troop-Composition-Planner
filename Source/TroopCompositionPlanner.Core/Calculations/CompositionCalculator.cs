@@ -6,7 +6,7 @@ using TroopCompositionPlanner.Core.Models;
 
 namespace TroopCompositionPlanner.Core.Calculations
 {
-    // Reuse target reachability until the preset or troop catalog changes.
+    // Reuse target reachability while target IDs and the troop catalog remain unchanged.
     public sealed class PreparedComposition
     {
         private readonly CompositionPreset preset;
@@ -19,6 +19,16 @@ namespace TroopCompositionPlanner.Core.Calculations
             this.preset = preset;
             this.graph = graph ?? throw new ArgumentNullException(nameof(graph));
             classifier = new TroopClassifier(graph, preset.Targets.Select(t => t.TroopId));
+        }
+
+        private PreparedComposition(CompositionPreset preset, UpgradeTreeAnalyzer graph, TroopClassifier classifier)
+        { this.preset = preset; this.graph = graph; this.classifier = classifier; }
+
+        public PreparedComposition WithPreset(CompositionPreset next)
+        {
+            PresetValidator.RequireValid(next);
+            return preset.Targets.Select(t => t.TroopId).SequenceEqual(next.Targets.Select(t => t.TroopId), StringComparer.Ordinal)
+                ? new PreparedComposition(next, graph, classifier) : new PreparedComposition(next, graph);
         }
 
         public CompositionResult Calculate(int gameLimit, RosterSnapshot members, RosterSnapshot prisoners)
