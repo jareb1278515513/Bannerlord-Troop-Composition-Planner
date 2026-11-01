@@ -11,15 +11,16 @@
 为《骑马与砍杀2：霸主》设置兵种比例，随时查看目标人数与实际人数。
 
 ![游戏版本](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![模组版本](https://img.shields.io/badge/版本-v0.9.0-blue)
+![模组版本](https://img.shields.io/badge/版本-v0.9.1-blue)
 ![发布状态](https://img.shields.io/badge/状态-测试版-orange)
 
-[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## 功能
 
+- **八种语言**：支持简体中文、英语、日语、韩语、西班牙语、法语、德语和俄语，跟随游戏语言；未支持的语言或缺失译文回退英文，无需 MCM。
 - **按比例编制**：选择目标兵种、填写比例，自动计算人数；容量可跟随部队上限或手动设置。
 - **自动计算培养兵**：低级兵计入可升级的目标，共享升级路线按目标比例分摊，每人只计一次。
 - **多套方案**：支持新建、复制、改名和直接切换，方案随战役存档保存。
@@ -34,7 +35,7 @@
 
 **前置模组：Harmony、UIExtenderEx**，请使用适配当前游戏的版本。
 
-1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0) 下载 **`TroopCompositionPlanner-v0.9.0-test.zip`**，不要下载 `Source code`。
+1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) 下载 **`TroopCompositionPlanner-v0.9.1-test.zip`**，不要下载 `Source code`。
 2. 关闭游戏和启动器，将 ZIP 内整个 `TroopCompositionPlanner` 文件夹解压到游戏的 `Modules` 目录：
 
    ```text
@@ -42,12 +43,13 @@
    └── TroopCompositionPlanner/
        ├── SubModule.xml
        ├── bin/
-       └── GUI/
+       ├── GUI/
+       └── ModuleData/
    ```
 
 3. 在启动器勾选 **Troop Composition Planner (Test)**，放在 Harmony、UIExtenderEx 和原版战役模块之后；剧情模式也需放在 StoryMode 之后。
 
-升级请替换本模组的完整目录，包括 GUI 文件。首次使用建议先备份存档并用副本验证。详见[安装与卸载说明](Module/INSTALL-README.txt)。
+升级请替换本模组的完整目录，包括 GUI 和 ModuleData 文件。首次使用建议先备份存档并用副本验证。详见[安装与卸载说明](Module/INSTALL-README.txt)。
 
 ## 使用方法
 
@@ -78,7 +80,7 @@
 
 ## 当前状态
 
-**v0.9.0 为预发布测试版。** 已有游戏内基本可用反馈，并通过 282 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。
+**v0.9.1 为预发布测试版。** 已有游戏内基本可用反馈，并通过 282 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。
 
 已知限制：暂不提供精确可招募俘虏人数；选兵筛选依赖兵种职业标记；损坏配置保留原文并只读降级，暂不提供交互恢复工具。
 
@@ -92,4 +94,4 @@
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<游戏安装目录>"
 ```
 
-编译后，将 `Source/TroopCompositionPlanner.Game/bin/Release/` 中的两个自有 DLL 放入模块的 `bin/Win64_Shipping_Client/`，并保留 `Module/` 中的模块清单和 GUI 资源。不要打包游戏或前置 DLL。
+编译后，将 `Source/TroopCompositionPlanner.Game/bin/Release/` 中的两个自有 DLL 放入模块的 `bin/Win64_Shipping_Client/`，并保留 `Module/` 中的模块清单、GUI 资源和 ModuleData 语言文件。不要打包游戏或前置 DLL。

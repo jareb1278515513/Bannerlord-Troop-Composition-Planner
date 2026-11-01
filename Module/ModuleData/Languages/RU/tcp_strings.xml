@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="Русский" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="Подробности плана" />
+    <string id="tcp_page_title" text="Состав отряда" />
+    <string id="tcp_page_open_failed" text="Не удалось открыть настройки. Изменения отменены. Сохраните журнал и сообщите о проблеме; не повторяйте попытки." />
+    <string id="tcp_page_help" text="Найдите войска, задайте доли и сохраните." />
+    <string id="tcp_page_targets" text="Целевые войска" />
+    <string id="tcp_page_quota" text="Число" />
+    <string id="tcp_page_dropdown" text="Выбрать войска" />
+    <string id="tcp_page_select_preset" text="Выбрать план" />
+    <string id="tcp_page_current_preset" text="Текущий: {NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · типов: {COUNT}" />
+    <string id="tcp_page_remove" text="Убрать" />
+    <string id="tcp_editor_open" text="Настройка состава" />
+    <string id="tcp_editor_name" text="Название плана" />
+    <string id="tcp_editor_capacity" text="Вместимость вручную" />
+    <string id="tcp_editor_search" text="Поиск войск" />
+    <string id="tcp_editor_search_placeholder" text="Название войск" />
+    <string id="tcp_editor_ratio" text="Доля %" />
+    <string id="tcp_editor_save" text="Сохранить" />
+    <string id="tcp_editor_cancel" text="Отмена" />
+    <string id="tcp_editor_new" text="Новый план" />
+    <string id="tcp_editor_copy" text="Копировать" />
+    <string id="tcp_editor_delete" text="Удалить" />
+    <string id="tcp_editor_confirm_delete" text="Подтвердить" />
+    <string id="tcp_editor_next_preset" text="Следующий план" />
+    <string id="tcp_editor_next_target" text="Следующая цель" />
+    <string id="tcp_editor_remove" text="Убрать цель" />
+    <string id="tcp_editor_next_match" text="Следующий результат" />
+    <string id="tcp_editor_add" text="Добавить результат" />
+    <string id="tcp_editor_auto" text="Вместимость: авто (нажм.)" />
+    <string id="tcp_editor_manual" text="Вместимость: вручную (нажм.)" />
+    <string id="tcp_editor_new_name" text="Новый план" />
+    <string id="tcp_editor_copy_name" text="Копия плана" />
+    <string id="tcp_editor_no_targets" text="Нет целей. Найдите и добавьте войска." />
+    <string id="tcp_editor_target" text="Цель {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_unavailable_troop" text="Войска недоступны" />
+    <string id="tcp_editor_searching" text="Подготовка поиска…" />
+    <string id="tcp_editor_no_matches" text="Подходящих обычных войск нет." />
+    <string id="tcp_editor_match" text="Результат {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_preview" text="Доступно {CAPACITY} · Задано {ASSIGNED}% · Свободно {FREE}&#10;Для героев {HEROES} · Не задано {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="Вместимость выше лимита игры!&#10;Доступно {CAPACITY} · Задано {ASSIGNED}% · Свободно {FREE} · Герои {HEROES}" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="Введите корректный процент без разделителей разрядов и лишних десятичных знаков." />
+    <string id="tcp_editor_error_InvalidPercentage" text="Каждая доля должна быть от 0 до 100." />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="Сумма больше 100%. Исправьте её перед сохранением или сменой плана." />
+    <string id="tcp_editor_error_InvalidCapacityText" text="Вместимость должна быть целым числом от 0 до 2147483647." />
+    <string id="tcp_editor_error_PresetNameRequired" text="Введите название плана." />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="Название плана или ID войск слишком длинное." />
+    <string id="tcp_editor_error_DuplicateTarget" text="Этот тип войск уже выбран как цель." />
+    <string id="tcp_editor_error_LastPresetRequired" text="Необходимо оставить хотя бы один план." />
+    <string id="tcp_editor_error_PresetNotFound" text="План больше не существует. Выберите другой." />
+    <string id="tcp_editor_error_StaleEditSession" text="Настройки изменились. Отмените редактирование и откройте их заново, чтобы не перезаписать новые данные." />
+    <string id="tcp_editor_error_CapacityUnavailable" text="Вместимость обновляется. Подождите." />
+    <string id="tcp_editor_error_SearchTooLong" text="Поисковый запрос не должен превышать 128 символов." />
+    <string id="tcp_editor_error_fallback" text="Не удалось сохранить. Проверьте ввод или отмените редактирование и откройте настройки заново." />
+    <string id="tcp_close" text="Скрыть подробности" />
+    <string id="tcp_waiting" text="Обновление состава…" />
+    <string id="tcp_unavailable" text="Данные состава недоступны. Подождите." />
+    <string id="tcp_incomplete" text="Часть данных о войсках не удалось проверить." />
+    <string id="tcp_unknown" text="Неизвестно" />
+    <string id="tcp_configuration_preserved" text="Настройки повреждены или не поддерживаются. Исходные данные сохранены, редактирование приостановлено. Используется временный пустой план." />
+    <string id="tcp_configuration_unavailable" text="Ошибка чтения или синхронизации настроек. Редактирование и запись приостановлены. Сохраните исходный файл сохранения и проверьте журнал." />
+    <string id="tcp_scheme" text="План: {NAME}" />
+    <string id="tcp_capacity" text="Вместимость плана {PLAN} / Лимит игры {LIMIT}" />
+    <string id="tcp_members" text="В отряде {MEMBERS} / Герои {HEROES} / Раненые {WOUNDED}" />
+    <string id="tcp_soldiers" text="Обычные бойцы {SOLDIERS} / Доступно мест {CAPACITY}" />
+    <string id="tcp_targets" text="Целевые бойцы {ACTIVE} / Подготовка {TRAINING}" />
+    <string id="tcp_deficit" text="Нехватка по плану {DEFICIT} / Целевого типа {FINAL}" />
+    <string id="tcp_free" text="Свободных мест {SLOTS} / Занято {USED} / Сверх {OVER}" />
+    <string id="tcp_ratio" text="Не задано {PERCENT}% / Вне плана {NONTARGET}" />
+    <string id="tcp_uncertain" text="Не распределено {UNASSIGNED} / Не проверено {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="Пленные {PRISONERS} / Найденное возможное пополнение {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="Пленные: цель {TARGET} / Одна цель {PREDECESSOR} / Несколько {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="Пленные вне плана {OTHER} / Неизвестно {UNKNOWN} / Герои {HEROES}" />
+    <string id="tcp_prisoner_ready" text="Доступно для вербовки по целям: {READY}" />
+    <string id="tcp_prisoner_target" text="[T] Цель" />
+    <string id="tcp_prisoner_training" text="[^] Обучаемый" />
+    <string id="tcp_prisoner_unresolved" text="[?] Неизвестно" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;ID войск: {ID}&#10;Пленные {COUNT} / Из них ранены {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="Пленные целевого типа: только возможное пополнение. Ещё не завербованы и не учитываются среди бойцов." />
+    <string id="tcp_prisoner_training_hint" text="После вербовки этих пленных теоретически можно подготовить к одной цели. Пока они не учитываются среди обучаемых бойцов." />
+    <string id="tcp_prisoner_ambiguous_hint" text="Эти пленные теоретически могут достичь нескольких целей. Каждый учитывается один раз как возможное пополнение. Распределение бойцов к пленным не применяется, повторного учёта по целям нет." />
+    <string id="tcp_prisoner_unresolved_hint" text="Нет данных или путь некорректен. Принадлежность к цели не подтверждена; в найденное возможное пополнение не включается. Известные пути приведены только для диагностики." />
+    <string id="tcp_prisoner_direction" text="Возможная цель: {NAME} ({ID})" />
+    <string id="tcp_prisoner_ready_hint" text="Число доступных сейчас для вербовки не проверено. Используйте штатный экран вербовки; возможное пополнение не равно доступному для вербовки." />
+    <string id="tcp_prisoner_boundary" text="Пленные не занимают места бойцов, не входят в целевые войска, подготовку или резерв героев и не уменьшают ни один вид нехватки. Раненые уже включены в число пленных. Пути показывают только теоретическую достижимость, а не выполнение условий вербовки, улучшения или ресурсов. Мод не нанимает и не перемещает бойцов." />
+    <string id="tcp_empty" text="Нет целей. Добавьте войска в настройках состава." />
+    <string id="tcp_overflow" text="Сверх плана {PLAN} / Лимита игры {GAME} / Героев {HEROES}" />
+    <string id="tcp_hint" text="Учёт включает целевых бойцов и действующую подготовку младших ступеней. Общие бойцы делятся по долям достижимых целей. Пленные исключены." />
+    <string id="tcp_target_title" text="Доли и численность войск" />
+    <string id="tcp_target_previous" text="Назад" />
+    <string id="tcp_target_next" text="Далее" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · типов: {TOTAL}" />
+    <string id="tcp_target_name" text="{NAME} ({PERCENT}%)" />
+    <string id="tcp_target_counts" text="Цель {QUOTA} / Учтено {ACTUAL}" />
+    <string id="tcp_target_gaps" text="Нехватка по плану {DEFICIT} / Целевого типа {FINAL} / Сверх {EXCESS}" />
+    <string id="tcp_target_missing" text="Цель отсутствует или недопустима в текущих данных. Числа не проверены; доли и плановые квоты сохранены." />
+    <string id="tcp_target_partial" text="Часть бойцов не проверена. Подготовка и нехватка рассчитаны только по известным данным; смотрите предупреждения обзора." />
+    <string id="tcp_target_hint" text="{NAME} ({ID})&#10;Доля {PERCENT}% · Цель {QUOTA} · Учтено {ACTUAL}&#10;Включает целевые войска и распределённые младшие ступени. Общие бойцы делятся по долям достижимых целей; пленные исключены.&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] Цель" />
+    <string id="tcp_member_training" text="[^] Подготовка" />
+    <string id="tcp_member_ambiguous" text="[Y] Доли не заданы" />
+    <string id="tcp_member_assigned" text="[Y] Автоподготовка" />
+    <string id="tcp_member_nontarget" text="[!] Вне плана" />
+    <string id="tcp_member_overflow" text="[!] Превышение" />
+    <string id="tcp_member_unresolved" text="[?] Неизвестно" />
+    <string id="tcp_member_heading" text="{NAME}&#10;ID войск: {ID}&#10;В отряде {COUNT} / Из них ранены {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="Целевой тип: учитывается среди имеющихся бойцов этой цели, но не повторно как подготовка для другой." />
+    <string id="tcp_member_training_hint" text="Подготовка к единственной цели: бойцы этой строки учитываются в её подготовке." />
+    <string id="tcp_member_ambiguous_hint" text="Общая подготовка: распределение по долям достижимых целей. Учтено {ASSIGNED} / Не учтено {UNASSIGNED}. Если все доли нулевые, распределения нет. Целые числа, без повторного учёта." />
+    <string id="tcp_member_nontarget_hint" text="Войска вне плана: не выбраны и не могут достичь целей по загруженному дереву улучшений. В целевую численность не входят." />
+    <string id="tcp_member_target_excess_hint" text="Цель, которой зачтены бойцы этой строки, превышает квоту. Учтены имеющиеся целевые войска и пропорционально распределённые младшие ступени. Превышение возможно лишь по части направлений; не вся строка обязательно лишняя. Ниже приведены данные по каждой цели." />
+    <string id="tcp_member_unresolved_hint" text="Нельзя проверить: нет данных или путь улучшения некорректен. Не считается подтверждённо вне плана; путь не угадывается. Бойцы занимают свободные места. Известные пути служат только диагностике и не дают автоматического зачёта подготовки." />
+    <string id="tcp_member_direction" text="&#10;Цель {NAME} ({ID})&#10;Квота {QUOTA} / Имеется {ACTIVE} / Подготовка {TRAINING}&#10;Нехватка по плану {DEFICIT} / Целевого типа {FINAL} / Сверх {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;Из этого источника пропорционально зачтено: {COUNT}" />
+    <string id="tcp_member_more" text="Ещё достижимых в теории целей: {COUNT}. Полная статистика приведена в обзоре." />
+    <string id="tcp_member_partial" text="Часть данных или бойцов не проверена. Статистика основана на известных данных; неизвестная численность не считается нулевой." />
+    <string id="tcp_member_boundary" text="Подготовка означает теоретическую достижимость по дереву улучшений, а не выполнение требований навыков, ресурсов или текущего улучшения. Нехватка по плану учитывает целевых бойцов и действующую подготовку; нехватка целевого типа — только уже имеющихся целевых бойцов. Раненые включены. Пленные нехватку не уменьшают." />
+    <string id="tcp_default_preset" text="План по умолчанию" />
+  </strings>
+</base>

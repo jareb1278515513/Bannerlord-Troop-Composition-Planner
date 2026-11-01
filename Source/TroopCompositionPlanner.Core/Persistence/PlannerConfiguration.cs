@@ -18,7 +18,7 @@ namespace TroopCompositionPlanner.Core.Persistence
             Presets = Array.AsReadOnly(presets.ToArray()); ActivePresetId = activePresetId;
         }
         public static PlannerConfiguration CreateDefault() => new PlannerConfiguration(new[] {
-            new CompositionPreset("default", "{=tcp_default_preset}默认方案", new TroopTarget[0]) }, "default");
+            new CompositionPreset("default", "{=tcp_default_preset}Default preset", new TroopTarget[0]) }, "default");
     }
 
     public static class ConfigurationValidator

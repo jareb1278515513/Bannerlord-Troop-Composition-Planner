@@ -53,6 +53,8 @@ namespace TroopCompositionPlanner.Game.UI
             rendered = row;
         }
 
+        internal void InvalidateLanguage() { rendered = null; troopId = null; }
+
         public void ExecuteBeginHint()
         {
             try { hintActive = true; hint.ExecuteBeginHint(); }
@@ -95,6 +97,13 @@ namespace TroopCompositionPlanner.Game.UI
 
         internal void SetResult(CompositionResult result) { presenter.SetResult(result); if (presenter.IsExpanded || result == null) Sync(); }
         internal void SetExpanded(bool value) { if (presenter.IsExpanded == value) return; presenter.SetExpanded(value); Sync(); }
+        internal void RefreshLanguage()
+        {
+            foreach (var row in Rows) row.InvalidateLanguage();
+            renderedRows = null;
+            OnPropertyChanged(nameof(TitleText)); OnPropertyChanged(nameof(PreviousText)); OnPropertyChanged(nameof(NextText));
+            if (presenter.IsExpanded) Sync();
+        }
         public void ExecutePrevious() { try { if (presenter.MovePage(-1)) Sync(); } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
         public void ExecuteNext() { try { if (presenter.MovePage(1)) Sync(); } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
 

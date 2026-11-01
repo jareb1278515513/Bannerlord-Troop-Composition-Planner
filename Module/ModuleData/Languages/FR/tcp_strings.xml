@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="Français" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="Détails du plan" />
+    <string id="tcp_page_title" text="Composition des troupes" />
+    <string id="tcp_page_open_failed" text="Impossible d'ouvrir les réglages. Modifications annulées. Conservez le journal et signalez le problème sans réessayer en boucle." />
+    <string id="tcp_page_help" text="Recherchez des troupes, réglez les pourcentages et enregistrez." />
+    <string id="tcp_page_targets" text="Troupes cibles" />
+    <string id="tcp_page_quota" text="Effectif" />
+    <string id="tcp_page_dropdown" text="Choisir troupe" />
+    <string id="tcp_page_select_preset" text="Choisir plan" />
+    <string id="tcp_page_current_preset" text="Actuel : {NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · Types : {COUNT}" />
+    <string id="tcp_page_remove" text="Retirer" />
+    <string id="tcp_editor_open" text="Réglages du plan" />
+    <string id="tcp_editor_name" text="Nom du plan" />
+    <string id="tcp_editor_capacity" text="Capacité manuelle" />
+    <string id="tcp_editor_search" text="Rechercher des troupes" />
+    <string id="tcp_editor_search_placeholder" text="Nom de la troupe" />
+    <string id="tcp_editor_ratio" text="Part %" />
+    <string id="tcp_editor_save" text="Enregistrer" />
+    <string id="tcp_editor_cancel" text="Annuler" />
+    <string id="tcp_editor_new" text="Nouveau plan" />
+    <string id="tcp_editor_copy" text="Copier le plan" />
+    <string id="tcp_editor_delete" text="Supprimer" />
+    <string id="tcp_editor_confirm_delete" text="Confirmer" />
+    <string id="tcp_editor_next_preset" text="Plan suivant" />
+    <string id="tcp_editor_next_target" text="Cible suivante" />
+    <string id="tcp_editor_remove" text="Retirer la cible" />
+    <string id="tcp_editor_next_match" text="Résultat suivant" />
+    <string id="tcp_editor_add" text="Ajouter le résultat" />
+    <string id="tcp_editor_auto" text="Capacité : auto (clic)" />
+    <string id="tcp_editor_manual" text="Capacité : manuelle (clic)" />
+    <string id="tcp_editor_new_name" text="Nouveau plan" />
+    <string id="tcp_editor_copy_name" text="Copie du plan" />
+    <string id="tcp_editor_no_targets" text="Aucune cible. Recherchez et ajoutez des troupes." />
+    <string id="tcp_editor_target" text="Cible {INDEX}/{COUNT} : {NAME} ({ID})" />
+    <string id="tcp_editor_unavailable_troop" text="Troupe indisponible" />
+    <string id="tcp_editor_searching" text="Préparation de la recherche…" />
+    <string id="tcp_editor_no_matches" text="Aucune troupe ordinaire correspondante." />
+    <string id="tcp_editor_match" text="Résultat {INDEX}/{COUNT} : {NAME} ({ID})" />
+    <string id="tcp_editor_preview" text="Disponibles {CAPACITY} · Attribué {ASSIGNED}% · Libres {FREE}&#10;Réserve héros {HEROES} · Non attribué {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="La capacité manuelle dépasse la limite du jeu !&#10;Disponibles {CAPACITY} · Attribué {ASSIGNED}% · Libres {FREE} · Héros {HEROES}" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="Saisissez un pourcentage décimal valide, sans séparateur de milliers ni trop de décimales." />
+    <string id="tcp_editor_error_InvalidPercentage" text="Chaque pourcentage doit être compris entre 0 et 100." />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="Le total dépasse 100%. Ajustez-le avant d'enregistrer ou de changer de plan." />
+    <string id="tcp_editor_error_InvalidCapacityText" text="La capacité doit être un entier entre 0 et 2147483647." />
+    <string id="tcp_editor_error_PresetNameRequired" text="Saisissez un nom de plan." />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="Le nom du plan ou l'ID de troupe est trop long." />
+    <string id="tcp_editor_error_DuplicateTarget" text="Cette troupe est déjà une cible." />
+    <string id="tcp_editor_error_LastPresetRequired" text="Conservez au moins un plan." />
+    <string id="tcp_editor_error_PresetNotFound" text="Ce plan n'existe plus. Sélectionnez-en un autre." />
+    <string id="tcp_editor_error_StaleEditSession" text="La configuration a changé. Annulez et rouvrez les réglages pour ne pas écraser les nouvelles données." />
+    <string id="tcp_editor_error_CapacityUnavailable" text="Mise à jour de la capacité. Veuillez patienter." />
+    <string id="tcp_editor_error_SearchTooLong" text="La recherche est limitée à 128 caractères." />
+    <string id="tcp_editor_error_fallback" text="Enregistrement impossible. Vérifiez la saisie ou annulez et rouvrez les réglages." />
+    <string id="tcp_close" text="Masquer les détails" />
+    <string id="tcp_waiting" text="Mise à jour de la composition…" />
+    <string id="tcp_unavailable" text="Données de composition indisponibles. Veuillez patienter." />
+    <string id="tcp_incomplete" text="Certaines données de troupes n'ont pas pu être vérifiées." />
+    <string id="tcp_unknown" text="Non vérifié" />
+    <string id="tcp_configuration_preserved" text="Configuration endommagée ou non prise en charge. Données d'origine conservées, édition suspendue. Utilisation d'un plan vide temporaire." />
+    <string id="tcp_configuration_unavailable" text="Échec de lecture ou de synchronisation. Édition et écriture suspendues. Conservez la sauvegarde d'origine et consultez le journal." />
+    <string id="tcp_scheme" text="Plan : {NAME}" />
+    <string id="tcp_capacity" text="Capacité prévue {PLAN} / Limite du jeu {LIMIT}" />
+    <string id="tcp_members" text="Membres {MEMBERS} / Héros {HEROES} / Blessés {WOUNDED}" />
+    <string id="tcp_soldiers" text="Soldats {SOLDIERS} / Capacité disponible {CAPACITY}" />
+    <string id="tcp_targets" text="Troupes cibles {ACTIVE} / En formation {TRAINING}" />
+    <string id="tcp_deficit" text="Manque dans le plan {DEFICIT} / De type cible {FINAL}" />
+    <string id="tcp_free" text="Places libres {SLOTS} / Utilisées {USED} / Excédent {OVER}" />
+    <string id="tcp_ratio" text="Non attribué {PERCENT}% / Hors plan {NONTARGET}" />
+    <string id="tcp_uncertain" text="Non attribués {UNASSIGNED} / Non vérifiés {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="Prisonniers {PRISONERS} / Renforts potentiels identifiés {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="Prisonniers cibles {TARGET} / Précurseurs uniques {PREDECESSOR} / Partagés {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="Prisonniers hors plan {OTHER} / Inconnus {UNKNOWN} / Héros {HEROES}" />
+    <string id="tcp_prisoner_ready" text="Recrutables pour les cibles : {READY}" />
+    <string id="tcp_prisoner_target" text="[T] Cible" />
+    <string id="tcp_prisoner_training" text="[^] À former" />
+    <string id="tcp_prisoner_unresolved" text="[?] Non vérifié" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;ID de troupe : {ID}&#10;Prisonniers {COUNT} / Dont blessés {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="Prisonniers de type cible : renforts potentiels uniquement. Non recrutés, ils ne comptent pas dans les troupes." />
+    <string id="tcp_prisoner_training_hint" text="Après recrutement, ces prisonniers peuvent théoriquement être formés vers une seule cible. Ils ne comptent pas encore parmi les soldats en formation." />
+    <string id="tcp_prisoner_ambiguous_hint" text="Ces prisonniers peuvent théoriquement atteindre plusieurs cibles. Chacun compte une seule fois comme renfort potentiel ; la répartition des soldats ne leur est pas appliquée et ils ne comptent pas dans plusieurs cibles." />
+    <string id="tcp_prisoner_unresolved_hint" text="Données absentes ou chemin invalide. Type cible non vérifiable, exclu des renforts potentiels identifiés. Les chemins connus servent uniquement au diagnostic." />
+    <string id="tcp_prisoner_direction" text="Cible théorique : {NAME} ({ID})" />
+    <string id="tcp_prisoner_ready_hint" text="Les effectifs actuellement recrutables ne sont pas vérifiés. Consultez l'interface native ; les renforts potentiels ne correspondent pas aux effectifs recrutables actuels." />
+    <string id="tcp_prisoner_boundary" text="Les prisonniers n'occupent pas de places de membres et ne comptent ni comme troupes cibles, ni en formation, ni comme réserve de héros. Ils ne réduisent aucun manque. Les blessés sont déjà inclus. Les chemins sont théoriques et ne garantissent pas les conditions de recrutement, d'amélioration ou de ressources. Le mod ne recrute ni ne transfère de troupes." />
+    <string id="tcp_empty" text="Aucune cible. Ajoutez des troupes dans les réglages." />
+    <string id="tcp_overflow" text="Dépassement du plan {PLAN} / Du jeu {GAME} / Héros {HEROES}" />
+    <string id="tcp_hint" text="Les effectifs incluent les troupes cibles et les troupes inférieures valides en formation. Les troupes partagées sont réparties selon les pourcentages des cibles accessibles. Prisonniers exclus." />
+    <string id="tcp_target_title" text="Parts et effectifs" />
+    <string id="tcp_target_previous" text="Précédent" />
+    <string id="tcp_target_next" text="Suivant" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · Types : {TOTAL}" />
+    <string id="tcp_target_name" text="{NAME} ({PERCENT}%)" />
+    <string id="tcp_target_counts" text="Cible {QUOTA} / Compté {ACTUAL}" />
+    <string id="tcp_target_gaps" text="Manque du plan {DEFICIT} / De type cible {FINAL} / Excédent {EXCESS}" />
+    <string id="tcp_target_missing" text="Cible absente ou invalide dans les données actuelles. Effectifs non vérifiables ; pourcentages et quotas conservés." />
+    <string id="tcp_target_partial" text="Certains membres ne sont pas vérifiés. Formation et manques reposent uniquement sur les données identifiées ; consultez les avertissements." />
+    <string id="tcp_target_hint" text="{NAME} ({ID})&#10;Part {PERCENT}% · Cible {QUOTA} · Compté {ACTUAL}&#10;Inclut les troupes cibles et les rangs inférieurs attribués. Répartition selon les cibles accessibles ; prisonniers exclus.&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] Cible" />
+    <string id="tcp_member_training" text="[^] Formation" />
+    <string id="tcp_member_ambiguous" text="[Y] Sans part" />
+    <string id="tcp_member_assigned" text="[Y] Form. auto" />
+    <string id="tcp_member_nontarget" text="[!] Hors plan" />
+    <string id="tcp_member_overflow" text="[!] Surnombre" />
+    <string id="tcp_member_unresolved" text="[?] Non vérifié" />
+    <string id="tcp_member_heading" text="{NAME}&#10;ID de troupe : {ID}&#10;Membres {COUNT} / Dont blessés {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="Troupe cible : compte dans les troupes existantes de cette cible, jamais aussi en formation pour une autre." />
+    <string id="tcp_member_training_hint" text="Formation vers une cible unique : les membres de cette ligne comptent dans sa formation." />
+    <string id="tcp_member_ambiguous_hint" text="Formation partagée : répartition selon les pourcentages des cibles accessibles. Comptés {ASSIGNED} / Non comptés {UNASSIGNED}. Aucun partage si tous sont nuls. Arrondi entier, sans doublons." />
+    <string id="tcp_member_nontarget_hint" text="Troupe hors plan : non sélectionnée et aucun chemin de l'arbre chargé ne mène à une cible du plan. Exclue des effectifs cibles." />
+    <string id="tcp_member_target_excess_hint" text="Une cible recevant ces troupes dépasse son quota. Le calcul inclut les troupes existantes et les rangs inférieurs répartis. Seules certaines destinations partagées peuvent être en surnombre ; toute la ligne n'est pas forcément excédentaire. Détails ci-dessous." />
+    <string id="tcp_member_unresolved_hint" text="Impossible à vérifier : données absentes ou chemin invalide. Ni classement certain hors plan, ni chemin deviné. Ces membres utilisent la capacité libre. Chemins connus uniquement diagnostiques, sans ajout automatique à la formation." />
+    <string id="tcp_member_direction" text="&#10;Cible {NAME} ({ID})&#10;Quota {QUOTA} / Existants {ACTIVE} / Formation {TRAINING}&#10;Manque du plan {DEFICIT} / De type cible {FINAL} / Excédent {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;De cette origine, attribués ici proportionnellement : {COUNT}" />
+    <string id="tcp_member_more" text="Autres cibles théoriques accessibles : {COUNT}. Consultez l'aperçu pour les statistiques complètes." />
+    <string id="tcp_member_partial" text="Certaines données ou certains membres ne sont pas vérifiés. Les statistiques utilisent les données identifiées ; un effectif inconnu n'est pas traité comme zéro." />
+    <string id="tcp_member_boundary" text="La formation indique un chemin théorique, pas que les conditions de compétences, ressources ou amélioration sont remplies. Le manque du plan déduit les troupes cibles et la formation valide ; celui du type cible déduit uniquement les troupes déjà de ce type. Les blessés sont inclus. Les prisonniers ne réduisent aucun manque." />
+    <string id="tcp_default_preset" text="Plan par défaut" />
+  </strings>
+</base>

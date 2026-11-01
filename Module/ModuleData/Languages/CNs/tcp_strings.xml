@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="简体中文" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="方案详情" />
+    <string id="tcp_page_title" text="部队编制" />
+    <string id="tcp_page_open_failed" text="配置页打开失败，已取消草稿。请保留日志并反馈，不要反复点击。" />
+    <string id="tcp_page_help" text="搜索兵种，填写比例后保存。" />
+    <string id="tcp_page_targets" text="目标兵种" />
+    <string id="tcp_page_quota" text="人数" />
+    <string id="tcp_page_dropdown" text="选择兵种" />
+    <string id="tcp_page_select_preset" text="选择方案" />
+    <string id="tcp_page_current_preset" text="当前：{NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}页" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES}页 · 共{COUNT}种" />
+    <string id="tcp_page_remove" text="移除" />
+    <string id="tcp_editor_open" text="编制设置" />
+    <string id="tcp_editor_name" text="方案名称" />
+    <string id="tcp_editor_capacity" text="手动人数" />
+    <string id="tcp_editor_search" text="搜索兵种" />
+    <string id="tcp_editor_search_placeholder" text="输入兵种名称" />
+    <string id="tcp_editor_ratio" text="比例 %" />
+    <string id="tcp_editor_save" text="保存并使用" />
+    <string id="tcp_editor_cancel" text="取消" />
+    <string id="tcp_editor_new" text="新建方案" />
+    <string id="tcp_editor_copy" text="复制方案" />
+    <string id="tcp_editor_delete" text="删除方案" />
+    <string id="tcp_editor_confirm_delete" text="确认删除方案" />
+    <string id="tcp_editor_next_preset" text="下一方案" />
+    <string id="tcp_editor_next_target" text="下一目标" />
+    <string id="tcp_editor_remove" text="移除当前目标" />
+    <string id="tcp_editor_next_match" text="下一搜索结果" />
+    <string id="tcp_editor_add" text="添加当前结果" />
+    <string id="tcp_editor_auto" text="容量：自动（点击切换）" />
+    <string id="tcp_editor_manual" text="容量：手动（点击切换）" />
+    <string id="tcp_editor_new_name" text="新方案" />
+    <string id="tcp_editor_copy_name" text="方案副本" />
+    <string id="tcp_editor_no_targets" text="尚无目标，请搜索并添加。" />
+    <string id="tcp_editor_target" text="目标 {INDEX}/{COUNT}：{NAME}（{ID}）" />
+    <string id="tcp_editor_unavailable_troop" text="兵种不可用" />
+    <string id="tcp_editor_searching" text="正在准备兵种搜索…" />
+    <string id="tcp_editor_no_matches" text="没有匹配的普通兵种。" />
+    <string id="tcp_editor_match" text="结果 {INDEX}/{COUNT}：{NAME}（{ID}）" />
+    <string id="tcp_editor_preview" text="可分配 {CAPACITY}人 · 已分配比例 {ASSIGNED}% · 自由名额 {FREE}人&#10;英雄预留 {HEROES}人 · 未分配比例 {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="手动容量高于游戏上限！&#10;可分配 {CAPACITY}人 · 已分配比例 {ASSIGNED}% · 自由名额 {FREE}人 · 英雄 {HEROES}人" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="比例须为有效小数，不能包含千位分隔符或过多小数位。" />
+    <string id="tcp_editor_error_InvalidPercentage" text="单项比例必须在0至100之间。" />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="比例合计超过100%，请调整后再保存或切换方案。" />
+    <string id="tcp_editor_error_InvalidCapacityText" text="容量须为0至2147483647之间的整数。" />
+    <string id="tcp_editor_error_PresetNameRequired" text="请输入方案名称。" />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="方案名称或兵种ID过长。" />
+    <string id="tcp_editor_error_DuplicateTarget" text="该兵种已经是目标。" />
+    <string id="tcp_editor_error_LastPresetRequired" text="至少需要保留一套方案。" />
+    <string id="tcp_editor_error_PresetNotFound" text="方案已不存在，请重新选择。" />
+    <string id="tcp_editor_error_StaleEditSession" text="方案设置已经变化，请取消后重新打开设置，避免覆盖新数据。" />
+    <string id="tcp_editor_error_CapacityUnavailable" text="容量数据正在更新，请稍候。" />
+    <string id="tcp_editor_error_SearchTooLong" text="搜索内容最多128个字符。" />
+    <string id="tcp_editor_error_fallback" text="暂时无法保存，请检查输入或取消后重新打开设置。" />
+    <string id="tcp_close" text="收起方案详情" />
+    <string id="tcp_waiting" text="正在更新编制统计…" />
+    <string id="tcp_unavailable" text="编制数据暂不可用，请稍候。" />
+    <string id="tcp_incomplete" text="部分兵种数据未核验。" />
+    <string id="tcp_unknown" text="无法核验" />
+    <string id="tcp_configuration_preserved" text="方案数据损坏或格式不受支持，已保留原始数据并暂停编辑；当前使用临时空方案。" />
+    <string id="tcp_configuration_unavailable" text="方案数据读取或同步失败，已暂停编辑及方案写入。请保留原存档并检查日志。" />
+    <string id="tcp_scheme" text="当前方案：{NAME}" />
+    <string id="tcp_capacity" text="规划容量 {PLAN} / 游戏上限 {LIMIT}" />
+    <string id="tcp_members" text="成员 {MEMBERS} / 英雄 {HEROES} / 伤兵 {WOUNDED}" />
+    <string id="tcp_soldiers" text="普通兵 {SOLDIERS} / 可分配容量 {CAPACITY}" />
+    <string id="tcp_targets" text="目标现役 {ACTIVE} / 培养 {TRAINING}" />
+    <string id="tcp_deficit" text="编制缺额 {DEFICIT} / 终级兵缺额 {FINAL}" />
+    <string id="tcp_free" text="自由名额 {SLOTS} / 占用 {USED} / 超额 {OVER}" />
+    <string id="tcp_ratio" text="未分配比例 {PERCENT}% / 非目标兵 {NONTARGET}" />
+    <string id="tcp_uncertain" text="待分配 {UNASSIGNED} / 异常成员 {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="俘虏 {PRISONERS} / 已识别潜在补员 {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="俘虏目标 {TARGET} / 前置 {PREDECESSOR} / 多向 {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="俘虏非目标 {OTHER} / 未知 {UNKNOWN} / 英雄 {HEROES}" />
+    <string id="tcp_prisoner_ready" text="目标体系可招募：{READY}" />
+    <string id="tcp_prisoner_target" text="[T] 目标" />
+    <string id="tcp_prisoner_training" text="[^] 可培养" />
+    <string id="tcp_prisoner_unresolved" text="[?] 无法核验" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;兵种ID：{ID}&#10;俘虏 {COUNT} / 其中伤兵 {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="目标兵种俘虏：单独计为潜在补员，尚未招募，不计入现役。" />
+    <string id="tcp_prisoner_training_hint" text="目标前置俘虏：招募后理论上可以培养至唯一目标，当前不计入成员培养。" />
+    <string id="tcp_prisoner_ambiguous_hint" text="多目标前置俘虏：理论可达多个目标。每名仅计一次潜在补员；成员自动培养分摊不应用于俘虏，也不重复计入各目标培养。" />
+    <string id="tcp_prisoner_unresolved_hint" text="目录缺失或路径异常，无法可靠核验。不猜测目标身份，不计入已识别潜在补员；已知路线仅供排查。" />
+    <string id="tcp_prisoner_direction" text="理论目标：{NAME}（{ID}）" />
+    <string id="tcp_prisoner_ready_hint" text="当前可招募人数尚未核验，请以原版招募界面为准；潜在补员不等于当前可招募人数。" />
+    <string id="tcp_prisoner_boundary" text="俘虏不占成员编制，不计入现役、培养或英雄预留，不抵扣两类缺额。伤兵已包含在俘虏人数中。升级树只表示理论可达，不保证当前满足招募、升级或资源条件。本MOD不执行招募或转移。" />
+    <string id="tcp_empty" text="尚无目标，请打开编制设置添加。" />
+    <string id="tcp_overflow" text="超规划 {PLAN} / 超游戏上限 {GAME} / 英雄超占 {HEROES}" />
+    <string id="tcp_hint" text="实际人数含现役和有效低级培养。共享低级兵按可达目标的比例自动分摊，俘虏不计入。" />
+    <string id="tcp_target_title" text="兵种比例与人数" />
+    <string id="tcp_target_previous" text="上一页" />
+    <string id="tcp_target_next" text="下一页" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES}页 · 共{TOTAL}种" />
+    <string id="tcp_target_name" text="{NAME}（{PERCENT}%）" />
+    <string id="tcp_target_counts" text="目标 {QUOTA} / 实际 {ACTUAL}" />
+    <string id="tcp_target_gaps" text="编制缺 {DEFICIT} / 终级兵缺 {FINAL} / 超额 {EXCESS}" />
+    <string id="tcp_target_missing" text="当前目录缺失该目标或目标类型无效，相关人数无法核验；比例和规划配额仍保留。" />
+    <string id="tcp_target_partial" text="成员中存在无法核验项；培养及缺额按已识别数据计算，请结合概览警告解读。" />
+    <string id="tcp_target_hint" text="{NAME}（{ID}）&#10;比例 {PERCENT}% · 目标 {QUOTA} · 实际 {ACTUAL}&#10;实际含现役及已归属的低级兵；共享低级兵按可达目标的比例自动分摊，俘虏不计入。&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] 目标" />
+    <string id="tcp_member_training" text="[^] 培养" />
+    <string id="tcp_member_ambiguous" text="[Y] 未设比例" />
+    <string id="tcp_member_assigned" text="[Y] 自动培养" />
+    <string id="tcp_member_nontarget" text="[!] 非目标" />
+    <string id="tcp_member_overflow" text="[!] 超额" />
+    <string id="tcp_member_unresolved" text="[?] 无法核验" />
+    <string id="tcp_member_heading" text="{NAME}&#10;兵种ID：{ID}&#10;成员 {COUNT} / 其中伤兵 {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="目标兵种：计入本目标现役，不重复计为其他目标的培养兵。" />
+    <string id="tcp_member_training_hint" text="唯一目标培养兵：本行成员计入该目标的培养人数。" />
+    <string id="tcp_member_ambiguous_hint" text="多目标培养：按可达目标的设置比例自动分摊，已计入 {ASSIGNED}人 / 未计入 {UNASSIGNED}人。可达目标比例全为0时不分摊；人数取整且不重复计数。" />
+    <string id="tcp_member_nontarget_hint" text="非目标兵种：不是方案目标，也无法沿当前已加载的升级树培养为方案目标，不计入目标实际人数。" />
+    <string id="tcp_member_target_excess_hint" text="本行计入的目标编队已超额（实际人数大于目标人数）。实际含现役及按比例计入的低级培养兵。共享培养兵可能只有部分方向超额，不能将整行都当作多余；下方分别列出各方向人数。" />
+    <string id="tcp_member_unresolved_hint" text="无法可靠核验：目录缺失或升级路径异常；不当作确定的非目标兵，也不猜测可升级方向。相关成员仍占用自由名额。已知路线仅供排查，不自动计入培养。" />
+    <string id="tcp_member_direction" text="&#10;目标 {NAME}（{ID}）&#10;目标 {QUOTA} / 现役 {ACTIVE} / 培养 {TRAINING}&#10;编制缺额 {DEFICIT} / 终级兵缺额 {FINAL} / 超额 {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;本来源按比例计入此目标：{COUNT}" />
+    <string id="tcp_member_more" text="另有 {COUNT} 个理论可达目标；完整目标统计见编制概览。" />
+    <string id="tcp_member_partial" text="部分目录或成员无法核验；当前统计基于已识别数据，未知目标的人数不作0。" />
+    <string id="tcp_member_boundary" text="培养只代表升级树理论可达，不保证技能、资源等条件已满足或当前可升级。编制缺额扣除现役和有效培养；终级兵缺额只扣现役。伤兵已包含在成员数中，俘虏不抵扣缺额。" />
+    <string id="tcp_default_preset" text="默认方案" />
+  </strings>
+</base>

@@ -11,15 +11,16 @@
 『Mount & Blade II: Bannerlord』で兵種ごとの割合を設定し、目標人数と現在の集計人数を確認できるMODです。
 
 ![ゲームバージョン](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![MODバージョン](https://img.shields.io/badge/Version-v0.9.0-blue)
+![MODバージョン](https://img.shields.io/badge/Version-v0.9.1-blue)
 ![リリース状況](https://img.shields.io/badge/Status-Pre--release-orange)
 
-[**ダウンロード**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0) · [使い方](#使い方) · [更新履歴（中国語）](CHANGELOG.md) · [不具合報告](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**ダウンロード**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [使い方](#使い方) · [更新履歴（中国語）](CHANGELOG.md) · [不具合報告](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## 機能
 
+- **8言語対応**：簡体字中国語・英語・日本語・韓国語・スペイン語・フランス語・ドイツ語・ロシア語。ゲームの言語に従い、未対応の言語や未翻訳の項目は英語で表示します。MCMは不要です。
 - **割合で編成を設定**：目標の兵種と割合を指定すると、目標人数を自動計算します。編成の定員は部隊人数の上限に連動させることも、手動で指定することもできます。
 - **育成兵を自動集計**：下位兵種を、アップグレード先となる目標兵種の人数に含めます。複数の目標へアップグレードできる兵は、その到達可能な目標に設定した割合に応じて振り分け、1人を重複して数えません。
 - **複数の編成プラン**：新規作成、複製、名前の変更、直接選択による切り替えに対応。プランはキャンペーンごとのセーブデータに保存されます。
@@ -34,7 +35,7 @@
 
 **必須MOD：Harmony、UIExtenderEx**。使用中のゲームバージョンに対応したものを用意してください。
 
-1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0) から **`TroopCompositionPlanner-v0.9.0-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
+1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) から **`TroopCompositionPlanner-v0.9.1-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
 2. ゲームとランチャーを終了し、ZIP内の `TroopCompositionPlanner` フォルダー全体を、ゲームの `Modules` フォルダーに展開します。
 
    ```text
@@ -42,12 +43,13 @@
    └── TroopCompositionPlanner/
        ├── SubModule.xml
        ├── bin/
-       └── GUI/
+       ├── GUI/
+       └── ModuleData/
    ```
 
 3. ランチャーで **Troop Composition Planner (Test)** を有効にし、Harmony、UIExtenderEx、およびゲーム本体のキャンペーン用モジュールより後に配置します。ストーリーモードでは、StoryModeよりも後に配置してください。
 
-更新時はGUIファイルを含め、MODフォルダー全体を置き換えてください。初回使用前にセーブデータをバックアップし、そのコピーで動作を確認することをお勧めします。詳細は[インストール・アンインストール手順（中国語）](Module/INSTALL-README.txt)を参照してください。
+更新時はGUIとModuleDataのファイルを含め、MODフォルダー全体を置き換えてください。初回使用前にセーブデータをバックアップし、そのコピーで動作を確認することをお勧めします。詳細は[インストール・アンインストール手順（中国語）](Module/INSTALL-README.txt)を参照してください。
 
 ## 使い方
 
@@ -80,7 +82,7 @@
 
 ## 現在の状況
 
-**v0.9.0はプレリリースのテスト版です。** ゲーム内での基本的な使用が可能との報告があり、282件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。
+**v0.9.1はプレリリースのテスト版です。** ゲーム内での基本的な使用が可能との報告があり、282件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。
 
 既知の制限：現在募集できる捕虜の正確な人数は表示しません。兵種選択の絞り込みは職業フラグに依存します。破損した設定は元のデータを保持して読み取り専用に切り替わりますが、画面から復旧するツールはまだありません。
 
@@ -94,4 +96,4 @@
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<ゲームのインストール先>"
 ```
 
-`Source/TroopCompositionPlanner.Game/bin/Release/` に生成された本MODのDLL 2個を、モジュールの `bin/Win64_Shipping_Client/` に配置し、`Module/` 内のモジュール定義とGUIリソースを保持してください。ゲーム本体や前提MODのDLLをパッケージに同梱しないでください。
+`Source/TroopCompositionPlanner.Game/bin/Release/` に生成された本MODのDLL 2個を、モジュールの `bin/Win64_Shipping_Client/` に配置し、`Module/` 内のモジュール定義、GUIリソース、ModuleDataの言語ファイルを保持してください。ゲーム本体や前提MODのDLLをパッケージに同梱しないでください。

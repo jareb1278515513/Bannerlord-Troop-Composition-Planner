@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="Deutsch" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="Vorlagendetails" />
+    <string id="tcp_page_title" text="Truppenzusammensetzung" />
+    <string id="tcp_page_open_failed" text="Einstellungen konnten nicht geöffnet werden. Änderungen verworfen. Protokoll sichern und Fehler melden; nicht wiederholt versuchen." />
+    <string id="tcp_page_help" text="Truppen suchen, Anteile festlegen und speichern." />
+    <string id="tcp_page_targets" text="Zieltruppen" />
+    <string id="tcp_page_quota" text="Anzahl" />
+    <string id="tcp_page_dropdown" text="Truppe wählen" />
+    <string id="tcp_page_select_preset" text="Vorlage wählen" />
+    <string id="tcp_page_current_preset" text="Aktuell: {NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · Typen: {COUNT}" />
+    <string id="tcp_page_remove" text="Entfernen" />
+    <string id="tcp_editor_open" text="Plan bearbeiten" />
+    <string id="tcp_editor_name" text="Vorlagenname" />
+    <string id="tcp_editor_capacity" text="Manuelle Kapazität" />
+    <string id="tcp_editor_search" text="Truppen suchen" />
+    <string id="tcp_editor_search_placeholder" text="Truppenname eingeben" />
+    <string id="tcp_editor_ratio" text="Anteil %" />
+    <string id="tcp_editor_save" text="Speichern" />
+    <string id="tcp_editor_cancel" text="Abbrechen" />
+    <string id="tcp_editor_new" text="Neue Vorlage" />
+    <string id="tcp_editor_copy" text="Kopieren" />
+    <string id="tcp_editor_delete" text="Löschen" />
+    <string id="tcp_editor_confirm_delete" text="Bestätigen" />
+    <string id="tcp_editor_next_preset" text="Nächste Vorlage" />
+    <string id="tcp_editor_next_target" text="Nächstes Ziel" />
+    <string id="tcp_editor_remove" text="Ziel entfernen" />
+    <string id="tcp_editor_next_match" text="Nächster Treffer" />
+    <string id="tcp_editor_add" text="Treffer hinzufügen" />
+    <string id="tcp_editor_auto" text="Kapazität: auto (Klick)" />
+    <string id="tcp_editor_manual" text="Kapazität: manuell (Klick)" />
+    <string id="tcp_editor_new_name" text="Neue Vorlage" />
+    <string id="tcp_editor_copy_name" text="Vorlagenkopie" />
+    <string id="tcp_editor_no_targets" text="Keine Ziele. Truppen suchen und hinzufügen." />
+    <string id="tcp_editor_target" text="Ziel {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_unavailable_troop" text="Truppe nicht verfügbar" />
+    <string id="tcp_editor_searching" text="Truppensuche wird vorbereitet…" />
+    <string id="tcp_editor_no_matches" text="Keine passenden regulären Truppen." />
+    <string id="tcp_editor_match" text="Treffer {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_preview" text="Verfügbar {CAPACITY} · Zugeordnet {ASSIGNED}% · Frei {FREE}&#10;Für Helden {HEROES} · Unverteilt {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="Manuelle Kapazität über dem Spiellimit!&#10;Verfügbar {CAPACITY} · Zugeordnet {ASSIGNED}% · Frei {FREE} · Helden {HEROES}" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="Gültigen Dezimalanteil ohne Tausendertrennzeichen oder zu viele Nachkommastellen eingeben." />
+    <string id="tcp_editor_error_InvalidPercentage" text="Jeder Anteil muss zwischen 0 und 100 liegen." />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="Summe über 100%. Vor dem Speichern oder Wechseln anpassen." />
+    <string id="tcp_editor_error_InvalidCapacityText" text="Kapazität muss eine ganze Zahl von 0 bis 2147483647 sein." />
+    <string id="tcp_editor_error_PresetNameRequired" text="Vorlagennamen eingeben." />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="Vorlagenname oder Truppen-ID ist zu lang." />
+    <string id="tcp_editor_error_DuplicateTarget" text="Diese Truppe ist bereits ein Ziel." />
+    <string id="tcp_editor_error_LastPresetRequired" text="Mindestens eine Vorlage behalten." />
+    <string id="tcp_editor_error_PresetNotFound" text="Vorlage existiert nicht mehr. Neu auswählen." />
+    <string id="tcp_editor_error_StaleEditSession" text="Konfiguration geändert. Abbrechen und erneut öffnen, um neuere Daten nicht zu überschreiben." />
+    <string id="tcp_editor_error_CapacityUnavailable" text="Kapazität wird aktualisiert. Bitte warten." />
+    <string id="tcp_editor_error_SearchTooLong" text="Suche auf 128 Zeichen begrenzt." />
+    <string id="tcp_editor_error_fallback" text="Speichern nicht möglich. Eingaben prüfen oder abbrechen und erneut öffnen." />
+    <string id="tcp_close" text="Details ausblenden" />
+    <string id="tcp_waiting" text="Zusammensetzung wird aktualisiert…" />
+    <string id="tcp_unavailable" text="Zusammensetzungsdaten nicht verfügbar. Bitte warten." />
+    <string id="tcp_incomplete" text="Einige Truppendaten konnten nicht überprüft werden." />
+    <string id="tcp_unknown" text="Ungeprüft" />
+    <string id="tcp_configuration_preserved" text="Konfiguration beschädigt oder nicht unterstützt. Originaldaten erhalten, Bearbeitung gesperrt. Vorübergehend leere Vorlage aktiv." />
+    <string id="tcp_configuration_unavailable" text="Lesen oder Synchronisieren fehlgeschlagen. Bearbeitung und Schreiben gesperrt. Originalspielstand behalten und Protokoll prüfen." />
+    <string id="tcp_scheme" text="Vorlage: {NAME}" />
+    <string id="tcp_capacity" text="Plankapazität {PLAN} / Spiellimit {LIMIT}" />
+    <string id="tcp_members" text="Mitglieder {MEMBERS} / Helden {HEROES} / Verwundet {WOUNDED}" />
+    <string id="tcp_soldiers" text="Soldaten {SOLDIERS} / Verfügbare Kapazität {CAPACITY}" />
+    <string id="tcp_targets" text="Zieltruppen {ACTIVE} / Ausbildung {TRAINING}" />
+    <string id="tcp_deficit" text="Planfehlbestand {DEFICIT} / Zieltyp-Fehlbestand {FINAL}" />
+    <string id="tcp_free" text="Freie Plätze {SLOTS} / Belegt {USED} / Überhang {OVER}" />
+    <string id="tcp_ratio" text="Unverteilt {PERCENT}% / Außerhalb des Plans {NONTARGET}" />
+    <string id="tcp_uncertain" text="Nicht zugeordnet {UNASSIGNED} / Ungeprüft {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="Gefangene {PRISONERS} / Erkannte mögliche Verstärkung {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="Gefangene: Ziel {TARGET} / Eindeutig {PREDECESSOR} / Mehrere Ziele {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="Gefangene außerhalb {OTHER} / Unbekannt {UNKNOWN} / Helden {HEROES}" />
+    <string id="tcp_prisoner_ready" text="Für Ziele rekrutierbar: {READY}" />
+    <string id="tcp_prisoner_target" text="[T] Ziel" />
+    <string id="tcp_prisoner_training" text="[^] Ausbildbar" />
+    <string id="tcp_prisoner_unresolved" text="[?] Ungeprüft" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;Truppen-ID: {ID}&#10;Gefangene {COUNT} / Davon verwundet {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="Gefangene des Zieltyps: nur mögliche Verstärkung. Noch nicht rekrutiert, daher nicht zur Truppenstärke gezählt." />
+    <string id="tcp_prisoner_training_hint" text="Diese Gefangenen können nach der Rekrutierung theoretisch für ein Ziel ausgebildet werden. Noch keine Anrechnung als Ausbildungstruppen." />
+    <string id="tcp_prisoner_ambiguous_hint" text="Diese Gefangenen erreichen theoretisch mehrere Ziele. Jeder zählt einmal als mögliche Verstärkung. Die automatische Aufteilung für Mitglieder gilt nicht für Gefangene; keine Mehrfachanrechnung." />
+    <string id="tcp_prisoner_unresolved_hint" text="Katalog fehlt oder Pfad ungültig. Zielstatus ungeprüft, daher keine erkannte mögliche Verstärkung. Bekannte Pfade dienen nur der Diagnose." />
+    <string id="tcp_prisoner_direction" text="Theoretisches Ziel: {NAME} ({ID})" />
+    <string id="tcp_prisoner_ready_hint" text="Aktuell rekrutierbare Anzahl ungeprüft. Original-Rekrutierungsanzeige verwenden; mögliche Verstärkung ist nicht die aktuell rekrutierbare Anzahl." />
+    <string id="tcp_prisoner_boundary" text="Gefangene belegen keine Mitgliederplätze und zählen weder als Zieltruppen noch als Ausbildung oder Heldenreserve. Sie verringern keinen Fehlbestand. Verwundete sind bereits enthalten. Pfade zeigen nur theoretische Erreichbarkeit, keine erfüllten Rekrutierungs-, Aufwertungs- oder Ressourcenbedingungen. Die Mod rekrutiert und versetzt keine Truppen." />
+    <string id="tcp_empty" text="Keine Ziele. Truppen im Plan hinzufügen." />
+    <string id="tcp_overflow" text="Über Plan {PLAN} / Über Spiellimit {GAME} / Heldenüberhang {HEROES}" />
+    <string id="tcp_hint" text="Gezählt werden Zieltruppen und wirksame niedrigstufige Ausbildungstruppen. Gemeinsame Truppen werden nach Anteilen erreichbarer Ziele aufgeteilt. Gefangene ausgeschlossen." />
+    <string id="tcp_target_title" text="Truppenanteile und Anzahl" />
+    <string id="tcp_target_previous" text="Zurück" />
+    <string id="tcp_target_next" text="Weiter" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · Typen: {TOTAL}" />
+    <string id="tcp_target_name" text="{NAME} ({PERCENT}%)" />
+    <string id="tcp_target_counts" text="Soll {QUOTA} / Gezählt {ACTUAL}" />
+    <string id="tcp_target_gaps" text="Planfehlbestand {DEFICIT} / Zieltyp-Fehlbestand {FINAL} / Überhang {EXCESS}" />
+    <string id="tcp_target_missing" text="Ziel fehlt im aktuellen Katalog oder ist ungültig. Anzahl ungeprüft; Anteile und Sollstärken bleiben erhalten." />
+    <string id="tcp_target_partial" text="Einige Mitglieder sind ungeprüft. Ausbildung und Fehlbestände nutzen nur erkannte Daten; Übersichtswarnungen beachten." />
+    <string id="tcp_target_hint" text="{NAME} ({ID})&#10;Anteil {PERCENT}% · Soll {QUOTA} · Gezählt {ACTUAL}&#10;Enthält Zieltruppen und zugeordnete niedrigere Stufen. Gemeinsame Truppen werden nach erreichbaren Zielanteilen aufgeteilt; Gefangene ausgeschlossen.&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] Ziel" />
+    <string id="tcp_member_training" text="[^] Ausbildung" />
+    <string id="tcp_member_ambiguous" text="[Y] Ohne Anteil" />
+    <string id="tcp_member_assigned" text="[Y] Auto-Ausb." />
+    <string id="tcp_member_nontarget" text="[!] Planfremd" />
+    <string id="tcp_member_overflow" text="[!] Überbesetzt" />
+    <string id="tcp_member_unresolved" text="[?] Ungeprüft" />
+    <string id="tcp_member_heading" text="{NAME}&#10;Truppen-ID: {ID}&#10;Mitglieder {COUNT} / Davon verwundet {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="Zieltruppe: zählt zum vorhandenen Bestand dieses Ziels, niemals zusätzlich als Ausbildung für ein anderes." />
+    <string id="tcp_member_training_hint" text="Ausbildung für ein eindeutiges Ziel: Mitglieder dieser Zeile zählen zu dessen Ausbildung." />
+    <string id="tcp_member_ambiguous_hint" text="Gemeinsame Ausbildung: Aufteilung nach erreichbaren Zielanteilen. Angerechnet {ASSIGNED} / Nicht angerechnet {UNASSIGNED}. Bei ausschließlich Nullanteilen keine Aufteilung. Ganzzahlig, ohne Doppelzählung." />
+    <string id="tcp_member_nontarget_hint" text="Planfremde Truppe: nicht ausgewählt und über den geladenen Aufwertungsbaum kein Vorlagenziel erreichbar. Keine Zielanrechnung." />
+    <string id="tcp_member_target_excess_hint" text="Ein Ziel mit Truppen aus dieser Zeile überschreitet seine Sollstärke. Gezählt werden vorhandene Zieltruppen und anteilig zugeordnete niedrigere Stufen. Nur einzelne gemeinsame Ziele können überbesetzt sein; nicht die gesamte Zeile ist zwingend überflüssig. Details je Ziel unten." />
+    <string id="tcp_member_unresolved_hint" text="Ungeprüft: Katalog fehlt oder Pfad ungültig. Keine sichere Einstufung als planfremd, kein geratener Pfad. Mitglieder belegen freie Kapazität. Bekannte Pfade dienen nur der Diagnose, nicht der automatischen Ausbildungsanrechnung." />
+    <string id="tcp_member_direction" text="&#10;Ziel {NAME} ({ID})&#10;Soll {QUOTA} / Vorhanden {ACTIVE} / Ausbildung {TRAINING}&#10;Planfehlbestand {DEFICIT} / Zieltyp-Fehlbestand {FINAL} / Überhang {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;Aus dieser Quelle anteilig angerechnet: {COUNT}" />
+    <string id="tcp_member_more" text="Weitere theoretisch erreichbare Ziele: {COUNT}. Vollständige Statistik in der Übersicht." />
+    <string id="tcp_member_partial" text="Einige Katalogeinträge oder Mitglieder ungeprüft. Statistik nutzt erkannte Daten; unbekannte Zielzahlen werden nicht als null behandelt." />
+    <string id="tcp_member_boundary" text="Ausbildung bedeutet nur theoretische Erreichbarkeit im Aufwertungsbaum, keine erfüllten Fertigkeits-, Ressourcen- oder Aufwertungsbedingungen. Der Planfehlbestand zieht Zieltruppen und wirksame Ausbildung ab; der Zieltyp-Fehlbestand nur vorhandene Zieltruppen. Verwundete sind enthalten. Gefangene verringern keinen Fehlbestand." />
+    <string id="tcp_default_preset" text="Standardvorlage" />
+  </strings>
+</base>

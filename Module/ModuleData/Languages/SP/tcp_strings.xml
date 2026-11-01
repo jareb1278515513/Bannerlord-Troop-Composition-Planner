@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="Español (LA)" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="Detalles del plan" />
+    <string id="tcp_page_title" text="Composición de tropas" />
+    <string id="tcp_page_open_failed" text="No se pudo abrir la configuración. Se cancelaron los cambios. Conserva el registro e informa del problema; no sigas reintentándolo." />
+    <string id="tcp_page_help" text="Busca tropas, define porcentajes y guarda." />
+    <string id="tcp_page_targets" text="Tropas objetivo" />
+    <string id="tcp_page_quota" text="Cantidad" />
+    <string id="tcp_page_dropdown" text="Elegir tropa" />
+    <string id="tcp_page_select_preset" text="Elegir plan" />
+    <string id="tcp_page_current_preset" text="Actual: {NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · Tipos: {COUNT}" />
+    <string id="tcp_page_remove" text="Quitar" />
+    <string id="tcp_editor_open" text="Configurar composición" />
+    <string id="tcp_editor_name" text="Nombre del plan" />
+    <string id="tcp_editor_capacity" text="Capacidad manual" />
+    <string id="tcp_editor_search" text="Buscar tropas" />
+    <string id="tcp_editor_search_placeholder" text="Nombre de tropa" />
+    <string id="tcp_editor_ratio" text="Proporción %" />
+    <string id="tcp_editor_save" text="Guardar y usar" />
+    <string id="tcp_editor_cancel" text="Cancelar" />
+    <string id="tcp_editor_new" text="Nuevo plan" />
+    <string id="tcp_editor_copy" text="Copiar plan" />
+    <string id="tcp_editor_delete" text="Borrar plan" />
+    <string id="tcp_editor_confirm_delete" text="Confirmar" />
+    <string id="tcp_editor_next_preset" text="Siguiente plan" />
+    <string id="tcp_editor_next_target" text="Siguiente objetivo" />
+    <string id="tcp_editor_remove" text="Quitar objetivo" />
+    <string id="tcp_editor_next_match" text="Siguiente resultado" />
+    <string id="tcp_editor_add" text="Añadir resultado" />
+    <string id="tcp_editor_auto" text="Capacidad: auto (clic)" />
+    <string id="tcp_editor_manual" text="Capacidad: manual (clic)" />
+    <string id="tcp_editor_new_name" text="Nuevo plan" />
+    <string id="tcp_editor_copy_name" text="Copia del plan" />
+    <string id="tcp_editor_no_targets" text="Sin objetivos. Busca y añade tropas." />
+    <string id="tcp_editor_target" text="Objetivo {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_unavailable_troop" text="Tropa no disponible" />
+    <string id="tcp_editor_searching" text="Preparando búsqueda…" />
+    <string id="tcp_editor_no_matches" text="No hay tropas regulares coincidentes." />
+    <string id="tcp_editor_match" text="Resultado {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_preview" text="Disponibles {CAPACITY} · Asignado {ASSIGNED}% · Libres {FREE}&#10;Reserva de héroes {HEROES} · Sin asignar {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="¡La capacidad manual supera el límite del juego!&#10;Disponibles {CAPACITY} · Asignado {ASSIGNED}% · Libres {FREE} · Héroes {HEROES}" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="Introduce un porcentaje decimal válido, sin separadores de millares ni demasiados decimales." />
+    <string id="tcp_editor_error_InvalidPercentage" text="Cada porcentaje debe estar entre 0 y 100." />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="El total supera el 100%. Ajústalo antes de guardar o cambiar de plan." />
+    <string id="tcp_editor_error_InvalidCapacityText" text="La capacidad debe ser un entero entre 0 y 2147483647." />
+    <string id="tcp_editor_error_PresetNameRequired" text="Introduce un nombre para el plan." />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="El nombre del plan o el ID de tropa es demasiado largo." />
+    <string id="tcp_editor_error_DuplicateTarget" text="Esta tropa ya es un objetivo." />
+    <string id="tcp_editor_error_LastPresetRequired" text="Conserva al menos un plan." />
+    <string id="tcp_editor_error_PresetNotFound" text="El plan ya no existe. Elige otro." />
+    <string id="tcp_editor_error_StaleEditSession" text="La configuración cambió. Cancela y vuelve a abrirla para no sobrescribir datos nuevos." />
+    <string id="tcp_editor_error_CapacityUnavailable" text="La capacidad se está actualizando. Espera." />
+    <string id="tcp_editor_error_SearchTooLong" text="La búsqueda admite hasta 128 caracteres." />
+    <string id="tcp_editor_error_fallback" text="No se puede guardar. Revisa los datos o cancela y vuelve a abrir la configuración." />
+    <string id="tcp_close" text="Ocultar detalles" />
+    <string id="tcp_waiting" text="Actualizando composición…" />
+    <string id="tcp_unavailable" text="Datos de composición no disponibles. Espera." />
+    <string id="tcp_incomplete" text="No se pudieron verificar algunos datos de tropas." />
+    <string id="tcp_unknown" text="Sin verificar" />
+    <string id="tcp_configuration_preserved" text="Configuración dañada o no compatible. Se conservan los datos originales y se pausa la edición. Se usa un plan vacío temporal." />
+    <string id="tcp_configuration_unavailable" text="Falló la lectura o sincronización. Se pausan la edición y escritura. Conserva la partida original y revisa el registro." />
+    <string id="tcp_scheme" text="Plan: {NAME}" />
+    <string id="tcp_capacity" text="Capacidad prevista {PLAN} / Límite {LIMIT}" />
+    <string id="tcp_members" text="Miembros {MEMBERS} / Héroes {HEROES} / Heridos {WOUNDED}" />
+    <string id="tcp_soldiers" text="Soldados {SOLDIERS} / Capacidad disponible {CAPACITY}" />
+    <string id="tcp_targets" text="Tropas objetivo {ACTIVE} / En entrenamiento {TRAINING}" />
+    <string id="tcp_deficit" text="Faltan en composición {DEFICIT} / Del tipo objetivo {FINAL}" />
+    <string id="tcp_free" text="Plazas libres {SLOTS} / Usadas {USED} / Exceso {OVER}" />
+    <string id="tcp_ratio" text="Sin asignar {PERCENT}% / Fuera del plan {NONTARGET}" />
+    <string id="tcp_uncertain" text="Sin asignar {UNASSIGNED} / Sin verificar {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="Prisioneros {PRISONERS} / Refuerzos posibles identificados {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="Prisioneros objetivo {TARGET} / Precursores únicos {PREDECESSOR} / Compartidos {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="Prisioneros fuera del plan {OTHER} / Desconocidos {UNKNOWN} / Héroes {HEROES}" />
+    <string id="tcp_prisoner_ready" text="Reclutables para objetivos: {READY}" />
+    <string id="tcp_prisoner_target" text="[T] Objetivo" />
+    <string id="tcp_prisoner_training" text="[^] Entrenable" />
+    <string id="tcp_prisoner_unresolved" text="[?] Sin verificar" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;ID de tropa: {ID}&#10;Prisioneros {COUNT} / Heridos incluidos {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="Prisioneros del tipo objetivo: solo refuerzos posibles. Aún no reclutados; no cuentan como soldados." />
+    <string id="tcp_prisoner_training_hint" text="Tras reclutarlos, estos prisioneros pueden formarse teóricamente hacia un único objetivo. Aún no cuentan como soldados en entrenamiento." />
+    <string id="tcp_prisoner_ambiguous_hint" text="Estos prisioneros pueden alcanzar varios objetivos en teoría. Cada uno cuenta una vez como refuerzo posible; no se les aplica el reparto de soldados ni se cuentan en varios objetivos." />
+    <string id="tcp_prisoner_unresolved_hint" text="Faltan datos o la ruta es inválida. No se verifica su categoría objetivo; se excluyen de los refuerzos posibles identificados. Las rutas conocidas son solo diagnósticas." />
+    <string id="tcp_prisoner_direction" text="Objetivo posible: {NAME} ({ID})" />
+    <string id="tcp_prisoner_ready_hint" text="La cantidad reclutable actual no está verificada. Consulta la interfaz original; los refuerzos posibles no equivalen a los reclutables actuales." />
+    <string id="tcp_prisoner_boundary" text="Los prisioneros no ocupan plazas de soldados ni cuentan como tropas objetivo, entrenamiento o reserva de héroes; no reducen ninguna carencia. Los heridos ya están incluidos. Las rutas solo indican posibilidades teóricas, no requisitos actuales de reclutamiento, ascenso o recursos. El mod no recluta ni transfiere tropas." />
+    <string id="tcp_empty" text="Sin objetivos. Añade tropas en la configuración." />
+    <string id="tcp_overflow" text="Sobre plan {PLAN} / Sobre límite {GAME} / Exceso de héroes {HEROES}" />
+    <string id="tcp_hint" text="El cómputo incluye tropas objetivo y entrenamiento inferior válido. Las tropas compartidas se reparten por porcentajes de objetivos alcanzables. Excluye prisioneros." />
+    <string id="tcp_target_title" text="Proporciones y cantidades" />
+    <string id="tcp_target_previous" text="Anterior" />
+    <string id="tcp_target_next" text="Siguiente" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · Tipos: {TOTAL}" />
+    <string id="tcp_target_name" text="{NAME} ({PERCENT}%)" />
+    <string id="tcp_target_counts" text="Objetivo {QUOTA} / Actual {ACTUAL}" />
+    <string id="tcp_target_gaps" text="Faltan en plan {DEFICIT} / Del tipo objetivo {FINAL} / Exceso {EXCESS}" />
+    <string id="tcp_target_missing" text="El objetivo falta o es inválido en los datos actuales. No se verifican cantidades; se conservan porcentajes y cuotas." />
+    <string id="tcp_target_partial" text="Hay miembros sin verificar. Entrenamiento y carencias usan solo datos identificados; revisa los avisos del resumen." />
+    <string id="tcp_target_hint" text="{NAME} ({ID})&#10;Proporción {PERCENT}% · Objetivo {QUOTA} · Actual {ACTUAL}&#10;Incluye tropas objetivo y niveles inferiores asignados. Los compartidos se reparten por porcentajes de objetivos alcanzables; excluye prisioneros.&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] Objetivo" />
+    <string id="tcp_member_training" text="[^] Entrenamiento" />
+    <string id="tcp_member_ambiguous" text="[Y] Sin proporción" />
+    <string id="tcp_member_assigned" text="[Y] Entren. auto" />
+    <string id="tcp_member_nontarget" text="[!] Fuera del plan" />
+    <string id="tcp_member_overflow" text="[!] Excedente" />
+    <string id="tcp_member_unresolved" text="[?] Sin verificar" />
+    <string id="tcp_member_heading" text="{NAME}&#10;ID de tropa: {ID}&#10;Miembros {COUNT} / Heridos incluidos {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="Tropa objetivo: cuenta como existente de este objetivo, nunca también como entrenamiento de otro." />
+    <string id="tcp_member_training_hint" text="Entrenamiento hacia un único objetivo: los miembros de esta fila cuentan como su entrenamiento." />
+    <string id="tcp_member_ambiguous_hint" text="Entrenamiento compartido: reparto por porcentajes de objetivos alcanzables. Contados {ASSIGNED} / Sin contar {UNASSIGNED}. Si todos son cero, no se reparte. Redondeo entero, sin duplicar." />
+    <string id="tcp_member_nontarget_hint" text="Tropa fuera del plan: no está seleccionada ni puede llegar a un objetivo mediante el árbol cargado. No cuenta para objetivos." />
+    <string id="tcp_member_target_excess_hint" text="Un objetivo al que contribuye esta fila supera su cuota. Incluye tropas existentes y niveles inferiores repartidos. Solo algunos destinos compartidos pueden excederse; no toda la fila es necesariamente sobrante. Se detalla cada destino abajo." />
+    <string id="tcp_member_unresolved_hint" text="No verificable: faltan datos o la ruta es inválida. No se confirma como ajena al plan ni se adivina su ruta. Ocupa capacidad libre. Las rutas conocidas son diagnósticas y no se cuentan como entrenamiento." />
+    <string id="tcp_member_direction" text="&#10;Objetivo {NAME} ({ID})&#10;Cuota {QUOTA} / Existentes {ACTIVE} / Entrenamiento {TRAINING}&#10;Faltan en plan {DEFICIT} / Del tipo objetivo {FINAL} / Exceso {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;De este origen, contados aquí por proporción: {COUNT}" />
+    <string id="tcp_member_more" text="Otros objetivos teóricos alcanzables: {COUNT}. Consulta el resumen para las estadísticas completas." />
+    <string id="tcp_member_partial" text="Algunos datos o miembros no se verifican. Las estadísticas usan datos identificados; lo desconocido no se trata como cero." />
+    <string id="tcp_member_boundary" text="El entrenamiento indica una ruta teórica, no que se cumplan habilidades, recursos o requisitos actuales. La carencia de composición descuenta tropas objetivo y entrenamiento válido; la del tipo objetivo solo descuenta tropas ya de ese tipo. Los heridos están incluidos. Los prisioneros no reducen carencias." />
+    <string id="tcp_default_preset" text="Plan predeterminado" />
+  </strings>
+</base>

@@ -53,7 +53,7 @@ namespace TroopCompositionPlanner.Game.UI
             presetWindow.SetCount(edit?.Presets.Count ?? 0);
             if (IsPresetListOpen) for (int i = 0; i < presetWindow.VisibleCount; i++) {
                 var preset = edit.Presets[presetWindow.Start + i]; bool selected = preset.Id == model.SelectedPresetId;
-                string name = new TextObject((selected ? model.Name : preset.Name) ?? "").ToString();
+                string name = PlannerText.PresetName(selected ? model.Name : preset.Name);
                 PresetRows.Add(new ConfigurationPresetRow(this, preset.Id, selected ? PlannerText.Get("page_current_preset", "NAME", name) : name));
             }
             foreach (string property in new[] { nameof(IsPresetListOpen), nameof(PresetPageText), nameof(CanPreviousPreset), nameof(CanNextPreset) }) OnPropertyChanged(property);
@@ -142,7 +142,7 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public string StatusText => status;
         [DataSourceProperty] public string PreviewText => preview;
         [DataSourceProperty] public string NameText {
-            get => model == null ? "" : new TextObject(model.Name ?? "").ToString();
+            get => model == null ? "" : PlannerText.PresetName(model.Name);
             set { if (!IsEditable || value == NameText) return; model.Name = value; Changed(); }
         }
         [DataSourceProperty] public string CapacityText {
@@ -278,6 +278,24 @@ namespace TroopCompositionPlanner.Game.UI
                 || troop.Occupation == Occupation.Bandit || troop.Occupation == Occupation.CaravanGuard;
         }
         private void Error(string issue) { status = PlannerText.EditorError(issue); OnPropertyChanged(nameof(StatusText)); }
+        internal void RefreshLanguage()
+        {
+            if (IsOpen)
+            {
+                // Rebuild names with the existing finite loader, retaining all draft text and query.
+                catalogReader?.Dispose(); search?.Dispose(); search = null;
+                catalog = new List<TroopSearchEntry>(); names = new Dictionary<string, string>(StringComparer.Ordinal);
+                catalogReader = CharacterObject.All.GetEnumerator(); searchDirty = true; dirty = true; pending = 0;
+                status = ""; BuildSearchRows(); RefreshBindings();
+            }
+            foreach (string property in new[] { nameof(OpenText), nameof(PageTitle), nameof(HelpText), nameof(TargetsTitle),
+                nameof(DropdownText), nameof(PreviousText), nameof(NextText), nameof(SelectPresetText), nameof(NameLabel),
+                nameof(CapacityLabel), nameof(SearchLabel), nameof(SearchPlaceholderText), nameof(RatioLabel), nameof(QuotaHeader),
+                nameof(SaveText), nameof(CancelText), nameof(NewText), nameof(CopyText), nameof(DeleteText), nameof(NextPresetText),
+                nameof(NextTargetText), nameof(RemoveText), nameof(NextMatchText), nameof(AddText), nameof(ModeText),
+                nameof(NameText), nameof(SearchPageText), nameof(TargetPageText), nameof(PresetPageText) }) OnPropertyChanged(property);
+        }
+
         private void RefreshBindings()
         { latestPreview = null; BuildTargetRows(); BuildPresetRows(); foreach (var row in SearchRows) row.Refresh(); foreach (string property in new[] { nameof(IsOpen), nameof(IsEditable), nameof(IsManualCapacityEditable), nameof(ShowBasic), nameof(NameText), nameof(CapacityText), nameof(RatioText), nameof(QueryText), nameof(TargetText), nameof(MatchText), nameof(ModeText), nameof(StatusText), nameof(PreviewText) }) OnPropertyChanged(property); VisibilityChanged?.Invoke(); }
         private void RefreshRowState() { foreach (var row in TargetRows) row.Refresh(); foreach (var row in SearchRows) row.Refresh(); foreach (var row in PresetRows) row.Refresh(); OnPropertyChanged(nameof(IsManualCapacityEditable)); OnPropertyChanged(nameof(CanPreviousPreset)); OnPropertyChanged(nameof(CanNextPreset)); NotifyPages(); }

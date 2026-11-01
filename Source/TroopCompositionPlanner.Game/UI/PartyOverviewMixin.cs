@@ -3,6 +3,7 @@ using Bannerlord.UIExtenderEx.Attributes;
 using Bannerlord.UIExtenderEx.ViewModels;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Party;
 using TaleWorlds.Library;
+using TaleWorlds.Localization;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Refresh;
 using TroopCompositionPlanner.Game.GameIntegration;
@@ -17,11 +18,12 @@ namespace TroopCompositionPlanner.Game.UI
         private PlannerRefreshStatus lastStatus;
         private long lastConfigurationRevision;
         private bool lastContext, initialized, finalized;
+        private string language;
         [DataSourceProperty] public PartyOverviewViewModel TcpOverview { get; }
 
         public PartyOverviewMixin(PartyVM viewModel) : base(viewModel)
         {
-            try { TcpOverview = new PartyOverviewViewModel(); PlannerUiHost.Activate(this); }
+            try { language = MBTextManager.ActiveTextLanguage; TcpOverview = new PartyOverviewViewModel(); PlannerUiHost.Activate(this); }
             catch (Exception exception) { finalized = true; new PlannerLog().Error("CreateOverviewFailed", exception); }
         }
 
@@ -32,6 +34,13 @@ namespace TroopCompositionPlanner.Game.UI
                 if (!finalized && PlannerUiHost.IsActive(this))
                 {
                     Bind(PlannerUiHost.Session);
+                    // Native RefreshValues is the language-change boundary, never a Tick poll.
+                    string currentLanguage = MBTextManager.ActiveTextLanguage;
+                    if (!string.Equals(language, currentLanguage, StringComparison.Ordinal))
+                    {
+                        language = currentLanguage; initialized = false;
+                        TcpOverview.RefreshLanguage(); MemberStatusHost.InvalidateLanguage();
+                    }
                     MemberStatusHost.InvalidateRows();
                     // RefreshValues also runs for text/localization changes. Roster stamps, not this
                     // generic callback, decide whether a copy/calculation is actually necessary.

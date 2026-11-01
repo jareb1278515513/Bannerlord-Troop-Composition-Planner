@@ -11,15 +11,16 @@
 Planifiez la composition de votre armée dans Mount & Blade II: Bannerlord et comparez les effectifs cibles aux effectifs actuels comptabilisés.
 
 ![Version du jeu](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![Version du mod](https://img.shields.io/badge/Version-v0.9.0-blue)
+![Version du mod](https://img.shields.io/badge/Version-v0.9.1-blue)
 ![État de publication](https://img.shields.io/badge/Status-Pre--release-orange)
 
-[**Télécharger**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0) · [Utilisation](#utilisation) · [Historique des modifications (en chinois)](CHANGELOG.md) · [Signaler un problème](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**Télécharger**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [Utilisation](#utilisation) · [Historique des modifications (en chinois)](CHANGELOG.md) · [Signaler un problème](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## Fonctionnalités
 
+- **Huit langues** : chinois simplifié, anglais, japonais, coréen, espagnol, français, allemand et russe. Suit la langue du jeu ; les langues non prises en charge et les traductions manquantes utilisent l'anglais. MCM n'est pas nécessaire.
 - **Composition par pourcentages** : choisissez les types de troupes cibles et leurs pourcentages pour calculer les effectifs souhaités. La capacité peut suivre la limite d'effectif de votre groupe ou être définie manuellement.
 - **Prise en compte automatique des troupes en formation** : les troupes de rang inférieur sont comptabilisées dans les cibles qu'elles peuvent atteindre par amélioration. Si elles peuvent atteindre plusieurs cibles, elles sont réparties entre celles-ci proportionnellement aux pourcentages définis, sans compter un soldat plusieurs fois.
 - **Plusieurs plans de composition** : créez, dupliquez, renommez et sélectionnez directement vos plans. Ils sont enregistrés dans les données de sauvegarde de chaque campagne.
@@ -34,7 +35,7 @@ Ce mod fournit uniquement des outils de planification et des statistiques. Il ne
 
 **Mods requis : Harmony et UIExtenderEx**, dans des versions compatibles avec votre jeu.
 
-1. Téléchargez **`TroopCompositionPlanner-v0.9.0-test.zip`** depuis [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.0), et non une archive `Source code`.
+1. Téléchargez **`TroopCompositionPlanner-v0.9.1-test.zip`** depuis [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1), et non une archive `Source code`.
 2. Fermez le jeu et son lanceur, puis extrayez le dossier complet `TroopCompositionPlanner` du ZIP dans le répertoire `Modules` du jeu :
 
    ```text
@@ -42,20 +43,21 @@ Ce mod fournit uniquement des outils de planification et des statistiques. Il ne
    └── TroopCompositionPlanner/
        ├── SubModule.xml
        ├── bin/
-       └── GUI/
+       ├── GUI/
+       └── ModuleData/
    ```
 
 3. Activez **Troop Composition Planner (Test)** dans le lanceur. Placez-le après Harmony, UIExtenderEx et les modules de campagne du jeu de base ; en mode histoire, placez-le également après StoryMode.
 
-Lors d'une mise à jour, remplacez le dossier complet du mod, y compris les fichiers GUI. Avant la première utilisation, sauvegardez une copie de votre partie et effectuez vos essais sur une copie. Consultez le [guide d'installation et de désinstallation (en chinois)](Module/INSTALL-README.txt) pour plus de détails.
+Lors d'une mise à jour, remplacez le dossier complet du mod, y compris les fichiers GUI et ModuleData. Avant la première utilisation, sauvegardez une copie de votre partie et effectuez vos essais sur une copie. Consultez le [guide d'installation et de désinstallation (en chinois)](Module/INSTALL-README.txt) pour plus de détails.
 
 ## Utilisation
 
 Les libellés chinois des boutons sont conservés ci-dessous pour vous aider à retrouver les commandes correspondantes.
 
-1. Dans une campagne, ouvrez l'écran de votre groupe, puis **Configuration de la composition (编制设置)**.
-2. Recherchez un type de troupe, ouvrez **Choisir une troupe (选择兵种)**, sélectionnez un résultat et saisissez son pourcentage. Le total ne doit pas dépasser **100%** ; le reste demeure une capacité libre, non attribuée.
-3. Créez, renommez ou changez de plan selon vos besoins, puis cliquez sur **Enregistrer et appliquer (保存并使用)**. Annuler ou Esc abandonne les modifications ; si la liste des plans est ouverte, Esc ferme d'abord cette liste. Enregistrez aussi la campagne normalement pour conserver vos réglages au prochain chargement.
+1. Dans une campagne, ouvrez l'écran de votre groupe, puis **Réglages du plan (编制设置)**.
+2. Recherchez un type de troupe, ouvrez **Choisir troupe (选择兵种)**, sélectionnez un résultat et saisissez son pourcentage. Le total ne doit pas dépasser **100%** ; le reste demeure une capacité libre, non attribuée.
+3. Créez, renommez ou changez de plan selon vos besoins, puis cliquez sur **Enregistrer (保存并使用)**. Annuler ou Esc abandonne les modifications ; si la liste des plans est ouverte, Esc ferme d'abord cette liste. Enregistrez aussi la campagne normalement pour conserver vos réglages au prochain chargement.
 4. Ouvrez **Détails du plan (方案详情)** pour consulter les pourcentages, les effectifs cibles et les effectifs actuels comptabilisés. Survolez les étiquettes pour obtenir des explications.
 
 **Les effectifs actuels comptabilisés comprennent les troupes déjà du type cible et les troupes de rang inférieur attribuées à cette cible pour la planification.** Par exemple, si 20 soldats de type A peuvent être améliorés en B ou C, avec B à 30% et C à 20%, A est réparti selon un rapport de 3:2 : 12 sont comptés pour B et 8 pour C. Seule l'affectation statistique change ; aucun soldat n'est réellement amélioré.
@@ -80,7 +82,7 @@ Une troupe répartie entre plusieurs cibles peut ne contribuer à un surnombre q
 
 ## État actuel
 
-**v0.9.0 est une préversion de test.** Le fonctionnement de base en jeu a fait l'objet de retours positifs, et 282 tests indépendants du cœur, la compilation, les vérifications statiques et celles du paquet ont réussi. La sauvegarde et le chargement, la désactivation du mod, les performances sur de longues sessions et la compatibilité avec d'autres mods nécessitent encore des validations spécifiques.
+**v0.9.1 est une préversion de test.** Le fonctionnement de base en jeu a fait l'objet de retours positifs, et 282 tests indépendants du cœur, la compilation, les vérifications statiques et celles du paquet ont réussi. La sauvegarde et le chargement, la désactivation du mod, les performances sur de longues sessions et la compatibilité avec d'autres mods nécessitent encore des validations spécifiques.
 
 Limites connues : le nombre exact de prisonniers actuellement recrutables n'est pas fourni ; le filtrage des troupes repose sur leurs indicateurs de profession ; les configurations endommagées conservent leurs données d'origine et passent en lecture seule, sans outil de récupération interactif pour le moment.
 
@@ -94,4 +96,4 @@ La compilation nécessite Visual Studio / Build Tools, le .NET Framework 4.7.2 D
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<répertoire d'installation du jeu>"
 ```
 
-Placez les deux DLL propres au mod, générées dans `Source/TroopCompositionPlanner.Game/bin/Release/`, dans le répertoire `bin/Win64_Shipping_Client/` du module, en conservant le manifeste et les ressources GUI de `Module/`. N'incluez aucune DLL du jeu ou des mods requis dans votre paquet.
+Placez les deux DLL propres au mod, générées dans `Source/TroopCompositionPlanner.Game/bin/Release/`, dans le répertoire `bin/Win64_Shipping_Client/` du module, en conservant le manifeste, les ressources GUI et les fichiers de langue ModuleData de `Module/`. N'incluez aucune DLL du jeu ou des mods requis dans votre paquet.

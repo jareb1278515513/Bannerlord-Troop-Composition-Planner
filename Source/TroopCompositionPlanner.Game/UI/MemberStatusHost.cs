@@ -23,6 +23,19 @@ namespace TroopCompositionPlanner.Game.UI
         { if (node?.List == Rows) Rows.Remove(node); }
         internal static void InvalidateRows() { pending = prisonersPending = true; }
 
+        internal static void InvalidateLanguage()
+        {
+            var node = Rows.First;
+            while (node != null)
+            {
+                var next = node.Next;
+                PartyMemberStatusMixin row;
+                if (node.Value.TryGetTarget(out row)) row.OnRefresh();
+                node = next;
+            }
+            InvalidateRows();
+        }
+
         internal static void Bind(PartyVM screen, CampaignPlannerSession next)
         {
             PartyVM previous;

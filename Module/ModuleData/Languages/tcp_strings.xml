@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="English" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="Preset details" />
+    <string id="tcp_page_title" text="Troop composition" />
+    <string id="tcp_page_open_failed" text="Could not open settings. Edits cancelled. Keep the log and report the issue; do not keep retrying." />
+    <string id="tcp_page_help" text="Search troops, set percentages, then save." />
+    <string id="tcp_page_targets" text="Target troops" />
+    <string id="tcp_page_quota" text="Count" />
+    <string id="tcp_page_dropdown" text="Select troop" />
+    <string id="tcp_page_select_preset" text="Select preset" />
+    <string id="tcp_page_current_preset" text="Current: {NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · Types: {COUNT}" />
+    <string id="tcp_page_remove" text="Remove" />
+    <string id="tcp_editor_open" text="Composition settings" />
+    <string id="tcp_editor_name" text="Preset name" />
+    <string id="tcp_editor_capacity" text="Manual capacity" />
+    <string id="tcp_editor_search" text="Search troops" />
+    <string id="tcp_editor_search_placeholder" text="Enter troop name" />
+    <string id="tcp_editor_ratio" text="Ratio %" />
+    <string id="tcp_editor_save" text="Save and use" />
+    <string id="tcp_editor_cancel" text="Cancel" />
+    <string id="tcp_editor_new" text="New preset" />
+    <string id="tcp_editor_copy" text="Copy preset" />
+    <string id="tcp_editor_delete" text="Delete preset" />
+    <string id="tcp_editor_confirm_delete" text="Confirm delete" />
+    <string id="tcp_editor_next_preset" text="Next preset" />
+    <string id="tcp_editor_next_target" text="Next target" />
+    <string id="tcp_editor_remove" text="Remove target" />
+    <string id="tcp_editor_next_match" text="Next result" />
+    <string id="tcp_editor_add" text="Add result" />
+    <string id="tcp_editor_auto" text="Capacity: auto (click)" />
+    <string id="tcp_editor_manual" text="Capacity: manual (click)" />
+    <string id="tcp_editor_new_name" text="New preset" />
+    <string id="tcp_editor_copy_name" text="Preset copy" />
+    <string id="tcp_editor_no_targets" text="No targets. Search and add troops." />
+    <string id="tcp_editor_target" text="Target {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_unavailable_troop" text="Troop unavailable" />
+    <string id="tcp_editor_searching" text="Preparing troop search…" />
+    <string id="tcp_editor_no_matches" text="No matching regular troops." />
+    <string id="tcp_editor_match" text="Result {INDEX}/{COUNT}: {NAME} ({ID})" />
+    <string id="tcp_editor_preview" text="Available {CAPACITY} · Assigned {ASSIGNED}% · Free {FREE}&#10;Heroes reserved {HEROES} · Unassigned {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="Manual capacity exceeds game limit!&#10;Available {CAPACITY} · Assigned {ASSIGNED}% · Free {FREE} · Heroes {HEROES}" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="Enter a valid decimal percentage without grouping separators or excessive precision." />
+    <string id="tcp_editor_error_InvalidPercentage" text="Each percentage must be between 0 and 100." />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="Total exceeds 100%. Adjust before saving or switching presets." />
+    <string id="tcp_editor_error_InvalidCapacityText" text="Capacity must be an integer from 0 to 2147483647." />
+    <string id="tcp_editor_error_PresetNameRequired" text="Enter a preset name." />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="Preset name or troop ID is too long." />
+    <string id="tcp_editor_error_DuplicateTarget" text="This troop is already a target." />
+    <string id="tcp_editor_error_LastPresetRequired" text="Keep at least one preset." />
+    <string id="tcp_editor_error_PresetNotFound" text="Preset no longer exists. Select another." />
+    <string id="tcp_editor_error_StaleEditSession" text="Configuration changed. Cancel and reopen settings to avoid overwriting newer data." />
+    <string id="tcp_editor_error_CapacityUnavailable" text="Capacity is updating. Please wait." />
+    <string id="tcp_editor_error_SearchTooLong" text="Search is limited to 128 characters." />
+    <string id="tcp_editor_error_fallback" text="Cannot save now. Check inputs or cancel and reopen settings." />
+    <string id="tcp_close" text="Hide preset details" />
+    <string id="tcp_waiting" text="Updating composition…" />
+    <string id="tcp_unavailable" text="Composition data unavailable. Please wait." />
+    <string id="tcp_incomplete" text="Some troop data could not be verified." />
+    <string id="tcp_unknown" text="Unverified" />
+    <string id="tcp_configuration_preserved" text="Configuration is damaged or unsupported. Original data preserved; editing paused. Using a temporary empty preset." />
+    <string id="tcp_configuration_unavailable" text="Configuration read or sync failed. Editing and writes paused. Keep the original save and check the log." />
+    <string id="tcp_scheme" text="Preset: {NAME}" />
+    <string id="tcp_capacity" text="Plan capacity {PLAN} / Game limit {LIMIT}" />
+    <string id="tcp_members" text="Members {MEMBERS} / Heroes {HEROES} / Wounded {WOUNDED}" />
+    <string id="tcp_soldiers" text="Soldiers {SOLDIERS} / Available capacity {CAPACITY}" />
+    <string id="tcp_targets" text="Target troops {ACTIVE} / Training {TRAINING}" />
+    <string id="tcp_deficit" text="Composition shortfall {DEFICIT} / Target-type shortfall {FINAL}" />
+    <string id="tcp_free" text="Free slots {SLOTS} / Used {USED} / Excess {OVER}" />
+    <string id="tcp_ratio" text="Unassigned {PERCENT}% / Non-target troops {NONTARGET}" />
+    <string id="tcp_uncertain" text="Unassigned {UNASSIGNED} / Unverified members {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="Prisoners {PRISONERS} / Identified potential reinforcements {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="Prisoner targets {TARGET} / Unique precursors {PREDECESSOR} / Shared {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="Non-target prisoners {OTHER} / Unknown {UNKNOWN} / Heroes {HEROES}" />
+    <string id="tcp_prisoner_ready" text="Recruitable toward targets: {READY}" />
+    <string id="tcp_prisoner_target" text="[T] Target" />
+    <string id="tcp_prisoner_training" text="[^] Trainable" />
+    <string id="tcp_prisoner_unresolved" text="[?] Unverified" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;Troop ID: {ID}&#10;Prisoners {COUNT} / Wounded {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="Target-type prisoners: potential reinforcements only. Not yet recruited; excluded from troop counts." />
+    <string id="tcp_prisoner_training_hint" text="After recruitment, these prisoners can theoretically train toward one target. Not counted as member training yet." />
+    <string id="tcp_prisoner_ambiguous_hint" text="These prisoners can theoretically reach several targets. Each counts once as potential reinforcement; member training shares do not apply to prisoners or count them toward multiple targets." />
+    <string id="tcp_prisoner_unresolved_hint" text="Catalog missing or route invalid. Target identity cannot be verified; excluded from identified potential reinforcements. Known routes are diagnostic only." />
+    <string id="tcp_prisoner_direction" text="Possible target: {NAME} ({ID})" />
+    <string id="tcp_prisoner_ready_hint" text="Current recruitable counts are unverified. Use the native recruitment UI; potential reinforcements are not currently recruitable counts." />
+    <string id="tcp_prisoner_boundary" text="Prisoners do not use member slots or count as target troops, training, or reserved heroes, and reduce neither shortfall. Wounded are included once. Upgrade paths show theoretical reachability, not current recruitment, upgrade, or resource eligibility. This mod does not recruit or transfer troops." />
+    <string id="tcp_empty" text="No targets. Add troops in composition settings." />
+    <string id="tcp_overflow" text="Over plan {PLAN} / Over game limit {GAME} / Hero overflow {HEROES}" />
+    <string id="tcp_hint" text="Current counts include target troops and effective lower-tier training. Shared troops are split by reachable target percentages. Prisoners are excluded." />
+    <string id="tcp_target_title" text="Troop ratios and counts" />
+    <string id="tcp_target_previous" text="Previous" />
+    <string id="tcp_target_next" text="Next" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · Types: {TOTAL}" />
+    <string id="tcp_target_name" text="{NAME} ({PERCENT}%)" />
+    <string id="tcp_target_counts" text="Target {QUOTA} / Actual {ACTUAL}" />
+    <string id="tcp_target_gaps" text="Plan shortfall {DEFICIT} / Target-type shortfall {FINAL} / Excess {EXCESS}" />
+    <string id="tcp_target_missing" text="Target is missing or invalid in the current catalog. Counts cannot be verified; percentages and quotas are retained." />
+    <string id="tcp_target_partial" text="Some members are unverified. Training and shortfalls use identified data only; check overview warnings." />
+    <string id="tcp_target_hint" text="{NAME} ({ID})&#10;Ratio {PERCENT}% · Target {QUOTA} · Actual {ACTUAL}&#10;Actual includes target troops and assigned lower tiers. Shared troops are split by reachable target percentages; prisoners are excluded.&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] Target" />
+    <string id="tcp_member_training" text="[^] Training" />
+    <string id="tcp_member_ambiguous" text="[Y] No ratio" />
+    <string id="tcp_member_assigned" text="[Y] Auto training" />
+    <string id="tcp_member_nontarget" text="[!] Non-target" />
+    <string id="tcp_member_overflow" text="[!] Excess" />
+    <string id="tcp_member_unresolved" text="[?] Unverified" />
+    <string id="tcp_member_heading" text="{NAME}&#10;Troop ID: {ID}&#10;Members {COUNT} / Wounded {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="Target troop: counts toward this target's existing troops, never again as training for another target." />
+    <string id="tcp_member_training_hint" text="Unique-target training: this row's members count toward that target's training total." />
+    <string id="tcp_member_ambiguous_hint" text="Shared training: split by reachable target percentages. Counted {ASSIGNED} / Uncounted {UNASSIGNED}. No split if all reachable percentages are zero. Integer rounding; no double counting." />
+    <string id="tcp_member_nontarget_hint" text="Non-target troop: not selected and cannot reach any preset target through the loaded upgrade tree. Excluded from target counts." />
+    <string id="tcp_member_target_excess_hint" text="A target receiving this row's troops exceeds its quota. Counts include existing target troops and proportionally assigned lower tiers. Only some shared directions may be over quota; the whole row is not necessarily surplus. Each direction is listed below." />
+    <string id="tcp_member_unresolved_hint" text="Cannot verify: catalog missing or upgrade route invalid. Not treated as confirmed non-target and no route is guessed. Members still use free capacity. Known routes are diagnostic only, not automatically counted as training." />
+    <string id="tcp_member_direction" text="&#10;Target {NAME} ({ID})&#10;Quota {QUOTA} / Existing {ACTIVE} / Training {TRAINING}&#10;Plan shortfall {DEFICIT} / Target-type shortfall {FINAL} / Excess {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;From this source, proportionally counted here: {COUNT}" />
+    <string id="tcp_member_more" text="Other theoretically reachable targets: {COUNT}. See the overview for full target statistics." />
+    <string id="tcp_member_partial" text="Some catalog entries or members are unverified. Statistics use identified data; unknown target counts are not treated as zero." />
+    <string id="tcp_member_boundary" text="Training means theoretical upgrade-tree reachability, not that skills, resources, or current upgrade conditions are met. Composition shortfall subtracts target troops and effective training; target-type shortfall subtracts target troops only. Wounded are already included. Prisoners reduce neither shortfall." />
+    <string id="tcp_default_preset" text="Default preset" />
+  </strings>
+</base>

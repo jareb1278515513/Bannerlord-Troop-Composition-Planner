@@ -38,7 +38,7 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public string PrisonerOtherText { get => prisonerOther; set => SetText(ref prisonerOther, value, nameof(PrisonerOtherText)); }
         [DataSourceProperty] public string PrisonerReadyText { get => prisonerReady; set => SetText(ref prisonerReady, value, nameof(PrisonerReadyText)); }
         [DataSourceProperty] public string StatusText { get => status; set => SetText(ref status, value, nameof(StatusText)); }
-        [DataSourceProperty] public HintViewModel Hint { get; } = new HintViewModel(new TextObject(PlannerText.Get("hint")));
+        [DataSourceProperty] public HintViewModel Hint { get; } = new HintViewModel(PlannerText.Create("hint"));
 
         public void ExecuteToggle() { try { IsExpanded = !IsExpanded; } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
 
@@ -49,7 +49,7 @@ namespace TroopCompositionPlanner.Game.UI
             if (!validContext) TargetDetails.SetExpanded(false);
             TargetDetails.SetResult(result);
             TargetDetails.SetExpanded(validContext && IsExpanded);
-            SchemeText = preset == null ? "" : PlannerText.Get("scheme", "NAME", new TextObject(preset.Name).ToString());
+            SchemeText = preset == null ? "" : PlannerText.Get("scheme", "NAME", PlannerText.PresetName(preset.Name));
             if (result == null)
             {
                 CapacityText = MembersText = TargetsText = DeficitText = FreeText = UncertainText = PrisonersText = "";
@@ -81,6 +81,13 @@ namespace TroopCompositionPlanner.Game.UI
         {
             if (field == value) return;
             field = value; OnPropertyChangedWithValue(value, name);
+        }
+
+        internal void RefreshLanguage()
+        {
+            OnPropertyChanged(nameof(ToggleText));
+            TargetDetails.RefreshLanguage();
+            Editor.RefreshLanguage();
         }
 
         internal void Hide()

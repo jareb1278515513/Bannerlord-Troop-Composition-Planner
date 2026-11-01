@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<base type="string">
+  <tags>
+    <tag language="日本語" />
+  </tags>
+  <strings>
+    <string id="tcp_title" text="プラン詳細" />
+    <string id="tcp_page_title" text="部隊編成" />
+    <string id="tcp_page_open_failed" text="設定画面を開けず、編集を破棄しました。繰り返し開かず、ログを保存して報告してください。" />
+    <string id="tcp_page_help" text="兵種を検索し、割合を設定して保存。" />
+    <string id="tcp_page_targets" text="目標兵種" />
+    <string id="tcp_page_quota" text="人数" />
+    <string id="tcp_page_dropdown" text="兵種を選択" />
+    <string id="tcp_page_select_preset" text="プラン選択" />
+    <string id="tcp_page_current_preset" text="現在：{NAME}" />
+    <string id="tcp_page_preset_number" text="{PAGE}/{PAGES}ページ" />
+    <string id="tcp_page_number" text="{PAGE}/{PAGES} · {COUNT}種" />
+    <string id="tcp_page_remove" text="削除" />
+    <string id="tcp_editor_open" text="編成設定" />
+    <string id="tcp_editor_name" text="プラン名" />
+    <string id="tcp_editor_capacity" text="手動定員" />
+    <string id="tcp_editor_search" text="兵種検索" />
+    <string id="tcp_editor_search_placeholder" text="兵種名を入力" />
+    <string id="tcp_editor_ratio" text="割合 %" />
+    <string id="tcp_editor_save" text="保存して適用" />
+    <string id="tcp_editor_cancel" text="キャンセル" />
+    <string id="tcp_editor_new" text="新規プラン" />
+    <string id="tcp_editor_copy" text="プラン複製" />
+    <string id="tcp_editor_delete" text="プラン削除" />
+    <string id="tcp_editor_confirm_delete" text="削除を確認" />
+    <string id="tcp_editor_next_preset" text="次のプラン" />
+    <string id="tcp_editor_next_target" text="次の目標" />
+    <string id="tcp_editor_remove" text="目標を削除" />
+    <string id="tcp_editor_next_match" text="次の検索結果" />
+    <string id="tcp_editor_add" text="検索結果を追加" />
+    <string id="tcp_editor_auto" text="定員：自動（切替）" />
+    <string id="tcp_editor_manual" text="定員：手動（切替）" />
+    <string id="tcp_editor_new_name" text="新しいプラン" />
+    <string id="tcp_editor_copy_name" text="プランのコピー" />
+    <string id="tcp_editor_no_targets" text="目標がありません。兵種を検索して追加してください。" />
+    <string id="tcp_editor_target" text="目標 {INDEX}/{COUNT}：{NAME}（{ID}）" />
+    <string id="tcp_editor_unavailable_troop" text="兵種を利用できません" />
+    <string id="tcp_editor_searching" text="兵種検索を準備中…" />
+    <string id="tcp_editor_no_matches" text="一致する一般兵種がありません。" />
+    <string id="tcp_editor_match" text="結果 {INDEX}/{COUNT}：{NAME}（{ID}）" />
+    <string id="tcp_editor_preview" text="割当可能 {CAPACITY}人 · 設定済み {ASSIGNED}% · 自由枠 {FREE}人&#10;英雄用 {HEROES}人 · 未設定 {PERCENT}%" />
+    <string id="tcp_editor_preview_over" text="手動定員がゲームの上限を超えています！&#10;割当可能 {CAPACITY}人 · 設定済み {ASSIGNED}% · 自由枠 {FREE}人 · 英雄 {HEROES}人" />
+    <string id="tcp_editor_error_InvalidPercentageText" text="割合は有効な小数で入力してください。桁区切りや過剰な小数桁は使用できません。" />
+    <string id="tcp_editor_error_InvalidPercentage" text="各割合は0から100の範囲で設定してください。" />
+    <string id="tcp_editor_error_PercentageTotalExceeded" text="合計が100%を超えています。保存や切り替えの前に調整してください。" />
+    <string id="tcp_editor_error_InvalidCapacityText" text="定員は0から2147483647までの整数で入力してください。" />
+    <string id="tcp_editor_error_PresetNameRequired" text="プラン名を入力してください。" />
+    <string id="tcp_editor_error_ConfigurationTextTooLong" text="プラン名または兵種IDが長すぎます。" />
+    <string id="tcp_editor_error_DuplicateTarget" text="この兵種はすでに目標です。" />
+    <string id="tcp_editor_error_LastPresetRequired" text="少なくとも1つのプランを残してください。" />
+    <string id="tcp_editor_error_PresetNotFound" text="プランが存在しません。選び直してください。" />
+    <string id="tcp_editor_error_StaleEditSession" text="設定が変更されました。新しいデータを上書きしないよう、キャンセルして開き直してください。" />
+    <string id="tcp_editor_error_CapacityUnavailable" text="定員データを更新中です。お待ちください。" />
+    <string id="tcp_editor_error_SearchTooLong" text="検索は128文字以内で入力してください。" />
+    <string id="tcp_editor_error_fallback" text="保存できません。入力を確認するか、キャンセルして開き直してください。" />
+    <string id="tcp_close" text="プラン詳細を閉じる" />
+    <string id="tcp_waiting" text="編成を集計中…" />
+    <string id="tcp_unavailable" text="編成データを取得できません。お待ちください。" />
+    <string id="tcp_incomplete" text="一部の兵種データを確認できません。" />
+    <string id="tcp_unknown" text="確認不可" />
+    <string id="tcp_configuration_preserved" text="設定が破損しているか未対応の形式です。元データを保持して編集を停止し、一時的な空プランを使用します。" />
+    <string id="tcp_configuration_unavailable" text="設定の読み取りか同期に失敗しました。編集と書き込みを停止しています。元のセーブを保持し、ログを確認してください。" />
+    <string id="tcp_scheme" text="現在のプラン：{NAME}" />
+    <string id="tcp_capacity" text="計画定員 {PLAN} / ゲーム上限 {LIMIT}" />
+    <string id="tcp_members" text="部隊員 {MEMBERS} / 英雄 {HEROES} / 負傷兵 {WOUNDED}" />
+    <string id="tcp_soldiers" text="一般兵 {SOLDIERS} / 割当可能定員 {CAPACITY}" />
+    <string id="tcp_targets" text="目標兵種 {ACTIVE} / 育成 {TRAINING}" />
+    <string id="tcp_deficit" text="編成不足 {DEFICIT} / 目標兵種不足 {FINAL}" />
+    <string id="tcp_free" text="自由枠 {SLOTS} / 使用 {USED} / 超過 {OVER}" />
+    <string id="tcp_ratio" text="未設定 {PERCENT}% / 対象外兵 {NONTARGET}" />
+    <string id="tcp_uncertain" text="未割当 {UNASSIGNED} / 確認不可 {UNRESOLVED}" />
+    <string id="tcp_prisoners" text="捕虜 {PRISONERS} / 確認済み補充候補 {POTENTIAL}" />
+    <string id="tcp_prisoner_types" text="捕虜：目標 {TARGET} / 単一経路 {PREDECESSOR} / 複数経路 {AMBIGUOUS}" />
+    <string id="tcp_prisoner_other" text="対象外捕虜 {OTHER} / 不明 {UNKNOWN} / 英雄 {HEROES}" />
+    <string id="tcp_prisoner_ready" text="目標に属する募集可能数：{READY}" />
+    <string id="tcp_prisoner_target" text="[T] 目標" />
+    <string id="tcp_prisoner_training" text="[^] 育成可能" />
+    <string id="tcp_prisoner_unresolved" text="[?] 確認不可" />
+    <string id="tcp_prisoner_heading" text="{NAME}&#10;兵種ID：{ID}&#10;捕虜 {COUNT} / うち負傷 {WOUNDED}" />
+    <string id="tcp_prisoner_target_hint" text="目標兵種の捕虜です。未募集の補充候補としてのみ数え、部隊の兵数には含めません。" />
+    <string id="tcp_prisoner_training_hint" text="募集後、理論上は1つの目標へ育成できる捕虜です。現在の育成兵数には含めません。" />
+    <string id="tcp_prisoner_ambiguous_hint" text="理論上は複数の目標へ育成できる捕虜です。1人を補充候補として1回だけ数えます。部隊員用の自動分配は適用せず、複数目標へ重複計上しません。" />
+    <string id="tcp_prisoner_unresolved_hint" text="兵種データの欠落か経路異常により確認できません。目標区分は推測せず、確認済み補充候補には含めません。既知の経路は調査用です。" />
+    <string id="tcp_prisoner_direction" text="理論上の目標：{NAME}（{ID}）" />
+    <string id="tcp_prisoner_ready_hint" text="現在募集できる正確な人数は未確認です。ゲーム本来の募集画面を参照してください。補充候補数とは異なります。" />
+    <string id="tcp_prisoner_boundary" text="捕虜は部隊員枠、目標兵、育成兵、英雄用枠に含めず、どちらの不足人数も減らしません。負傷者は人数に含めて1回だけ数えます。経路は理論上の到達可能性であり、現在の募集・昇級・資源条件を保証しません。本MODは募集や移動を行いません。" />
+    <string id="tcp_empty" text="目標がありません。編成設定で追加してください。" />
+    <string id="tcp_overflow" text="計画超過 {PLAN} / ゲーム上限超過 {GAME} / 英雄超過 {HEROES}" />
+    <string id="tcp_hint" text="集計人数は目標兵と有効な下位育成兵を含みます。共有兵は到達可能な目標の割合で分配し、捕虜は含めません。" />
+    <string id="tcp_target_title" text="兵種の割合と人数" />
+    <string id="tcp_target_previous" text="前のページ" />
+    <string id="tcp_target_next" text="次のページ" />
+    <string id="tcp_target_page" text="{PAGE}/{PAGES} · {TOTAL}種" />
+    <string id="tcp_target_name" text="{NAME}（{PERCENT}%）" />
+    <string id="tcp_target_counts" text="目標 {QUOTA} / 集計 {ACTUAL}" />
+    <string id="tcp_target_gaps" text="編成不足 {DEFICIT} / 目標兵種不足 {FINAL} / 超過 {EXCESS}" />
+    <string id="tcp_target_missing" text="現在の兵種データに目標がないか、種類が無効です。人数は確認できませんが、割合と目標人数は保持します。" />
+    <string id="tcp_target_partial" text="一部の部隊員を確認できません。育成と不足は確認済みデータのみで計算します。概覧の警告も確認してください。" />
+    <string id="tcp_target_hint" text="{NAME}（{ID}）&#10;割合 {PERCENT}% · 目標 {QUOTA} · 集計 {ACTUAL}&#10;集計は目標兵と割当済みの下位兵を含みます。共有兵は到達可能な目標の割合で分配し、捕虜は含めません。&#10;{NOTICE}" />
+    <string id="tcp_member_target" text="[T] 目標" />
+    <string id="tcp_member_training" text="[^] 育成" />
+    <string id="tcp_member_ambiguous" text="[Y] 割合未設定" />
+    <string id="tcp_member_assigned" text="[Y] 自動育成" />
+    <string id="tcp_member_nontarget" text="[!] 対象外" />
+    <string id="tcp_member_overflow" text="[!] 超過" />
+    <string id="tcp_member_unresolved" text="[?] 確認不可" />
+    <string id="tcp_member_heading" text="{NAME}&#10;兵種ID：{ID}&#10;部隊員 {COUNT} / うち負傷 {WOUNDED}" />
+    <string id="tcp_member_target_hint" text="目標兵種です。この目標の現有兵に数え、別目標の育成兵として重複計上しません。" />
+    <string id="tcp_member_training_hint" text="唯一の目標へ育成できる兵です。この行の部隊員を、その目標の育成人数に加算します。" />
+    <string id="tcp_member_ambiguous_hint" text="複数目標への育成兵です。到達可能な目標の割合で分配します。計上 {ASSIGNED}人 / 未計上 {UNASSIGNED}人。割合がすべて0なら分配しません。整数に丸め、重複計上しません。" />
+    <string id="tcp_member_nontarget_hint" text="対象外兵です。目標に指定されず、読み込み済みの昇級ツリーから目標へ到達できません。目標の集計人数に含めません。" />
+    <string id="tcp_member_target_excess_hint" text="この行が計上される目標で人数超過があります。集計は現有目標兵と割合で分配した下位兵を含みます。共有兵は一部の方向だけが超過する場合があり、行全体が余剰とは限りません。各方向の人数は下記を参照してください。" />
+    <string id="tcp_member_unresolved_hint" text="兵種データの欠落か昇級経路異常で確認できません。対象外と断定せず、方向も推測しません。自由枠は使用します。既知の経路は調査用で、育成兵には自動計上しません。" />
+    <string id="tcp_member_direction" text="&#10;目標 {NAME}（{ID}）&#10;目標数 {QUOTA} / 現有 {ACTIVE} / 育成 {TRAINING}&#10;編成不足 {DEFICIT} / 目標兵種不足 {FINAL} / 超過 {EXCESS}" />
+    <string id="tcp_member_direction_assigned" text="&#10;この兵種から割合で計上：{COUNT}人" />
+    <string id="tcp_member_more" text="ほかに理論上到達可能な目標が{COUNT}件あります。全体の統計は編成概覧を参照してください。" />
+    <string id="tcp_member_partial" text="一部の兵種か部隊員を確認できません。確認済みデータで集計し、不明な目標人数を0として扱いません。" />
+    <string id="tcp_member_boundary" text="育成は昇級ツリー上の理論的な到達可能性です。技能・資源などの条件や現在の昇級可否は保証しません。編成不足は現有目標兵と有効育成兵を差し引き、目標兵種不足は現有目標兵のみを差し引きます。負傷兵はすでに人数に含まれ、捕虜は不足を減らしません。" />
+    <string id="tcp_default_preset" text="既定のプラン" />
+  </strings>
+</base>
