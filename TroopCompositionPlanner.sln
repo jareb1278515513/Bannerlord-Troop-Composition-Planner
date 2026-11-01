@@ -4,7 +4,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TroopCompositionPlanner.Core", "Source/TroopCompositionPlanner.Core/TroopCompositionPlanner.Core.csproj", "{F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TroopCompositionPlanner.Core.Tests", "Tests/TroopCompositionPlanner.Core.Tests/TroopCompositionPlanner.Core.Tests.csproj", "{C0F6E69F-F2BB-43B5-ADFE-6D85DE061CEF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TroopCompositionPlanner.Game", "Source/TroopCompositionPlanner.Game/TroopCompositionPlanner.Game.csproj", "{F492D174-6139-4642-A734-2394140FF63A}"
 EndProject
 Global
     GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -16,9 +16,9 @@ Global
         {F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}.Debug|Any CPU.Build.0 = Debug|AnyCPU
         {F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}.Release|Any CPU.ActiveCfg = Release|AnyCPU
         {F4CA3107-BE2C-4DE4-9FC7-B9D45EBB1EC8}.Release|Any CPU.Build.0 = Release|AnyCPU
-        {C0F6E69F-F2BB-43B5-ADFE-6D85DE061CEF}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
-        {C0F6E69F-F2BB-43B5-ADFE-6D85DE061CEF}.Debug|Any CPU.Build.0 = Debug|AnyCPU
-        {C0F6E69F-F2BB-43B5-ADFE-6D85DE061CEF}.Release|Any CPU.ActiveCfg = Release|AnyCPU
-        {C0F6E69F-F2BB-43B5-ADFE-6D85DE061CEF}.Release|Any CPU.Build.0 = Release|AnyCPU
+        {F492D174-6139-4642-A734-2394140FF63A}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+        {F492D174-6139-4642-A734-2394140FF63A}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+        {F492D174-6139-4642-A734-2394140FF63A}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+        {F492D174-6139-4642-A734-2394140FF63A}.Release|Any CPU.Build.0 = Release|AnyCPU
     EndGlobalSection
 EndGlobal

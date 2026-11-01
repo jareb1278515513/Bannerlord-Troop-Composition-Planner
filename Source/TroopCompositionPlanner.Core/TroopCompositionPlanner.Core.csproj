@@ -9,6 +9,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <LangVersion>7.3</LangVersion>
     <Deterministic>true</Deterministic>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))=/_/TroopCompositionPlanner</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <OutputPath>bin/$(Configuration)/</OutputPath>
     <DebugSymbols>true</DebugSymbols>

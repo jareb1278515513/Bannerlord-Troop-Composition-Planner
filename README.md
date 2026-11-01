@@ -72,12 +72,18 @@
 
 ## 当前状态
 
-**v0.9.0 为预发布测试版。** 已有游戏内基本可用反馈，并通过 282 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证，见[手测清单](Module/MANUAL-TESTS.md)。
+**v0.9.0 为预发布测试版。** 已有游戏内基本可用反馈，并通过 282 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。
 
 已知限制：暂不提供精确可招募俘虏人数；选兵筛选依赖兵种职业标记；损坏配置保留原文并只读降级，暂不提供交互恢复工具。
 
-## 开发与文档
+## 源码
 
-[开发与构建](docs/开发实施计划书.md#开发与构建) · [需求](docs/requirements.md) · [测试矩阵](docs/测试验收矩阵.md)
+`Source/` 包含核心算法与游戏接入代码，`Module/` 包含模块清单、界面资源和安装说明。仓库不包含本地开发文档、测试、辅助工具及编译产物，源码不能直接作为模组安装。
 
-`Source/` 为源码，`Tests/` 为独立测试，`Module/` 为模块资源，`tools/` 为构建与验证脚本。源码目录不能直接安装；本地构建产物、游戏与前置 DLL、存档及机器配置不纳入 Git。
+编译需要 Visual Studio / Build Tools、.NET Framework 4.7.2 开发包，以及本地游戏和 UIExtenderEx。在 Developer PowerShell 中运行，将游戏路径替换为自己的安装目录：
+
+```powershell
+msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<游戏安装目录>"
+```
+
+编译后，将 `Source/TroopCompositionPlanner.Game/bin/Release/` 中的两个自有 DLL 放入模块的 `bin/Win64_Shipping_Client/`，并保留 `Module/` 中的模块清单和 GUI 资源。不要打包游戏或前置 DLL。

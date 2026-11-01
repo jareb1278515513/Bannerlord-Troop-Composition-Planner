@@ -8,13 +8,23 @@
 *.userosscache
 *.sln.docstates
 
+# Local development files (retained on disk, excluded from the public repository)
+/doc/
+/docs/
+/Tests/
+/test/
+/tests/
+/tools/
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+**/.obsidian/
+/Module/MANUAL-TESTS.md
+
 # Build, test and release artifacts
 artifacts/
 dist/
 packages/
 TestResults/
 coverage/
-doc/
 *.trx
 *.log
 *.tmp
