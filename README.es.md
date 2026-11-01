@@ -100,3 +100,9 @@ msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameR
 ```
 
 Coloca las dos DLL del mod generadas en `Source/TroopCompositionPlanner.Game/bin/Release/` en el directorio `bin/Win64_Shipping_Client/` del módulo y conserva el manifiesto, los recursos GUI y los archivos de idioma de ModuleData de `Module/`. No incluyas DLL del juego ni de los mods necesarios en el paquete.
+
+## Licencia
+
+El código fuente original y los recursos propios del proyecto se ofrecen bajo la [licencia MIT](LICENSE). Copyright (c) 2026 jareb1278515513. Se permite el uso, la modificación, la redistribución y el uso comercial, siempre que se conserven los avisos de copyright y licencia.
+
+Bannerlord y las dependencias de terceros mantienen sus propias licencias y no están cubiertos por esta autorización MIT. Al preparar un paquete de distribución manualmente, incluye el archivo LICENSE de la raíz en la carpeta del mod.

@@ -100,3 +100,9 @@ msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameR
 ```
 
 `Source/TroopCompositionPlanner.Game/bin/Release/`에서 생성된 이 모드의 DLL 두 개를 모듈의 `bin/Win64_Shipping_Client/`에 넣고, `Module/`의 모듈 정의 파일, GUI 리소스 및 ModuleData 언어 파일을 유지하세요. 게임이나 필수 모드의 DLL을 패키지에 포함하지 마세요.
+
+## 라이선스
+
+이 프로젝트의 자체 소스 코드와 자체 리소스에는 [MIT 라이선스](LICENSE)가 적용됩니다. Copyright (c) 2026 jareb1278515513. 저작권 및 허가 고지를 유지하는 조건으로 사용, 수정, 재배포 및 상업적 이용을 허용합니다.
+
+Bannerlord 및 타사 의존성에는 각각의 라이선스가 적용되며, 이 프로젝트의 MIT 허가 범위에 포함되지 않습니다. 배포 패키지를 직접 구성할 때는 루트의 LICENSE 파일을 모드 폴더에 함께 넣으세요.

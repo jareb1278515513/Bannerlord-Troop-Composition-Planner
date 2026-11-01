@@ -100,3 +100,9 @@ msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameR
 ```
 
 `Source/TroopCompositionPlanner.Game/bin/Release/` に生成された本MODのDLL 2個を、モジュールの `bin/Win64_Shipping_Client/` に配置し、`Module/` 内のモジュール定義、GUIリソース、ModuleDataの言語ファイルを保持してください。ゲーム本体や前提MODのDLLをパッケージに同梱しないでください。
+
+## ライセンス
+
+本プロジェクト独自のソースコードと独自リソースは [MIT ライセンス](LICENSE) で提供されます。Copyright (c) 2026 jareb1278515513。著作権表示と許諾表示を保持することを条件に、使用、変更、再配布、商用利用が認められます。
+
+Bannerlord およびサードパーティの依存ライブラリには、それぞれのライセンスが適用され、本プロジェクトの MIT 許諾には含まれません。配布パッケージを手動で作成する場合は、ルートの LICENSE ファイルを Mod フォルダーに含めてください。

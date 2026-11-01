@@ -98,3 +98,9 @@ msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameR
 ```
 
 编译后，将 `Source/TroopCompositionPlanner.Game/bin/Release/` 中的两个自有 DLL 放入模块的 `bin/Win64_Shipping_Client/`，并保留 `Module/` 中的模块清单、GUI 资源和 ModuleData 语言文件。不要打包游戏或前置 DLL。
+
+## 许可证
+
+本项目的原创源码及自有资源采用 [MIT 许可证](LICENSE)，版权署名为 Copyright (c) 2026 jareb1278515513。允许使用、修改、再分发及商用，须保留版权和许可声明。
+
+Bannerlord 及第三方依赖仍遵循各自的授权，不包含在本项目的 MIT 授权范围内。手动组装分发包时，将根目录 LICENSE 一并放入模组目录。
