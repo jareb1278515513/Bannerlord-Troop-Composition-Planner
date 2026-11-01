@@ -6,6 +6,7 @@ using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using TaleWorlds.ObjectSystem;
 using TroopCompositionPlanner.Core.Models;
+using TroopCompositionPlanner.Game.Settings;
 using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.UI
@@ -27,7 +28,7 @@ namespace TroopCompositionPlanner.Game.UI
         internal void Update(PrisonerStatusIndex next, string troopId, string name)
         {
             var row = next?.Find(troopId);
-            if (row == null || !row.IsVisible)
+            if (!PlannerSettingsBridge.Current.ShowPrisonerLabels || row == null || !row.IsVisible)
             {
                 EndOwnedHint(); index = null; rendered = null; nativeName = null;
                 SetVisible(false); return;
@@ -50,13 +51,14 @@ namespace TroopCompositionPlanner.Game.UI
                 textDirty = false;
             }
             SetVisible(true);
-            if (hintActive && changed) ShowHint();
+            if (!PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
+            else if (hintActive && changed) ShowHint();
         }
         private void SetVisible(bool value)
         { if (visible != value) { visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
         public void ExecuteBeginHint()
         {
-            try { if (visible && rendered != null && index?.Result != null) ShowHint(); }
+            try { if (PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
         public void ExecuteEndHint()

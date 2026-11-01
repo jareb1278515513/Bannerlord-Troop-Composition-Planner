@@ -24,16 +24,20 @@ namespace TroopCompositionPlanner.Game.UI
         internal static void InvalidateRows() { pending = prisonersPending = true; }
 
         internal static void InvalidateLanguage()
+        { InvalidateDisplay(true, true); }
+
+        internal static void InvalidateDisplay(bool members, bool prisoners)
         {
+            if (!members && !prisoners) return;
             var node = Rows.First;
             while (node != null)
             {
                 var next = node.Next;
                 PartyMemberStatusMixin row;
-                if (node.Value.TryGetTarget(out row)) row.OnRefresh();
+                if (node.Value.TryGetTarget(out row)) row.InvalidateDisplay(members, prisoners);
                 node = next;
             }
-            InvalidateRows();
+            pending |= members; prisonersPending |= prisoners;
         }
 
         internal static void Bind(PartyVM screen, CampaignPlannerSession next)

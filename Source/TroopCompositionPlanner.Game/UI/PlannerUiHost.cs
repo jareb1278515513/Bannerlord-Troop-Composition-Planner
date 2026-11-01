@@ -1,5 +1,6 @@
 using System;
 using TroopCompositionPlanner.Game.GameIntegration;
+using TroopCompositionPlanner.Game.Settings;
 
 namespace TroopCompositionPlanner.Game.UI
 {
@@ -39,9 +40,15 @@ namespace TroopCompositionPlanner.Game.UI
 
         public static void Tick()
         {
-            try { Current?.Update(); MemberStatusHost.Flush(); }
+            try { PlannerSettingsBridge.ApplyPending(); Current?.Update(); MemberStatusHost.Flush(); }
             catch (Exception exception) { Fail(exception); }
             finally { ConfigurationLayerHost.Tick(); }
+        }
+
+        internal static void RefreshPreferences(bool languageChanged, bool hintsChanged, bool membersChanged, bool prisonersChanged)
+        {
+            Current?.RefreshPreferences(languageChanged, hintsChanged);
+            MemberStatusHost.InvalidateDisplay(membersChanged, prisonersChanged);
         }
 
         public static void Fail(Exception exception)

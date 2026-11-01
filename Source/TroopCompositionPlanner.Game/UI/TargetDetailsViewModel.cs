@@ -9,6 +9,7 @@ using TaleWorlds.ObjectSystem;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Presentation;
 using TroopCompositionPlanner.Game.GameIntegration;
+using TroopCompositionPlanner.Game.Settings;
 
 namespace TroopCompositionPlanner.Game.UI
 {
@@ -38,6 +39,10 @@ namespace TroopCompositionPlanner.Game.UI
             NameText = PlannerText.Get("target_name", "NAME", resolvedName, "PERCENT", percent);
             CountsText = PlannerText.Get("target_counts", "QUOTA", t.Quota, "ACTUAL", Display(row.ActualCount));
             GapsText = PlannerText.Get("target_gaps", "DEFICIT", Display(t.Deficit), "FINAL", Display(t.FinalTroopDeficit), "EXCESS", Display(t.Excess));
+            if (!PlannerSettingsBridge.Current.ShowDetailedHints)
+            {
+                EndOwnedHint(); hintText = null; rendered = row; return;
+            }
             string notice = !t.IsAvailable ? PlannerText.Get("target_missing") :
                 row.HasUnresolvedMembers ? PlannerText.Get("target_partial") : "";
             string text = PlannerText.Get("target_hint", "NAME", resolvedName, "ID", troopId, "PERCENT", percent,
@@ -57,7 +62,7 @@ namespace TroopCompositionPlanner.Game.UI
 
         public void ExecuteBeginHint()
         {
-            try { hintActive = true; hint.ExecuteBeginHint(); }
+            try { if (PlannerSettingsBridge.Current.ShowDetailedHints) { hintActive = true; hint.ExecuteBeginHint(); } }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
 

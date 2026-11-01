@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="일부 병종이나 부대원을 확인할 수 없습니다. 확인된 데이터로 집계하며 알 수 없는 목표 인원을 0으로 처리하지 않습니다." />
     <string id="tcp_member_boundary" text="육성은 승급 경로상 이론적 가능성일 뿐 기술·자원 등의 조건이나 현재 승급 가능 여부를 보장하지 않습니다. 편성 부족은 현역 목표 병력과 유효 육성을 빼고, 목표 병종 부족은 현역만 뺍니다. 부상자는 이미 인원에 포함되며 포로는 부족 수치를 줄이지 않습니다." />
     <string id="tcp_default_preset" text="기본 편성안" />
+    <string id="tcp_mcm_general" text="일반" />
+    <string id="tcp_mcm_display" text="표시" />
+    <string id="tcp_mcm_language" text="모드 언어" />
+    <string id="tcp_mcm_follow_game" text="게임 언어 따르기" />
+    <string id="tcp_mcm_language_hint" text="이 모드의 문구만 변경합니다. 병종 이름과 MCM 메뉴는 게임 언어를 유지합니다. 저장하면 적용됩니다." />
+    <string id="tcp_mcm_soldiers" text="병사 라벨 표시" />
+    <string id="tcp_mcm_soldiers_hint" text="이 모드의 병사 편성 라벨을 표시합니다. 숨겨도 편성 통계는 바뀌지 않습니다." />
+    <string id="tcp_mcm_prisoners" text="포로 라벨 표시" />
+    <string id="tcp_mcm_prisoners_hint" text="포로의 목표·육성 가능 등의 라벨을 표시합니다. 게임 기본 영입에는 영향을 주지 않습니다." />
+    <string id="tcp_mcm_excess" text="노란색 초과 경고 표시" />
+    <string id="tcp_mcm_excess_hint" text="병사 라벨이 켜져 있을 때 별도의 노란색 초과 라벨을 표시합니다. 기존 목표·육성 라벨은 유지합니다." />
+    <string id="tcp_mcm_hints" text="자세한 마우스 오버 설명" />
+    <string id="tcp_mcm_hints_hint" text="병종 라벨과 편성안 상세의 자세한 설명을 제어합니다. 게임 기본 도움말은 바뀌지 않습니다." />
   </strings>
 </base>

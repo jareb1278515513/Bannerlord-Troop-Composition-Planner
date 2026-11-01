@@ -2,7 +2,7 @@
 <Module>
   <Name value="Troop Composition Planner (Test)" />
   <Id value="TroopCompositionPlanner" />
-  <Version value="v0.9.1" />
+  <Version value="v0.9.2" />
   <DefaultModule value="false" />
   <ModuleCategory value="Singleplayer" />
   <ModuleType value="Community" />
@@ -12,6 +12,7 @@
     <DependedModule Id="Sandbox" DependentVersion="v1.4.8" Optional="false" />
     <DependedModule Id="Bannerlord.Harmony" Optional="false" />
     <DependedModule Id="Bannerlord.UIExtenderEx" Optional="false" />
+    <DependedModule Id="Bannerlord.MBOptionScreen" Optional="false" />
     <DependedModule Id="StoryMode" Optional="true" />
   </DependedModules>
   <SubModules>

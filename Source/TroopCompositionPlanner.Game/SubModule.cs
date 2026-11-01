@@ -7,6 +7,7 @@ using TaleWorlds.MountAndBlade;
 using TroopCompositionPlanner.Core.Refresh;
 using TroopCompositionPlanner.Game.GameIntegration;
 using TroopCompositionPlanner.Game.UI;
+using TroopCompositionPlanner.Game.Settings;
 
 namespace TroopCompositionPlanner.Game
 {
@@ -48,9 +49,16 @@ namespace TroopCompositionPlanner.Game
             catch (Exception exception) { DisableUi(); log.Error("RegisterUiFailed", exception); }
         }
 
+        protected override void OnBeforeInitialModuleScreenSetAsRoot()
+        {
+            base.OnBeforeInitialModuleScreenSetAsRoot();
+            PlannerSettingsBridge.Attach();
+        }
+
         protected override void OnGameStart(TaleWorlds.Core.Game game, IGameStarter gameStarterObject)
         {
             base.OnGameStart(game, gameStarterObject);
+            PlannerSettingsBridge.Attach();
             if (ReferenceEquals(activeGame, game)) return;
             StopSession();
             var campaign = game?.GameType as Campaign;
@@ -80,7 +88,7 @@ namespace TroopCompositionPlanner.Game
 
         protected override void OnSubModuleUnloaded()
         {
-            StopSession(); PlannerUiHost.Clear(); DisableUi(); base.OnSubModuleUnloaded();
+            PlannerSettingsBridge.Detach(); StopSession(); PlannerUiHost.Clear(); DisableUi(); base.OnSubModuleUnloaded();
         }
 
         private void StopSession()

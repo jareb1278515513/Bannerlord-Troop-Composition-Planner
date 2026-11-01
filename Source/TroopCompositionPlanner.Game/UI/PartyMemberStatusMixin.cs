@@ -27,6 +27,13 @@ namespace TroopCompositionPlanner.Game.UI
             try { if (!finalized) { TcpMemberStatus.InvalidateText(); TcpPrisonerStatus.InvalidateText(); MemberStatusHost.InvalidateRows(); } }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
+        internal void InvalidateDisplay(bool members, bool prisoners)
+        {
+            if (finalized) return;
+            if (members) TcpMemberStatus.InvalidateText();
+            if (prisoners) TcpPrisonerStatus.InvalidateText();
+        }
+
         internal void Update(MemberStatusIndex index)
         {
             if (!finalized) TcpMemberStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name);

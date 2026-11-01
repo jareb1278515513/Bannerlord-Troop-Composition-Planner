@@ -59,6 +59,14 @@ namespace TroopCompositionPlanner.Game.UI
             MemberStatusHost.Bind(ViewModel, next);
         }
 
+        internal void RefreshPreferences(bool languageChanged, bool hintsChanged)
+        {
+            if (finalized || (!languageChanged && !hintsChanged)) return;
+            initialized = false;
+            if (languageChanged) TcpOverview.RefreshLanguage();
+            else TcpOverview.TargetDetails.RefreshLanguage();
+        }
+
         internal void Update()
         {
             if (session == null || finalized) return;

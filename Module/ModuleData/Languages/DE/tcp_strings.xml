@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="Einige Katalogeinträge oder Mitglieder ungeprüft. Statistik nutzt erkannte Daten; unbekannte Zielzahlen werden nicht als null behandelt." />
     <string id="tcp_member_boundary" text="Ausbildung bedeutet nur theoretische Erreichbarkeit im Aufwertungsbaum, keine erfüllten Fertigkeits-, Ressourcen- oder Aufwertungsbedingungen. Der Planfehlbestand zieht Zieltruppen und wirksame Ausbildung ab; der Zieltyp-Fehlbestand nur vorhandene Zieltruppen. Verwundete sind enthalten. Gefangene verringern keinen Fehlbestand." />
     <string id="tcp_default_preset" text="Standardvorlage" />
+    <string id="tcp_mcm_general" text="Allgemein" />
+    <string id="tcp_mcm_display" text="Anzeige" />
+    <string id="tcp_mcm_language" text="Mod-Sprache" />
+    <string id="tcp_mcm_follow_game" text="Spielsprache verwenden" />
+    <string id="tcp_mcm_language_hint" text="Ändert nur diese Mod. Truppennamen und das MCM-Menü behalten die Spielsprache. Zum Anwenden speichern." />
+    <string id="tcp_mcm_soldiers" text="Soldatenkennzeichnungen anzeigen" />
+    <string id="tcp_mcm_soldiers_hint" text="Zeigt die Soldatenkennzeichnungen dieser Mod. Ausblenden ändert keine Zusammensetzungsstatistik." />
+    <string id="tcp_mcm_prisoners" text="Gefangenenkennzeichnungen anzeigen" />
+    <string id="tcp_mcm_prisoners_hint" text="Zeigt Ziel- und Ausbildungskennzeichnungen bei Gefangenen. Die normale Rekrutierung bleibt unverändert." />
+    <string id="tcp_mcm_excess" text="Gelbe Überbesetzungswarnung anzeigen" />
+    <string id="tcp_mcm_excess_hint" text="Zeigt eine zusätzliche gelbe Warnung, wenn Soldatenkennzeichnungen aktiv sind. Ziel- oder Ausbildungskennzeichnung bleibt erhalten." />
+    <string id="tcp_mcm_hints" text="Ausführliche Hinweise anzeigen" />
+    <string id="tcp_mcm_hints_hint" text="Steuert die ausführlichen Hinweise für Truppenkennzeichnungen und Vorlagendetails. Spielhinweise bleiben unverändert." />
   </strings>
 </base>

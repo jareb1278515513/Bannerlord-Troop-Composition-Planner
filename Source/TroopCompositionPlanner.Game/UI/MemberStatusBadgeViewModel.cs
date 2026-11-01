@@ -8,6 +8,7 @@ using TaleWorlds.Localization;
 using TaleWorlds.ObjectSystem;
 using TroopCompositionPlanner.Core.Models;
 using TroopCompositionPlanner.Core.Presentation;
+using TroopCompositionPlanner.Game.Settings;
 
 namespace TroopCompositionPlanner.Game.UI
 {
@@ -34,7 +35,7 @@ namespace TroopCompositionPlanner.Game.UI
         internal void Update(MemberStatusIndex next, string troopId, string name)
         {
             var row = next?.Find(troopId);
-            if (row == null || !row.IsVisible)
+            if (!PlannerSettingsBridge.Current.ShowSoldierLabels || row == null || !row.IsVisible)
             {
                 EndOwnedHint(); index = null; rendered = null; nativeName = null;
                 SetExcess(false); SetVisible(false); return;
@@ -57,11 +58,12 @@ namespace TroopCompositionPlanner.Game.UI
                 if (colorKey != color) { colorKey = color; badgeColor = Color.ConvertStringToColor(color); OnPropertyChangedWithValue(badgeColor, nameof(BadgeColor)); }
                 string warning = PlannerText.Get("member_overflow");
                 if (excessText != warning) { excessText = warning; OnPropertyChangedWithValue(warning, nameof(ExcessText)); }
-                SetExcess(row.IsOverTarget);
+                SetExcess(PlannerSettingsBridge.Current.ShowExcess && row.IsOverTarget);
                 textDirty = false;
             }
             SetVisible(true);
-            if (hintActive && (changed || hintRevision != index.Revision)) ShowHint();
+            if (!PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
+            else if (hintActive && (changed || hintRevision != index.Revision)) ShowHint();
         }
 
         private void SetVisible(bool value)
@@ -73,7 +75,7 @@ namespace TroopCompositionPlanner.Game.UI
         }
         public void ExecuteBeginHint()
         {
-            try { if (visible && rendered != null && index?.Result != null) ShowHint(); }
+            try { if (PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
         public void ExecuteEndHint()

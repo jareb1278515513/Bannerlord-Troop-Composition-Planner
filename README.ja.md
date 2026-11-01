@@ -11,16 +11,17 @@
 『Mount & Blade II: Bannerlord』で兵種ごとの割合を設定し、目標人数と現在の集計人数を確認できるMODです。
 
 ![ゲームバージョン](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![MODバージョン](https://img.shields.io/badge/Version-v0.9.1-blue)
+![MODバージョン](https://img.shields.io/badge/Version-v0.9.2-blue)
 ![リリース状況](https://img.shields.io/badge/Status-Pre--release-orange)
 
-[**ダウンロード**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [使い方](#使い方) · [更新履歴（中国語）](CHANGELOG.md) · [不具合報告](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**ダウンロード**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) · [使い方](#使い方) · [更新履歴（中国語）](CHANGELOG.md) · [不具合報告](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## 機能
 
-- **8言語対応**：簡体字中国語・英語・日本語・韓国語・スペイン語・フランス語・ドイツ語・ロシア語。ゲームの言語に従い、未対応の言語や未翻訳の項目は英語で表示します。MCMは不要です。
+- **8言語対応**：簡体字中国語・英語・日本語・韓国語・スペイン語・フランス語・ドイツ語・ロシア語。MCMで独立した言語を選ぶか、ゲームの言語に従えます。未対応言語や未翻訳の項目は英語で表示します。
+- **全体の表示設定**：MCMで兵士ラベル、捕虜ラベル、黄色の超過警告、詳細な説明を切り替えられます。初期状態ではすべて有効です。
 - **割合で編成を設定**：目標の兵種と割合を指定すると、目標人数を自動計算します。編成の定員は部隊人数の上限に連動させることも、手動で指定することもできます。
 - **育成兵を自動集計**：下位兵種を、アップグレード先となる目標兵種の人数に含めます。複数の目標へアップグレードできる兵は、その到達可能な目標に設定した割合に応じて振り分け、1人を重複して数えません。
 - **複数の編成プラン**：新規作成、複製、名前の変更、直接選択による切り替えに対応。プランはキャンペーンごとのセーブデータに保存されます。
@@ -33,9 +34,9 @@
 
 **対応ゲーム：Bannerlord v1.4.8**
 
-**必須MOD：Harmony、UIExtenderEx**。使用中のゲームバージョンに対応したものを用意してください。
+**必須MOD：Harmony、ButterLib、UIExtenderEx、MCM v5**。使用中のゲームバージョンに対応したものを用意してください。
 
-1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) から **`TroopCompositionPlanner-v0.9.1-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
+1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) から **`TroopCompositionPlanner-v0.9.2-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
 2. ゲームとランチャーを終了し、ZIP内の `TroopCompositionPlanner` フォルダー全体を、ゲームの `Modules` フォルダーに展開します。
 
    ```text
@@ -47,7 +48,7 @@
        └── ModuleData/
    ```
 
-3. ランチャーで **Troop Composition Planner (Test)** を有効にし、Harmony、UIExtenderEx、およびゲーム本体のキャンペーン用モジュールより後に配置します。ストーリーモードでは、StoryModeよりも後に配置してください。
+3. ランチャーで **Troop Composition Planner (Test)** を有効にし、Harmony、ButterLib、UIExtenderEx、MCM v5、およびゲーム本体のキャンペーン用モジュールより後に配置します。ストーリーモードでは、StoryModeよりも後に配置してください。
 
 更新時はGUIとModuleDataのファイルを含め、MODフォルダー全体を置き換えてください。初回使用前にセーブデータをバックアップし、そのコピーで動作を確認することをお勧めします。詳細は[インストール・アンインストール手順（中国語）](Module/INSTALL-README.txt)を参照してください。
 
@@ -59,6 +60,8 @@
 2. 兵種を検索し、**兵種を選択（选择兵种）**から検索結果を選んで目標に追加し、割合を入力します。合計は **100%以下** にしてください。残りは用途を指定しない自由枠になります。
 3. 必要に応じてプランを作成・改名・切り替えし、**保存して適用（保存并使用）**を押します。キャンセルまたはEscで編集を破棄できます。プラン一覧が開いている場合、Escは先に一覧を閉じます。次回ロード時にも設定を残すには、キャンペーン自体のセーブも必要です。
 4. **プラン詳細（方案详情）**で、兵種ごとの割合、目標人数、現在の集計人数を確認します。ラベルにカーソルを合わせると説明が表示されます。
+
+全体設定は **MCM → Troop Composition Planner** にあります。MCMで保存すると適用され、キャンペーンをまたいで保持されます。本MODの表示のみが変わり、兵種名とMCMメニューはゲームの言語のままです。編成プランは引き続き部隊画面で設定します。
 
 **現在の集計人数には、すでに目標兵種になっている兵と、その目標に育成分として割り当てられた下位兵種の兵を含みます。** 例えば、Aが20人いてBまたはCへアップグレードでき、Bを30%、Cを20%に設定した場合、Aは3対2で振り分けられ、Bに12人、Cに8人として集計されます。集計上の割り当てが変わるだけで、実際にアップグレードされるわけではありません。
 
@@ -82,7 +85,7 @@
 
 ## 現在の状況
 
-**v0.9.1はプレリリースのテスト版です。** ゲーム内での基本的な使用が可能との報告があり、282件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。
+**v0.9.2はプレリリースのテスト版です。** 以前のバージョンではゲーム内で基本的に使用可能との報告があり、296件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。 MCMメニューの登録、保存・キャンセル、再起動後の設定保持は手動検証が必要です。
 
 既知の制限：現在募集できる捕虜の正確な人数は表示しません。兵種選択の絞り込みは職業フラグに依存します。破損した設定は元のデータを保持して読み取り専用に切り替わりますが、画面から復旧するツールはまだありません。
 
@@ -90,7 +93,7 @@
 
 `Source/` はコアアルゴリズムとゲーム連携コード、`Module/` はモジュール定義、UIリソース、インストール手順を含みます。ローカル開発用の文書、テスト、補助ツール、ビルド成果物はリポジトリに含めていません。ソース一式をそのままMODとしてインストールすることはできません。
 
-ビルドにはVisual Studio / Build Tools、.NET Framework 4.7.2 Developer Pack、およびローカルにインストールされたゲームとUIExtenderExが必要です。Developer PowerShellで、ゲームのインストール先を置き換えて実行してください。
+ビルドにはVisual Studio / Build Tools、.NET Framework 4.7.2 Developer Pack、およびローカルにインストールされたゲーム、UIExtenderEx、MCM v5が必要です。Developer PowerShellで、ゲームのインストール先を置き換えて実行してください。
 
 ```powershell
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<ゲームのインストール先>"

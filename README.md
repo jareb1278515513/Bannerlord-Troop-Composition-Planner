@@ -11,16 +11,17 @@
 为《骑马与砍杀2：霸主》设置兵种比例，随时查看目标人数与实际人数。
 
 ![游戏版本](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![模组版本](https://img.shields.io/badge/版本-v0.9.1-blue)
+![模组版本](https://img.shields.io/badge/版本-v0.9.2-blue)
 ![发布状态](https://img.shields.io/badge/状态-测试版-orange)
 
-[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## 功能
 
-- **八种语言**：支持简体中文、英语、日语、韩语、西班牙语、法语、德语和俄语，跟随游戏语言；未支持的语言或缺失译文回退英文，无需 MCM。
+- **八种语言**：支持简体中文、英语、日语、韩语、西班牙语、法语、德语和俄语，可在 MCM 中独立选择或跟随游戏；未支持的语言及缺失译文回退英文。
+- **全局显示偏好**：在 MCM 中开关士兵标签、俘虏标签、黄色超额提醒和详细悬停说明，默认全部开启。
 - **按比例编制**：选择目标兵种、填写比例，自动计算人数；容量可跟随部队上限或手动设置。
 - **自动计算培养兵**：低级兵计入可升级的目标，共享升级路线按目标比例分摊，每人只计一次。
 - **多套方案**：支持新建、复制、改名和直接切换，方案随战役存档保存。
@@ -33,9 +34,9 @@
 
 **适用版本：Bannerlord v1.4.8**
 
-**前置模组：Harmony、UIExtenderEx**，请使用适配当前游戏的版本。
+**前置模组：Harmony、ButterLib、UIExtenderEx、MCM v5**，请使用适配当前游戏的版本。
 
-1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) 下载 **`TroopCompositionPlanner-v0.9.1-test.zip`**，不要下载 `Source code`。
+1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) 下载 **`TroopCompositionPlanner-v0.9.2-test.zip`**，不要下载 `Source code`。
 2. 关闭游戏和启动器，将 ZIP 内整个 `TroopCompositionPlanner` 文件夹解压到游戏的 `Modules` 目录：
 
    ```text
@@ -47,7 +48,7 @@
        └── ModuleData/
    ```
 
-3. 在启动器勾选 **Troop Composition Planner (Test)**，放在 Harmony、UIExtenderEx 和原版战役模块之后；剧情模式也需放在 StoryMode 之后。
+3. 在启动器勾选 **Troop Composition Planner (Test)**，放在 Harmony、ButterLib、UIExtenderEx、MCM v5 和原版战役模块之后；剧情模式也需放在 StoryMode 之后。
 
 升级请替换本模组的完整目录，包括 GUI 和 ModuleData 文件。首次使用建议先备份存档并用副本验证。详见[安装与卸载说明](Module/INSTALL-README.txt)。
 
@@ -57,6 +58,8 @@
 2. 搜索兵种，点击**选择兵种**添加目标，填写比例；合计不超过 **100%**，剩余为自由名额。
 3. 按需新建、改名或切换方案，点击**保存并使用**；取消或 Esc 放弃编辑。方案列表展开时，Esc 先收起列表。保留到下次读档还需正常保存战役。
 4. 点击**方案详情**查看比例、目标数和实际数；悬停兵种标签查看说明。
+
+全局设置入口为 **MCM → Troop Composition Planner**，确认保存后生效，并跨战役保留。只改变本 Mod 的显示；兵种名称和 MCM 菜单沿用游戏语言，编制方案仍在部队页面配置。
 
 **实际人数包含现役与培养兵。** 例如 A 有 20 人，可升级为 B 或 C；B 设 30%、C 设 20%，则 A 按 3∶2 分为 B 的 12 人和 C 的 8 人。只改变统计归属，不实际升级。
 
@@ -80,7 +83,7 @@
 
 ## 当前状态
 
-**v0.9.1 为预发布测试版。** 已有游戏内基本可用反馈，并通过 282 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。
+**v0.9.2 为预发布测试版。** 此前版本已有游戏内基本可用反馈，并通过 296 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。 MCM 菜单注册、保存/取消及重启恢复仍需手动验证。
 
 已知限制：暂不提供精确可招募俘虏人数；选兵筛选依赖兵种职业标记；损坏配置保留原文并只读降级，暂不提供交互恢复工具。
 
@@ -88,7 +91,7 @@
 
 `Source/` 包含核心算法与游戏接入代码，`Module/` 包含模块清单、界面资源和安装说明。仓库不包含本地开发文档、测试、辅助工具及编译产物，源码不能直接作为模组安装。
 
-编译需要 Visual Studio / Build Tools、.NET Framework 4.7.2 开发包，以及本地游戏和 UIExtenderEx。在 Developer PowerShell 中运行，将游戏路径替换为自己的安装目录：
+编译需要 Visual Studio / Build Tools、.NET Framework 4.7.2 开发包，以及本地游戏、UIExtenderEx 和 MCM v5。在 Developer PowerShell 中运行，将游戏路径替换为自己的安装目录：
 
 ```powershell
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<游戏安装目录>"

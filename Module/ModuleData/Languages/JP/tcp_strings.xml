@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="一部の兵種か部隊員を確認できません。確認済みデータで集計し、不明な目標人数を0として扱いません。" />
     <string id="tcp_member_boundary" text="育成は昇級ツリー上の理論的な到達可能性です。技能・資源などの条件や現在の昇級可否は保証しません。編成不足は現有目標兵と有効育成兵を差し引き、目標兵種不足は現有目標兵のみを差し引きます。負傷兵はすでに人数に含まれ、捕虜は不足を減らしません。" />
     <string id="tcp_default_preset" text="既定のプラン" />
+    <string id="tcp_mcm_general" text="基本" />
+    <string id="tcp_mcm_display" text="表示" />
+    <string id="tcp_mcm_language" text="MODの言語" />
+    <string id="tcp_mcm_follow_game" text="ゲームの言語に従う" />
+    <string id="tcp_mcm_language_hint" text="本MODの文章のみ変更します。兵種名とMCMメニューはゲームの言語のままです。保存すると適用されます。" />
+    <string id="tcp_mcm_soldiers" text="兵士ラベルを表示" />
+    <string id="tcp_mcm_soldiers_hint" text="兵士に本MODの編成ラベルを表示します。非表示にしても集計は変わりません。" />
+    <string id="tcp_mcm_prisoners" text="捕虜ラベルを表示" />
+    <string id="tcp_mcm_prisoners_hint" text="捕虜の目標・育成可能などのラベルを表示します。ゲーム本来の募集機能には影響しません。" />
+    <string id="tcp_mcm_excess" text="黄色の超過警告を表示" />
+    <string id="tcp_mcm_excess_hint" text="兵士ラベルが有効な場合、超過を黄色で別に表示します。元の目標・育成ラベルは保持します。" />
+    <string id="tcp_mcm_hints" text="詳細な説明を表示" />
+    <string id="tcp_mcm_hints_hint" text="兵種ラベルとプラン明細の詳細説明を切り替えます。ゲーム本来の説明には影響しません。" />
   </strings>
 </base>

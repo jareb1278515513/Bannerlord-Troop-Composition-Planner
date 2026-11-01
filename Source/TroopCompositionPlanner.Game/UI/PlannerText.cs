@@ -1,13 +1,28 @@
+using System;
 using System.Collections.Generic;
 using TaleWorlds.Localization;
+using TroopCompositionPlanner.Core.Presentation;
 
 namespace TroopCompositionPlanner.Game.UI
 {
     internal static class PlannerText
     {
-        // English fallbacks; native language files provide translations. No runtime XML loading.
+        // English fallbacks. Native translations follow the game; cached embedded catalogs allow an override.
         private static readonly Dictionary<string, string> Defaults = new Dictionary<string, string>
         {
+            ["mcm_general"] = "General",
+            ["mcm_display"] = "Display",
+            ["mcm_language"] = "Mod language",
+            ["mcm_follow_game"] = "Follow game",
+            ["mcm_language_hint"] = "Only changes this mod. Troop names and the MCM menu keep the game language. Save to apply.",
+            ["mcm_soldiers"] = "Show soldier labels",
+            ["mcm_soldiers_hint"] = "Show this mod's labels on soldiers. Hiding them does not change composition statistics.",
+            ["mcm_prisoners"] = "Show prisoner labels",
+            ["mcm_prisoners_hint"] = "Show target and trainable prisoner labels. Does not affect native recruitment.",
+            ["mcm_excess"] = "Show yellow excess warning",
+            ["mcm_excess_hint"] = "Show the separate yellow excess label when soldier labels are enabled. Keep the original target or training label.",
+            ["mcm_hints"] = "Show detailed hover hints",
+            ["mcm_hints_hint"] = "Control detailed hints for troop labels and preset rows. Native game hints are unchanged.",
             ["default_preset"] = "Default preset",
             ["title"] = "Preset details",
             ["page_title"] = "Troop composition",
@@ -131,7 +146,39 @@ namespace TroopCompositionPlanner.Game.UI
         public static string EditorError(string issue)
         { string key = "editor_error_" + issue; return Get(Defaults.ContainsKey(key) ? key : "editor_error_fallback"); }
 
-        internal static TextObject Create(string key) => new TextObject("{=tcp_" + key + "}" + Defaults[key]);
+        private static readonly Dictionary<PlannerLanguage, TranslationCatalog> Catalogs = new Dictionary<PlannerLanguage, TranslationCatalog>();
+        private static PlannerLanguage selectedLanguage;
+        private static TranslationCatalog selectedCatalog;
+        internal static void PrepareLanguage(PlannerLanguage language)
+        {
+            if (language == PlannerLanguage.FollowGame || language == PlannerLanguage.English) return;
+            lock (Catalogs)
+            {
+                if (Catalogs.ContainsKey(language)) return;
+                TranslationCatalog catalog = null;
+                try
+                {
+                    string[] codes = { "", "", "CNs", "JP", "KO", "SP", "FR", "DE", "RU" };
+                    using (var stream = typeof(PlannerText).Assembly.GetManifestResourceStream(
+                        "TroopCompositionPlanner.Languages." + codes[(int)language] + ".xml"))
+                        catalog = TranslationCatalog.Load(stream);
+                }
+                catch (Exception exception) { new PlannerLog().Error("LanguageCatalogUnavailable", exception); }
+                Catalogs.Add(language, catalog);
+            }
+        }
+        internal static void SetLanguage(PlannerLanguage language)
+        {
+            lock (Catalogs) Catalogs.TryGetValue(language, out selectedCatalog);
+            selectedLanguage = language;
+        }
+        internal static TextObject Create(string key)
+        {
+            if (selectedLanguage == PlannerLanguage.FollowGame)
+                return new TextObject("{=tcp_" + key + "}" + Defaults[key]);
+            string translated;
+            return new TextObject(selectedCatalog != null && selectedCatalog.TryGet("tcp_" + key, out translated) ? translated : Defaults[key]);
+        }
 
         internal static string PresetName(string value)
         {

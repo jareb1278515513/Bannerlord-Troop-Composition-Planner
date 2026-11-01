@@ -11,16 +11,17 @@
 Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인원과 현재 집계 인원을 확인하는 모드입니다.
 
 ![게임 버전](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![모드 버전](https://img.shields.io/badge/Version-v0.9.1-blue)
+![모드 버전](https://img.shields.io/badge/Version-v0.9.2-blue)
 ![출시 상태](https://img.shields.io/badge/Status-Pre--release-orange)
 
-[**다운로드**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1) · [사용 방법](#사용-방법) · [변경 이력(중국어)](CHANGELOG.md) · [문제 신고](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**다운로드**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) · [사용 방법](#사용-방법) · [변경 이력(중국어)](CHANGELOG.md) · [문제 신고](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
 ## 기능
 
-- **8개 언어 지원**: 중국어 간체, 영어, 일본어, 한국어, 스페인어, 프랑스어, 독일어, 러시아어를 지원합니다. 게임 언어를 따르며 미지원 언어나 누락된 번역은 영어로 표시합니다. MCM은 필요하지 않습니다.
+- **8개 언어 지원**: 중국어 간체, 영어, 일본어, 한국어, 스페인어, 프랑스어, 독일어, 러시아어를 지원합니다. MCM에서 모드 언어를 직접 선택하거나 게임 언어를 따를 수 있습니다. 미지원 언어나 누락된 번역은 영어로 표시합니다.
+- **전역 표시 설정**: MCM에서 병사 라벨, 포로 라벨, 노란색 초과 경고, 자세한 설명을 켜거나 끌 수 있습니다. 기본값은 모두 켜짐입니다.
 - **비율에 따른 편성**: 목표 병종과 비율을 지정하면 목표 인원을 자동으로 계산합니다. 편성 정원은 부대 최대 인원에 맞추거나 직접 지정할 수 있습니다.
 - **육성 병력 자동 집계**: 하위 병종을 해당 병종이 승급할 수 있는 목표 병종의 인원에 포함합니다. 여러 목표로 승급할 수 있는 병력은 도달 가능한 목표에 설정된 비율에 따라 나누어 집계하며, 한 명을 중복 계산하지 않습니다.
 - **여러 편성안**: 새로 만들기, 복제, 이름 변경, 목록에서 직접 선택하여 전환하기를 지원합니다. 편성안은 각 캠페인의 저장 데이터에 보관됩니다.
@@ -33,9 +34,9 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 **지원 게임: Bannerlord v1.4.8**
 
-**필수 모드: Harmony, UIExtenderEx**. 현재 게임 버전과 호환되는 버전을 사용하세요.
+**필수 모드: Harmony, ButterLib, UIExtenderEx, MCM v5**. 현재 게임 버전과 호환되는 버전을 사용하세요.
 
-1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.1)에서 **`TroopCompositionPlanner-v0.9.1-test.zip`**을 다운로드하세요. `Source code` 파일은 설치용 패키지가 아닙니다.
+1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2)에서 **`TroopCompositionPlanner-v0.9.2-test.zip`**을 다운로드하세요. `Source code` 파일은 설치용 패키지가 아닙니다.
 2. 게임과 실행기를 종료한 뒤 ZIP 안의 `TroopCompositionPlanner` 폴더 전체를 게임의 `Modules` 폴더에 압축 해제하세요.
 
    ```text
@@ -47,7 +48,7 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
        └── ModuleData/
    ```
 
-3. 실행기에서 **Troop Composition Planner (Test)**를 활성화하고 Harmony, UIExtenderEx 및 게임 기본 캠페인 모듈보다 뒤에 배치하세요. 스토리 모드에서는 StoryMode보다도 뒤에 배치해야 합니다.
+3. 실행기에서 **Troop Composition Planner (Test)**를 활성화하고 Harmony, ButterLib, UIExtenderEx, MCM v5 및 게임 기본 캠페인 모듈보다 뒤에 배치하세요. 스토리 모드에서는 StoryMode보다도 뒤에 배치해야 합니다.
 
 업데이트할 때는 GUI 및 ModuleData 파일을 포함한 모드 폴더 전체를 교체하세요. 처음 사용하기 전에 저장 파일을 백업하고 복사본으로 확인하는 것을 권장합니다. 자세한 내용은 [설치 및 제거 안내(중국어)](Module/INSTALL-README.txt)를 참고하세요.
 
@@ -59,6 +60,8 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 2. 병종을 검색한 뒤 **병종 선택(选择兵种)** 목록에서 검색 결과를 눌러 목표로 추가하고 비율을 입력하세요. 합계는 **100% 이하**여야 하며, 나머지는 용도를 지정하지 않은 자유 인원으로 남습니다.
 3. 필요에 따라 편성안을 만들거나 이름을 변경하고 전환한 뒤 **저장 및 적용(保存并使用)**을 누르세요. 취소 또는 Esc를 누르면 편집 내용을 버립니다. 편성안 목록이 열려 있으면 Esc는 먼저 목록을 닫습니다. 다음에 불러올 때도 설정을 유지하려면 캠페인도 정상적으로 저장해야 합니다.
 4. **편성안 상세(方案详情)**에서 병종별 비율, 목표 인원, 현재 집계 인원을 확인하세요. 병종 라벨에 마우스를 올리면 설명이 표시됩니다.
+
+전역 설정은 **MCM → Troop Composition Planner**에서 변경합니다. MCM에서 저장하면 적용되며 다른 캠페인에도 유지됩니다. 이 모드의 표시만 바뀌고 병종 이름과 MCM 메뉴는 게임 언어를 유지합니다. 편성안은 기존처럼 부대 화면에서 설정합니다.
 
 **현재 집계 인원에는 이미 목표 병종인 병력과 해당 목표의 육성 병력으로 배정된 하위 병종이 포함됩니다.** 예를 들어 A 병사 20명이 B 또는 C로 승급할 수 있고 B를 30%, C를 20%로 설정했다면, A를 3:2로 나누어 B에 12명, C에 8명으로 집계합니다. 통계상 배정만 달라지며, 실제로 병사를 승급시키지는 않습니다.
 
@@ -82,7 +85,7 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 ## 현재 상태
 
-**v0.9.1은 사전 공개 테스트 버전입니다.** 게임 내에서 기본적으로 사용할 수 있다는 피드백을 받았으며, 독립적인 코어 테스트 282개와 컴파일, 정적 검사, 패키지 검사를 통과했습니다. 저장 및 불러오기, 모드 비활성화 시 동작, 장시간 플레이 성능, 다른 모드와의 호환성은 추가적인 개별 검증이 필요합니다.
+**v0.9.2은 사전 공개 테스트 버전입니다.** 이전 버전은 게임 내에서 기본적으로 사용할 수 있다는 피드백을 받았으며, 독립적인 코어 테스트 296개와 컴파일, 정적 검사, 패키지 검사를 통과했습니다. 저장 및 불러오기, 모드 비활성화 시 동작, 장시간 플레이 성능, 다른 모드와의 호환성은 추가적인 개별 검증이 필요합니다. MCM 메뉴 등록, 저장·취소 동작, 재시작 후 설정 유지 여부는 수동 검증이 필요합니다.
 
 알려진 제한 사항: 현재 영입할 수 있는 포로의 정확한 인원은 제공하지 않습니다. 병종 선택 필터는 직업 플래그에 의존합니다. 손상된 설정은 원본 데이터를 보존하고 읽기 전용 모드로 전환하지만, 화면에서 복구하는 도구는 아직 제공하지 않습니다.
 
@@ -90,7 +93,7 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 `Source/`에는 핵심 알고리즘과 게임 연동 코드가, `Module/`에는 모듈 정의 파일, UI 리소스, 설치 안내가 들어 있습니다. 로컬 개발 문서, 테스트, 보조 도구와 빌드 결과물은 저장소에 포함하지 않습니다. 소스 폴더를 그대로 모드로 설치할 수는 없습니다.
 
-빌드하려면 Visual Studio / Build Tools, .NET Framework 4.7.2 Developer Pack, 로컬에 설치된 게임 및 UIExtenderEx가 필요합니다. Developer PowerShell에서 아래 경로를 자신의 게임 설치 경로로 바꾸어 실행하세요.
+빌드하려면 Visual Studio / Build Tools, .NET Framework 4.7.2 Developer Pack, 로컬에 설치된 게임, UIExtenderEx 및 MCM v5가 필요합니다. Developer PowerShell에서 아래 경로를 자신의 게임 설치 경로로 바꾸어 실행하세요.
 
 ```powershell
 msbuild TroopCompositionPlanner.sln /t:Rebuild /p:Configuration=Release /p:GameRoot="<게임 설치 경로>"

@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="部分目录或成员无法核验；当前统计基于已识别数据，未知目标的人数不作0。" />
     <string id="tcp_member_boundary" text="培养只代表升级树理论可达，不保证技能、资源等条件已满足或当前可升级。编制缺额扣除现役和有效培养；终级兵缺额只扣现役。伤兵已包含在成员数中，俘虏不抵扣缺额。" />
     <string id="tcp_default_preset" text="默认方案" />
+    <string id="tcp_mcm_general" text="常规" />
+    <string id="tcp_mcm_display" text="显示" />
+    <string id="tcp_mcm_language" text="模组语言" />
+    <string id="tcp_mcm_follow_game" text="跟随游戏语言" />
+    <string id="tcp_mcm_language_hint" text="只影响本模组文本，兵种名称和MCM菜单沿用游戏语言。确认保存后生效。" />
+    <string id="tcp_mcm_soldiers" text="显示士兵标签" />
+    <string id="tcp_mcm_soldiers_hint" text="显示本模组的士兵编制标签，关闭不会改变编制统计。" />
+    <string id="tcp_mcm_prisoners" text="显示俘虏标签" />
+    <string id="tcp_mcm_prisoners_hint" text="显示俘虏的目标、可培养等标签，不影响原版招募。" />
+    <string id="tcp_mcm_excess" text="显示黄色超额提醒" />
+    <string id="tcp_mcm_excess_hint" text="士兵标签开启时显示独立黄色超额标签，原有目标或培养标签保留。" />
+    <string id="tcp_mcm_hints" text="显示详细悬停说明" />
+    <string id="tcp_mcm_hints_hint" text="控制兵种标签和方案明细的详细悬停说明，不影响游戏原版提示。" />
   </strings>
 </base>

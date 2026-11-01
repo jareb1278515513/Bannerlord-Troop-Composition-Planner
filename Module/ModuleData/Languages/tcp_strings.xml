@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="Some catalog entries or members are unverified. Statistics use identified data; unknown target counts are not treated as zero." />
     <string id="tcp_member_boundary" text="Training means theoretical upgrade-tree reachability, not that skills, resources, or current upgrade conditions are met. Composition shortfall subtracts target troops and effective training; target-type shortfall subtracts target troops only. Wounded are already included. Prisoners reduce neither shortfall." />
     <string id="tcp_default_preset" text="Default preset" />
+    <string id="tcp_mcm_general" text="General" />
+    <string id="tcp_mcm_display" text="Display" />
+    <string id="tcp_mcm_language" text="Mod language" />
+    <string id="tcp_mcm_follow_game" text="Follow game" />
+    <string id="tcp_mcm_language_hint" text="Only changes this mod. Troop names and the MCM menu keep the game language. Save to apply." />
+    <string id="tcp_mcm_soldiers" text="Show soldier labels" />
+    <string id="tcp_mcm_soldiers_hint" text="Show this mod's labels on soldiers. Hiding them does not change composition statistics." />
+    <string id="tcp_mcm_prisoners" text="Show prisoner labels" />
+    <string id="tcp_mcm_prisoners_hint" text="Show target and trainable prisoner labels. Does not affect native recruitment." />
+    <string id="tcp_mcm_excess" text="Show yellow excess warning" />
+    <string id="tcp_mcm_excess_hint" text="Show the separate yellow excess label when soldier labels are enabled. Keep the original target or training label." />
+    <string id="tcp_mcm_hints" text="Show detailed hover hints" />
+    <string id="tcp_mcm_hints_hint" text="Control detailed hints for troop labels and preset rows. Native game hints are unchanged." />
   </strings>
 </base>

@@ -122,5 +122,18 @@
     <string id="tcp_member_partial" text="Certaines données ou certains membres ne sont pas vérifiés. Les statistiques utilisent les données identifiées ; un effectif inconnu n'est pas traité comme zéro." />
     <string id="tcp_member_boundary" text="La formation indique un chemin théorique, pas que les conditions de compétences, ressources ou amélioration sont remplies. Le manque du plan déduit les troupes cibles et la formation valide ; celui du type cible déduit uniquement les troupes déjà de ce type. Les blessés sont inclus. Les prisonniers ne réduisent aucun manque." />
     <string id="tcp_default_preset" text="Plan par défaut" />
+    <string id="tcp_mcm_general" text="Général" />
+    <string id="tcp_mcm_display" text="Affichage" />
+    <string id="tcp_mcm_language" text="Langue du mod" />
+    <string id="tcp_mcm_follow_game" text="Suivre la langue du jeu" />
+    <string id="tcp_mcm_language_hint" text="Ne change que ce mod. Les noms des troupes et le menu MCM gardent la langue du jeu. Enregistrez pour appliquer." />
+    <string id="tcp_mcm_soldiers" text="Afficher les étiquettes des soldats" />
+    <string id="tcp_mcm_soldiers_hint" text="Affiche les étiquettes du mod sur les soldats. Les masquer ne change pas les statistiques." />
+    <string id="tcp_mcm_prisoners" text="Afficher les étiquettes des prisonniers" />
+    <string id="tcp_mcm_prisoners_hint" text="Affiche les étiquettes de cible et de formation des prisonniers. Ne modifie pas le recrutement natif." />
+    <string id="tcp_mcm_excess" text="Afficher l'alerte jaune de surnombre" />
+    <string id="tcp_mcm_excess_hint" text="Affiche une étiquette jaune distincte si les étiquettes des soldats sont activées. Conserve l'étiquette cible ou formation." />
+    <string id="tcp_mcm_hints" text="Afficher les infobulles détaillées" />
+    <string id="tcp_mcm_hints_hint" text="Contrôle les infobulles des étiquettes et des lignes du plan. Les infobulles du jeu restent inchangées." />
   </strings>
 </base>
