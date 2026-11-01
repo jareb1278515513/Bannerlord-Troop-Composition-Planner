@@ -11,10 +11,10 @@
 为《骑马与砍杀2：霸主》设置兵种比例，随时查看目标人数与实际人数。
 
 ![游戏版本](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![模组版本](https://img.shields.io/badge/版本-v0.9.2-blue)
+![模组版本](https://img.shields.io/badge/版本-v0.9.3-blue)
 ![发布状态](https://img.shields.io/badge/状态-测试版-orange)
 
-[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**下载安装包**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [使用方法](#使用方法) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
@@ -36,7 +36,7 @@
 
 **前置模组：Harmony、ButterLib、UIExtenderEx、MCM v5**，请使用适配当前游戏的版本。
 
-1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) 下载 **`TroopCompositionPlanner-v0.9.2-test.zip`**，不要下载 `Source code`。
+1. 从 [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) 下载 **`TroopCompositionPlanner-v0.9.3-test.zip`**，不要下载 `Source code`。
 2. 关闭游戏和启动器，将 ZIP 内整个 `TroopCompositionPlanner` 文件夹解压到游戏的 `Modules` 目录：
 
    ```text
@@ -83,7 +83,7 @@
 
 ## 当前状态
 
-**v0.9.2 为预发布测试版。** 此前版本已有游戏内基本可用反馈，并通过 296 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。 MCM 菜单注册、保存/取消及重启恢复仍需手动验证。
+**v0.9.3 为预发布测试版。** 此前版本已有游戏内基本可用反馈，并通过 296 项独立核心测试和编译、静态与安装包检查；存档重载、禁用、长时间性能及其他 MOD 组合仍需专项验证。 MCM 菜单注册、保存/取消及重启恢复仍需手动验证。
 
 已知限制：暂不提供精确可招募俘虏人数；选兵筛选依赖兵种职业标记；损坏配置保留原文并只读降级，暂不提供交互恢复工具。
 

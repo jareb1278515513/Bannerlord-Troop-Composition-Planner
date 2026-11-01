@@ -11,10 +11,10 @@
 Planifica la composición de tu ejército en Mount & Blade II: Bannerlord y compara las cantidades objetivo con los efectivos actuales contabilizados.
 
 ![Versión del juego](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![Versión del mod](https://img.shields.io/badge/Version-v0.9.2-blue)
+![Versión del mod](https://img.shields.io/badge/Version-v0.9.3-blue)
 ![Estado de publicación](https://img.shields.io/badge/Status-Pre--release-orange)
 
-[**Descargar**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2) · [Uso](#uso) · [Historial de cambios (en chino)](CHANGELOG.md) · [Informar de un problema](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
+[**Descargar**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [Uso](#uso) · [Historial de cambios (en chino)](CHANGELOG.md) · [Informar de un problema](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
 
 </div>
 
@@ -36,7 +36,7 @@ El mod solo ofrece planificación y estadísticas. No recluta, asciende, despide
 
 **Mods necesarios: Harmony, ButterLib, UIExtenderEx y MCM v5**, en versiones compatibles con tu juego.
 
-1. Descarga **`TroopCompositionPlanner-v0.9.2-test.zip`** desde [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases/tag/v0.9.2), no un archivo de `Source code`.
+1. Descarga **`TroopCompositionPlanner-v0.9.3-test.zip`** desde [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases), no un archivo de `Source code`.
 2. Cierra el juego y el lanzador. Extrae la carpeta completa `TroopCompositionPlanner` del ZIP en el directorio `Modules` del juego:
 
    ```text
@@ -85,7 +85,7 @@ Una tropa con varios destinos puede contribuir a un excedente solo en algunos de
 
 ## Estado
 
-**v0.9.2 es una versión preliminar de prueba.** En versiones anteriores se ha recibido confirmación de funcionamiento básico dentro del juego, y se han superado 296 pruebas independientes del núcleo, la compilación, las comprobaciones estáticas y las del paquete. El guardado y la carga, la desactivación del mod, el rendimiento en sesiones largas y la compatibilidad con otros mods aún requieren validaciones específicas. El registro en el menú MCM, guardar o cancelar y la persistencia tras reiniciar aún requieren validación manual.
+**v0.9.3 es una versión preliminar de prueba.** En versiones anteriores se ha recibido confirmación de funcionamiento básico dentro del juego, y se han superado 296 pruebas independientes del núcleo, la compilación, las comprobaciones estáticas y las del paquete. El guardado y la carga, la desactivación del mod, el rendimiento en sesiones largas y la compatibilidad con otros mods aún requieren validaciones específicas. El registro en el menú MCM, guardar o cancelar y la persistencia tras reiniciar aún requieren validación manual.
 
 Limitaciones conocidas: no se proporciona el número exacto de prisioneros que se pueden reclutar en ese momento; el filtrado de tropas depende de sus indicadores de ocupación; las configuraciones dañadas conservan sus datos originales y pasan a modo de solo lectura, sin una herramienta interactiva de recuperación por ahora.
 

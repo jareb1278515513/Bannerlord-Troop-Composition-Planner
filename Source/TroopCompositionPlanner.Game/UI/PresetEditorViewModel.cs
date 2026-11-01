@@ -284,6 +284,8 @@ namespace TroopCompositionPlanner.Game.UI
             {
                 // Rebuild names with the existing finite loader, retaining all draft text and query.
                 catalogReader?.Dispose(); search?.Dispose(); search = null;
+                // Translated troop names can change both the matches and their order.
+                selectedMatch = 0;
                 catalog = new List<TroopSearchEntry>(); names = new Dictionary<string, string>(StringComparer.Ordinal);
                 catalogReader = CharacterObject.All.GetEnumerator(); searchDirty = true; dirty = true; pending = 0;
                 status = ""; BuildSearchRows(); RefreshBindings();
