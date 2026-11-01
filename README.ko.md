@@ -6,6 +6,8 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
 
+[Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
+
 Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인원과 현재 집계 인원을 확인하는 모드입니다.
 
 ![게임 버전](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)

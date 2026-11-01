@@ -6,6 +6,8 @@
 
 [简体中文](README.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md)
 
+[Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
+
 『Mount & Blade II: Bannerlord』で兵種ごとの割合を設定し、目標人数と現在の集計人数を確認できるMODです。
 
 ![ゲームバージョン](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)

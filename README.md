@@ -6,6 +6,8 @@
 
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+[Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
+
 为《骑马与砍杀2：霸主》设置兵种比例，随时查看目标人数与实际人数。
 
 ![游戏版本](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)

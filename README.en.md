@@ -6,6 +6,8 @@
 
 [简体中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+[Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md)
+
 Plan your army composition in Mount & Blade II: Bannerlord and compare target troop counts with your current totals.
 
 ![Game version](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
