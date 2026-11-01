@@ -18,34 +18,50 @@ namespace TroopCompositionPlanner.Core.Refresh
         public int HeroCount { get; }
         public int GameLimit { get; }
         public bool IsTemporary { get; }
+        public long OtherMembers { get; }
+        public long OtherPrisoners { get; }
+        public int OtherMemberVersion { get; }
+        public int OtherPrisonerVersion { get; }
 
         public RosterStamp(long context, long members, long prisoners, int memberVersion,
-            int prisonerVersion, int heroCount, int gameLimit, bool isTemporary)
+            int prisonerVersion, int heroCount, int gameLimit, bool isTemporary,
+            long otherMembers = 0, long otherPrisoners = 0, int otherMemberVersion = 0, int otherPrisonerVersion = 0)
         {
             Context = context; Members = members; Prisoners = prisoners;
             if (heroCount < 0) throw new ArgumentOutOfRangeException(nameof(heroCount));
             if (gameLimit < 0) throw new ArgumentOutOfRangeException(nameof(gameLimit));
             MemberVersion = memberVersion; PrisonerVersion = prisonerVersion;
             HeroCount = heroCount; GameLimit = gameLimit; IsTemporary = isTemporary;
+            OtherMembers = otherMembers; OtherPrisoners = otherPrisoners;
+            OtherMemberVersion = otherMemberVersion; OtherPrisonerVersion = otherPrisonerVersion;
         }
 
-        public bool Equals(RosterStamp other) => other != null && Context == other.Context &&
+        public bool SamePlayer(RosterStamp other) => other != null && Context == other.Context &&
             Members == other.Members && Prisoners == other.Prisoners &&
             MemberVersion == other.MemberVersion && PrisonerVersion == other.PrisonerVersion &&
             HeroCount == other.HeroCount && GameLimit == other.GameLimit && IsTemporary == other.IsTemporary;
+        public bool Equals(RosterStamp other) => SamePlayer(other) &&
+            OtherMembers == other.OtherMembers && OtherPrisoners == other.OtherPrisoners &&
+            OtherMemberVersion == other.OtherMemberVersion && OtherPrisonerVersion == other.OtherPrisonerVersion;
         public override bool Equals(object obj) => Equals(obj as RosterStamp);
         public override int GetHashCode() => Context.GetHashCode() ^ Members.GetHashCode() ^ Prisoners.GetHashCode() ^
-            MemberVersion ^ PrisonerVersion ^ HeroCount ^ GameLimit ^ IsTemporary.GetHashCode();
+            MemberVersion ^ PrisonerVersion ^ HeroCount ^ GameLimit ^ IsTemporary.GetHashCode() ^
+            OtherMembers.GetHashCode() ^ OtherPrisoners.GetHashCode() ^ OtherMemberVersion ^ OtherPrisonerVersion;
     }
 
     public sealed class PlannerSnapshot
     {
         public RosterSnapshot Members { get; }
         public RosterSnapshot Prisoners { get; }
-        public PlannerSnapshot(RosterSnapshot members, RosterSnapshot prisoners)
+        public RosterSnapshot OtherMembers { get; }
+        public RosterSnapshot OtherPrisoners { get; }
+        private static readonly RosterSnapshot Empty = new RosterSnapshot(new RosterEntry[0]);
+        public PlannerSnapshot(RosterSnapshot members, RosterSnapshot prisoners,
+            RosterSnapshot otherMembers = null, RosterSnapshot otherPrisoners = null)
         {
             Members = members ?? throw new ArgumentNullException(nameof(members));
             Prisoners = prisoners ?? throw new ArgumentNullException(nameof(prisoners));
+            OtherMembers = otherMembers ?? Empty; OtherPrisoners = otherPrisoners ?? Empty;
         }
     }
 
@@ -84,6 +100,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         private bool foreground = true;
         public CompositionPreset Preset { get; private set; }
         public CompositionResult Result { get; private set; }
+        public TroopCompositionPlanner.Core.Presentation.TransferRosterResult TransferResult { get; private set; }
         public PlannerRefreshStatus Status { get; private set; } = PlannerRefreshStatus.Waiting;
         public const double PollSeconds = 0.2;
 
@@ -115,7 +132,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         public void NotifyChanged()
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
-            generation++; dirty = true; Result = null;
+            generation++; dirty = true; Result = null; TransferResult = null;
             Status = PlannerRefreshStatus.Waiting;
             // Notifications do not reset the deadline: bursts cannot defeat throttling/backoff.
         }
@@ -165,6 +182,7 @@ namespace TroopCompositionPlanner.Core.Refresh
                 if (!source.TryProbe(out stamp) || stamp == null) { Fail(); return; }
                 if (observedGeneration != generation) return;
                 if (!dirty && stamp.Equals(lastStamp)) return;
+                var previousResult = !dirty && stamp.SamePlayer(lastStamp) ? Result : null;
                 Result = null; Status = PlannerRefreshStatus.Waiting;
                 PlannerSnapshot snapshot;
                 if (!source.TryRead(stamp, out snapshot) || snapshot == null) { Fail(); return; }
@@ -177,9 +195,10 @@ namespace TroopCompositionPlanner.Core.Refresh
                     prepared = prepared == null ? new PreparedComposition(effective, graph) : prepared.WithPreset(effective);
                     preparedPreset = effective;
                 }
-                var result = prepared.Calculate(stamp.GameLimit, snapshot.Members, snapshot.Prisoners);
+                var result = previousResult ?? prepared.Calculate(stamp.GameLimit, snapshot.Members, snapshot.Prisoners);
+                var transfer = prepared.ClassifyTransfers(snapshot.OtherMembers, snapshot.OtherPrisoners, TransferResult);
                 if (observedGeneration != generation) return; // Preserve notifications received during a read.
-                lastStamp = stamp; Result = result; dirty = false; failures = 0;
+                lastStamp = stamp; Result = result; TransferResult = transfer; dirty = false; failures = 0;
                 Status = PlannerRefreshStatus.Ready;
             }
             catch (Exception exception)
@@ -197,7 +216,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         private void Fail()
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
-            Result = null; dirty = true; Status = PlannerRefreshStatus.Unavailable;
+            Result = null; TransferResult = null; dirty = true; Status = PlannerRefreshStatus.Unavailable;
             failures = Math.Min(failures + 1, 4);
             remaining = Math.Min(5, Math.Pow(2, failures - 1));
         }
@@ -210,7 +229,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         public void Dispose()
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
-            generation++; Result = null; graph = null; prepared = null; preparedPreset = null;
+            generation++; Result = null; TransferResult = null; graph = null; prepared = null; preparedPreset = null;
             lastStamp = null; Preset = null; Status = PlannerRefreshStatus.Disposed;
             warmingCatalog = false;
             try { (source as IPlannerStagedCatalogSource)?.ResetCatalog(); }

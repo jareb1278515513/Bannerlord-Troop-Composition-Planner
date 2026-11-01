@@ -16,6 +16,7 @@ namespace TroopCompositionPlanner.Game.UI
         private static WeakReference<PartyVM> owner;
         private static CampaignPlannerSession session;
         private static bool pending, prisonersPending;
+        private static TransferRosterResult transfer;
 
         internal static LinkedListNode<WeakReference<PartyMemberStatusMixin>> Register(PartyMemberStatusMixin row)
         { pending = prisonersPending = true; return Rows.AddLast(new WeakReference<PartyMemberStatusMixin>(row)); }
@@ -45,7 +46,7 @@ namespace TroopCompositionPlanner.Game.UI
             PartyVM previous;
             if (next == null && (owner == null || !owner.TryGetTarget(out previous) || !ReferenceEquals(previous, screen))) return;
             owner = next == null ? null : new WeakReference<PartyVM>(screen);
-            session = next; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true;
+            session = next; transfer = null; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true;
             Flush();
         }
 
@@ -54,8 +55,12 @@ namespace TroopCompositionPlanner.Game.UI
             PartyVM active;
             if (owner == null || !owner.TryGetTarget(out active) || !ReferenceEquals(active, screen) || !ReferenceEquals(session, current)) return;
             CompositionResult result = current != null && current.IsValidScreenContext ? current.Refresh.Result : null;
-            if (Index.SetResult(result)) pending = true;
+            if (Index.SetResult(result)) { pending = true; if (transfer?.HasPrisoners == true) prisonersPending = true; }
             if (PrisonerIndex.SetResult(result?.Prisoners)) prisonersPending = true;
+            var next = result == null ? null : current.Refresh.TransferResult;
+            if (!ReferenceEquals(transfer, next) && (next == null || !next.HasSameMembers(transfer))) pending = true;
+            if (!ReferenceEquals(transfer, next) && (next == null || !next.HasSamePrisoners(transfer))) prisonersPending = true;
+            transfer = next;
         }
 
         internal static void Flush()
@@ -90,12 +95,17 @@ namespace TroopCompositionPlanner.Game.UI
                 {
                     if (updateMembers) row.Update(members.Contains(row.NativeRow) && session != null && session.OwnsMemberRow(row.NativeRow) ? Index : null);
                     if (updatePrisoners) row.UpdatePrisoners(prisoners.Contains(row.NativeRow) && session != null && session.OwnsPrisonerRow(row.NativeRow) ? PrisonerIndex : null);
+                    if (row.NativeRow.IsPrisoner ? updatePrisoners : updateMembers)
+                    {
+                        bool present = row.NativeRow.IsPrisoner ? prisoners.Contains(row.NativeRow) : members.Contains(row.NativeRow);
+                        row.UpdateTransfer(present && session != null && session.IsTransferRow(row.NativeRow) ? transfer : null, Index);
+                    }
                 }
                 node = next;
             }
         }
 
         internal static void Clear()
-        { owner = null; session = null; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true; Flush(); }
+        { owner = null; session = null; transfer = null; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true; Flush(); }
     }
 }

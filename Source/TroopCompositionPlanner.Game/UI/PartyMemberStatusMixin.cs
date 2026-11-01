@@ -16,15 +16,16 @@ namespace TroopCompositionPlanner.Game.UI
         internal PartyCharacterVM NativeRow => ViewModel;
         [DataSourceProperty] public MemberStatusBadgeViewModel TcpMemberStatus { get; }
         [DataSourceProperty] public PrisonerStatusBadgeViewModel TcpPrisonerStatus { get; }
+        [DataSourceProperty] public TransferStatusBadgeViewModel TcpTransferStatus { get; }
 
         public PartyMemberStatusMixin(PartyCharacterVM viewModel) : base(viewModel)
         {
-            try { TcpMemberStatus = new MemberStatusBadgeViewModel(); TcpPrisonerStatus = new PrisonerStatusBadgeViewModel(); registration = MemberStatusHost.Register(this); }
+            try { TcpMemberStatus = new MemberStatusBadgeViewModel(); TcpPrisonerStatus = new PrisonerStatusBadgeViewModel(); TcpTransferStatus = new TransferStatusBadgeViewModel(); registration = MemberStatusHost.Register(this); }
             catch (Exception exception) { finalized = true; new PlannerLog().Error("CreateMemberBadgeFailed", exception); }
         }
         public override void OnRefresh()
         {
-            try { if (!finalized) { TcpMemberStatus.InvalidateText(); TcpPrisonerStatus.InvalidateText(); MemberStatusHost.InvalidateRows(); } }
+            try { if (!finalized) { TcpMemberStatus.InvalidateText(); TcpPrisonerStatus.InvalidateText(); TcpTransferStatus.InvalidateText(); MemberStatusHost.InvalidateRows(); } }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
         internal void InvalidateDisplay(bool members, bool prisoners)
@@ -32,6 +33,7 @@ namespace TroopCompositionPlanner.Game.UI
             if (finalized) return;
             if (members) TcpMemberStatus.InvalidateText();
             if (prisoners) TcpPrisonerStatus.InvalidateText();
+            if (ViewModel.IsPrisoner ? prisoners : members) TcpTransferStatus.InvalidateText();
         }
 
         internal void Update(MemberStatusIndex index)
@@ -42,11 +44,16 @@ namespace TroopCompositionPlanner.Game.UI
         {
             if (!finalized) TcpPrisonerStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name);
         }
+        internal void UpdateTransfer(TransferRosterResult result, MemberStatusIndex player)
+        {
+            if (!finalized) TcpTransferStatus.Update(result, player, ViewModel.IsPrisoner,
+                result == null ? null : ViewModel.Character?.StringId, result == null ? null : ViewModel.Name);
+        }
         public override void OnFinalize()
         {
             if (finalized) return;
             finalized = true; MemberStatusHost.Unregister(registration); registration = null;
-            try { try { TcpMemberStatus?.OnFinalize(); } finally { TcpPrisonerStatus?.OnFinalize(); } }
+            try { try { TcpMemberStatus?.OnFinalize(); } finally { try { TcpPrisonerStatus?.OnFinalize(); } finally { TcpTransferStatus?.OnFinalize(); } } }
             catch (Exception exception) { new PlannerLog().Error("FinalizeMemberBadgeFailed", exception); }
         }
     }

@@ -99,6 +99,21 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 rosters[(int)side] != null && ReferenceEquals(row.Troops, rosters[(int)side]);
         }
 
+        // Still require the active screen's list membership in the host, plus exact side/roster here.
+        internal bool IsTransferRow(PartyCharacterVM row)
+        {
+            if (disposed || !IsValidScreenContext || screen == null || row == null || row.IsHero) return false;
+            var main = MobileParty.MainParty;
+            var logic = screen.PartyScreenLogic;
+            if (main == null || logic == null) return false;
+            bool left = ReferenceEquals(logic.LeftOwnerParty, main.Party), right = ReferenceEquals(logic.RightOwnerParty, main.Party);
+            if (left == right) return false;
+            var side = left ? PartyScreenLogic.PartyRosterSide.Right : PartyScreenLogic.PartyRosterSide.Left;
+            var rosters = row.IsPrisoner ? logic.PrisonerRosters : logic.MemberRosters;
+            return row.Side == side && rosters != null && rosters.Length > (int)side && rosters[(int)side] != null &&
+                ReferenceEquals(row.Troops, rosters[(int)side]);
+        }
+
         bool IPlannerDataSource.TryProbe(out RosterStamp stamp)
         {
             stamp = null;

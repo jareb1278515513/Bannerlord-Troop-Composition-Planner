@@ -11,7 +11,7 @@
 Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인원과 현재 집계 인원을 확인하는 모드입니다.
 
 ![게임 버전](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![모드 버전](https://img.shields.io/badge/Version-v0.9.3-blue)
+![모드 버전](https://img.shields.io/badge/Version-v0.9.4-blue)
 ![출시 상태](https://img.shields.io/badge/Status-Pre--release-orange)
 
 [**다운로드**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [사용 방법](#사용-방법) · [변경 이력(중국어)](CHANGELOG.md) · [문제 신고](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
@@ -36,7 +36,7 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 **필수 모드: Harmony, ButterLib, UIExtenderEx, MCM v5**. 현재 게임 버전과 호환되는 버전을 사용하세요.
 
-1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases)에서 **`TroopCompositionPlanner-v0.9.3-test.zip`**을 다운로드하세요. `Source code` 파일은 설치용 패키지가 아닙니다.
+1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases)에서 **`TroopCompositionPlanner-v0.9.4-test.zip`**을 다운로드하세요. `Source code` 파일은 설치용 패키지가 아닙니다.
 2. 게임과 실행기를 종료한 뒤 ZIP 안의 `TroopCompositionPlanner` 폴더 전체를 게임의 `Modules` 폴더에 압축 해제하세요.
 
    ```text
@@ -67,6 +67,8 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 여러 목표로 승급할 수 있는 육성 병력은 도달 가능한 목표 중 비율이 양수인 목표에만 배분됩니다. 해당 목표의 비율이 모두 0이면 어느 목표에도 포함되지 않습니다.
 
+부대 상호작용 화면의 양쪽에 라벨이 표시됩니다. 아군 부대가 아닌 쪽은 목표·육성 등의 분류만 표시하며, 편제 인원에 포함되지 않고 노란색 초과 라벨도 표시하지 않습니다. 해당 쪽의 툴팁 통계는 아군 부대를 기준으로 합니다. 이동 중에는 인원 미리보기가 갱신되고 취소하면 복원됩니다. 포로는 병사의 실제 인원에 포함되지 않습니다.
+
 <details>
 <summary><strong>라벨 안내</strong></summary>
 
@@ -85,7 +87,7 @@ Mount & Blade II: Bannerlord에서 병종별 비율을 설정하고 목표 인�
 
 ## 현재 상태
 
-**v0.9.3은 사전 공개 테스트 버전입니다.** 이전 버전은 게임 내에서 기본적으로 사용할 수 있다는 피드백을 받았으며, 독립적인 코어 테스트 296개와 컴파일, 정적 검사, 패키지 검사를 통과했습니다. 저장 및 불러오기, 모드 비활성화 시 동작, 장시간 플레이 성능, 다른 모드와의 호환성은 추가적인 개별 검증이 필요합니다. MCM 메뉴 등록, 저장·취소 동작, 재시작 후 설정 유지 여부는 수동 검증이 필요합니다.
+**v0.9.4은 사전 공개 테스트 버전입니다.** 이전 버전은 게임 내에서 기본적으로 사용할 수 있다는 피드백을 받았으며, 독립적인 코어 테스트 310개와 컴파일, 정적 검사, 패키지 검사를 통과했습니다. 저장 및 불러오기, 모드 비활성화 시 동작, 장시간 플레이 성능, 다른 모드와의 호환성은 추가적인 개별 검증이 필요합니다. MCM 메뉴 등록, 저장·취소 동작, 재시작 후 설정 유지 여부는 수동 검증이 필요합니다.
 
 알려진 제한 사항: 현재 영입할 수 있는 포로의 정확한 인원은 제공하지 않습니다. 병종 선택 필터는 직업 플래그에 의존합니다. 손상된 설정은 원본 데이터를 보존하고 읽기 전용 모드로 전환하지만, 화면에서 복구하는 도구는 아직 제공하지 않습니다.
 

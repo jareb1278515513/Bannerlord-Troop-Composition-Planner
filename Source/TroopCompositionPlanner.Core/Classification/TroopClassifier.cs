@@ -21,6 +21,7 @@ namespace TroopCompositionPlanner.Core.Classification
     {
         private readonly UpgradeTreeAnalyzer graph;
         private readonly HashSet<string> targets;
+        private readonly Dictionary<string, TroopClassification> cache = new Dictionary<string, TroopClassification>(StringComparer.Ordinal);
         private readonly Dictionary<string, List<string>> reachable = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         public ReadOnlyCollection<string> MissingTargetIds { get; }
 
@@ -48,7 +49,15 @@ namespace TroopCompositionPlanner.Core.Classification
 
         public TroopClassification Classify(string troopId, bool isHero = false)
         {
-            if (isHero || graph.IsHero(troopId)) return new TroopClassification(TroopStatus.Hero, new string[0]);
+            if (isHero) return new TroopClassification(TroopStatus.Hero, new string[0]);
+            TroopClassification result;
+            if (!cache.TryGetValue(troopId, out result)) cache.Add(troopId, result = ClassifyUncached(troopId));
+            return result;
+        }
+
+        private TroopClassification ClassifyUncached(string troopId)
+        {
+            if (graph.IsHero(troopId)) return new TroopClassification(TroopStatus.Hero, new string[0]);
             if (!graph.Contains(troopId)) return new TroopClassification(TroopStatus.Unresolved, new string[0]);
             if (targets.Contains(troopId)) return new TroopClassification(TroopStatus.Target, new[] { troopId });
             List<string> ids;

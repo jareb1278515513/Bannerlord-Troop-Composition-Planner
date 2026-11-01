@@ -50,6 +50,7 @@
     <Compile Include="../AssemblyInfo.cs" />
     <EmbeddedResource Include="../../Module/GUI/Extensions/PartyOverview.xml"><LogicalName>TroopCompositionPlanner.PartyOverview.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/GUI/Extensions/MemberStatus.xml"><LogicalName>TroopCompositionPlanner.MemberStatus.xml</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="../../Module/GUI/Extensions/TransferStatus.xml"><LogicalName>TroopCompositionPlanner.TransferStatus.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/GUI/Extensions/PrisonerStatus.xml"><LogicalName>TroopCompositionPlanner.PrisonerStatus.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/ModuleData/Languages/tcp_strings.xml"><LogicalName>TroopCompositionPlanner.Languages.English.xml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../../Module/ModuleData/Languages/CNs/tcp_strings.xml"><LogicalName>TroopCompositionPlanner.Languages.CNs.xml</LogicalName></EmbeddedResource>

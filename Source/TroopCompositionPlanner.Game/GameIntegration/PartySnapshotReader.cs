@@ -43,6 +43,8 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         private readonly IPlannerLog log;
         private object probedContext;
         private TroopRoster probedMembers, probedPrisoners;
+        private TroopRoster probedOtherMembers, probedOtherPrisoners;
+        private long otherMembersIdentity, otherPrisonersIdentity;
         private long contextIdentity, membersIdentity, prisonersIdentity;
         private IEnumerator<CharacterObject> catalogEntries;
         private List<TroopDefinition> catalogDefinitions;
@@ -181,6 +183,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                 var main = MobileParty.MainParty;
                 if (main == null) return false;
                 TroopRoster members = main.MemberRoster, prisoners = main.PrisonRoster;
+                TroopRoster otherMembers = null, otherPrisoners = null;
                 object context = main.Party;
                 if (viewModel != null)
                 {
@@ -193,13 +196,20 @@ namespace TroopCompositionPlanner.Game.GameIntegration
                     if (logic.MemberRosters == null || logic.PrisonerRosters == null ||
                         logic.MemberRosters.Length <= side || logic.PrisonerRosters.Length <= side) return false;
                     members = logic.MemberRosters[side]; prisoners = logic.PrisonerRosters[side]; context = logic;
+                    int opposite = (int)(left ? PartyScreenLogic.PartyRosterSide.Right : PartyScreenLogic.PartyRosterSide.Left);
+                    // An absent opposite roster hides only that category; player's data remains valid.
+                    if (logic.MemberRosters.Length > opposite) otherMembers = logic.MemberRosters[opposite];
+                    if (logic.PrisonerRosters.Length > opposite) otherPrisoners = logic.PrisonerRosters[opposite];
                 }
                 if (members == null || prisoners == null) return false;
                 if (!ReferenceEquals(probedContext, context)) { probedContext = context; contextIdentity++; }
                 if (!ReferenceEquals(probedMembers, members)) { probedMembers = members; membersIdentity++; }
                 if (!ReferenceEquals(probedPrisoners, prisoners)) { probedPrisoners = prisoners; prisonersIdentity++; }
+                if (!ReferenceEquals(probedOtherMembers, otherMembers)) { probedOtherMembers = otherMembers; otherMembersIdentity++; }
+                if (!ReferenceEquals(probedOtherPrisoners, otherPrisoners)) { probedOtherPrisoners = otherPrisoners; otherPrisonersIdentity++; }
                 stamp = new RosterStamp(contextIdentity, membersIdentity, prisonersIdentity, members.VersionNo, prisoners.VersionNo,
-                    members.TotalHeroes, main.Party.PartySizeLimit, viewModel != null);
+                    members.TotalHeroes, main.Party.PartySizeLimit, viewModel != null,
+                    otherMembersIdentity, otherPrisonersIdentity, otherMembers?.VersionNo ?? 0, otherPrisoners?.VersionNo ?? 0);
                 return true;
             }
             catch (Exception exception) { log.Error("ProbeRosterFailed", exception); return false; }
@@ -212,7 +222,9 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             {
                 RosterStamp before, after;
                 if (expected == null || !TryProbe(viewModel, out before) || !expected.Equals(before)) return false;
-                var copy = new PlannerSnapshot(CopyRoster(probedMembers), CopyRoster(probedPrisoners));
+                var copy = new PlannerSnapshot(CopyRoster(probedMembers), CopyRoster(probedPrisoners),
+                    probedOtherMembers == null ? null : CopyRoster(probedOtherMembers),
+                    probedOtherPrisoners == null ? null : CopyRoster(probedOtherPrisoners));
                 if (!TryProbe(viewModel, out after) || !expected.Equals(after)) return false;
                 snapshot = copy;
                 return true;
@@ -223,6 +235,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public void ClearContext()
         {
             probedContext = null; probedMembers = null; probedPrisoners = null;
+            probedOtherMembers = probedOtherPrisoners = null; otherMembersIdentity++; otherPrisonersIdentity++;
             contextIdentity++; membersIdentity++; prisonersIdentity++;
             ResetCatalog();
         }

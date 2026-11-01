@@ -135,5 +135,8 @@
     <string id="tcp_mcm_excess_hint" text="Zeigt eine zusätzliche gelbe Warnung, wenn Soldatenkennzeichnungen aktiv sind. Ziel- oder Ausbildungskennzeichnung bleibt erhalten." />
     <string id="tcp_mcm_hints" text="Ausführliche Hinweise anzeigen" />
     <string id="tcp_mcm_hints_hint" text="Steuert die ausführlichen Hinweise für Truppenkennzeichnungen und Vorlagendetails. Spielhinweise bleiben unverändert." />
+      <string id="tcp_transfer_boundary" text="Diese Seite zählt nicht zu deiner Truppenzusammenstellung. Die Zielstatistiken unten beziehen sich nur auf die aktuelle Vorschau deiner Gruppe. Übertragungen werden erst nach Bestätigung wirksam." />
+    <string id="tcp_transfer_training_hint" text="Kann zu einem Zieltruppentyp aufgewertet werden. Nach der Aufnahme als eigene Soldaten werden gemeinsame Aufwertungswege anhand der positiven Anteile der erreichbaren Ziele aufgeteilt. Sind alle Anteile null, erfolgt keine Zuweisung. Gefangene zählen nicht als Soldaten." />
+    <string id="tcp_transfer_unknown_hint" text="Truppen- oder Aufwertungsdaten konnten nicht überprüft werden. Es wird kein Ausbildungsweg angenommen." />
   </strings>
 </base>

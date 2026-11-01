@@ -35,6 +35,12 @@ namespace TroopCompositionPlanner.Core.Calculations
         {
             return CompositionCalculator.CalculatePrepared(preset, gameLimit, members, prisoners, graph, classifier);
         }
+
+        public TroopCompositionPlanner.Core.Presentation.TransferRosterResult ClassifyTransfers(
+            RosterSnapshot members, RosterSnapshot prisoners, TroopCompositionPlanner.Core.Presentation.TransferRosterResult previous = null)
+        {
+            return new TroopCompositionPlanner.Core.Presentation.TransferRosterResult(preset, classifier, members, prisoners, previous);
+        }
     }
 
     public static class CompositionCalculator

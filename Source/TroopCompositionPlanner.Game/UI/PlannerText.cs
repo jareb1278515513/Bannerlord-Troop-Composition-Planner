@@ -10,6 +10,9 @@ namespace TroopCompositionPlanner.Game.UI
         // English fallbacks. Native translations follow the game; cached embedded catalogs allow an override.
         private static readonly Dictionary<string, string> Defaults = new Dictionary<string, string>
         {
+            ["transfer_boundary"] = "This side is outside your composition. The target statistics below refer only to your party's current preview; transfers take effect when confirmed.",
+            ["transfer_training_hint"] = "Can upgrade into a target. After joining your soldiers, shared routes are split by the reachable targets' positive ratios; all-zero ratios remain unassigned. Prisoners are not counted as soldiers.",
+            ["transfer_unknown_hint"] = "Troop or upgrade data could not be verified. No training route is assumed.",
             ["mcm_general"] = "General",
             ["mcm_display"] = "Display",
             ["mcm_language"] = "Mod language",

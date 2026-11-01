@@ -15,6 +15,7 @@ namespace TroopCompositionPlanner.Game.UI
     {
         private CampaignPlannerSession session;
         private CompositionResult lastResult;
+        private TroopCompositionPlanner.Core.Presentation.TransferRosterResult lastTransfer;
         private PlannerRefreshStatus lastStatus;
         private long lastConfigurationRevision;
         private bool lastContext, initialized, finalized;
@@ -73,14 +74,14 @@ namespace TroopCompositionPlanner.Game.UI
             TcpOverview.Editor.Tick();
             var refresh = session.Refresh;
             bool context = session.IsValidScreenContext;
-            if (initialized && ReferenceEquals(lastResult, refresh.Result) && lastStatus == refresh.Status && lastContext == context &&
+            if (initialized && ReferenceEquals(lastResult, refresh.Result) && ReferenceEquals(lastTransfer, refresh.TransferResult) && lastStatus == refresh.Status && lastContext == context &&
                 lastConfigurationRevision == session.Presets.Revision) return;
             TcpOverview.Update(refresh.Result, refresh.Preset, refresh.Status, context);
             TcpOverview.ConfigurationStatusText = session.Presets.IssueCode == null ? "" :
                 PlannerText.Get(session.Presets.IssueCode == "ConfigurationLoadFailed" || session.Presets.IssueCode == "ConfigurationCaptureFailed"
                     ? "configuration_unavailable" : "configuration_preserved");
             MemberStatusHost.Publish(ViewModel, session);
-            lastResult = refresh.Result; lastStatus = refresh.Status; lastContext = context;
+            lastResult = refresh.Result; lastTransfer = refresh.TransferResult; lastStatus = refresh.Status; lastContext = context;
             lastConfigurationRevision = session.Presets.Revision; initialized = true;
         }
 

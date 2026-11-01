@@ -135,5 +135,8 @@
     <string id="tcp_mcm_excess_hint" text="兵士ラベルが有効な場合、超過を黄色で別に表示します。元の目標・育成ラベルは保持します。" />
     <string id="tcp_mcm_hints" text="詳細な説明を表示" />
     <string id="tcp_mcm_hints_hint" text="兵種ラベルとプラン明細の詳細説明を切り替えます。ゲーム本来の説明には影響しません。" />
+      <string id="tcp_transfer_boundary" text="こちら側は編制人数に含まれません。下の目標統計は、自部隊の現在のプレビューのみを示します。移動は確定後に反映されます。" />
+    <string id="tcp_transfer_training_hint" text="目標兵種に昇格できる兵種です。自部隊の兵士に加わった後、複数の目標に到達できる場合は、到達可能な目標の正の比率に応じて配分されます。すべて0なら未配分となります。捕虜は兵士数に含まれません。" />
+    <string id="tcp_transfer_unknown_hint" text="兵種または昇格データを確認できないため、育成経路は推定しません。" />
   </strings>
 </base>

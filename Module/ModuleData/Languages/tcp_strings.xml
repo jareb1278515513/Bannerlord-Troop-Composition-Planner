@@ -135,5 +135,8 @@
     <string id="tcp_mcm_excess_hint" text="Show the separate yellow excess label when soldier labels are enabled. Keep the original target or training label." />
     <string id="tcp_mcm_hints" text="Show detailed hover hints" />
     <string id="tcp_mcm_hints_hint" text="Control detailed hints for troop labels and preset rows. Native game hints are unchanged." />
+      <string id="tcp_transfer_boundary" text="This side is outside your composition. The target statistics below refer only to your party's current preview; transfers take effect when confirmed." />
+    <string id="tcp_transfer_training_hint" text="Can upgrade into a target. After joining your soldiers, shared routes are split by the reachable targets' positive ratios; all-zero ratios remain unassigned. Prisoners are not counted as soldiers." />
+    <string id="tcp_transfer_unknown_hint" text="Troop or upgrade data could not be verified. No training route is assumed." />
   </strings>
 </base>

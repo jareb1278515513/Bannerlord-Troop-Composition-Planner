@@ -11,7 +11,7 @@
 Planifica la composición de tu ejército en Mount & Blade II: Bannerlord y compara las cantidades objetivo con los efectivos actuales contabilizados.
 
 ![Versión del juego](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![Versión del mod](https://img.shields.io/badge/Version-v0.9.3-blue)
+![Versión del mod](https://img.shields.io/badge/Version-v0.9.4-blue)
 ![Estado de publicación](https://img.shields.io/badge/Status-Pre--release-orange)
 
 [**Descargar**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [Uso](#uso) · [Historial de cambios (en chino)](CHANGELOG.md) · [Informar de un problema](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
@@ -36,7 +36,7 @@ El mod solo ofrece planificación y estadísticas. No recluta, asciende, despide
 
 **Mods necesarios: Harmony, ButterLib, UIExtenderEx y MCM v5**, en versiones compatibles con tu juego.
 
-1. Descarga **`TroopCompositionPlanner-v0.9.3-test.zip`** desde [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases), no un archivo de `Source code`.
+1. Descarga **`TroopCompositionPlanner-v0.9.4-test.zip`** desde [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases), no un archivo de `Source code`.
 2. Cierra el juego y el lanzador. Extrae la carpeta completa `TroopCompositionPlanner` del ZIP en el directorio `Modules` del juego:
 
    ```text
@@ -67,6 +67,8 @@ Abre **MCM → Troop Composition Planner** para las preferencias globales. Se ap
 
 Las tropas con varios destinos posibles se reparten únicamente entre objetivos alcanzables con porcentajes mayores que cero. Si todos esos porcentajes son cero, no se cuentan para ningún objetivo.
 
+Las etiquetas aparecen a ambos lados de la pantalla de interacción del grupo. El lado ajeno al grupo solo muestra la clasificación, no suma efectivos a la composición ni muestra el aviso amarillo de exceso; sus estadísticas al pasar el cursor corresponden a tu grupo. Los traslados actualizan la vista previa y cancelar los revierte. Los prisioneros nunca cuentan como soldados actuales.
+
 <details>
 <summary><strong>Guía de etiquetas</strong></summary>
 
@@ -85,7 +87,7 @@ Una tropa con varios destinos puede contribuir a un excedente solo en algunos de
 
 ## Estado
 
-**v0.9.3 es una versión preliminar de prueba.** En versiones anteriores se ha recibido confirmación de funcionamiento básico dentro del juego, y se han superado 296 pruebas independientes del núcleo, la compilación, las comprobaciones estáticas y las del paquete. El guardado y la carga, la desactivación del mod, el rendimiento en sesiones largas y la compatibilidad con otros mods aún requieren validaciones específicas. El registro en el menú MCM, guardar o cancelar y la persistencia tras reiniciar aún requieren validación manual.
+**v0.9.4 es una versión preliminar de prueba.** En versiones anteriores se ha recibido confirmación de funcionamiento básico dentro del juego, y se han superado 310 pruebas independientes del núcleo, la compilación, las comprobaciones estáticas y las del paquete. El guardado y la carga, la desactivación del mod, el rendimiento en sesiones largas y la compatibilidad con otros mods aún requieren validaciones específicas. El registro en el menú MCM, guardar o cancelar y la persistencia tras reiniciar aún requieren validación manual.
 
 Limitaciones conocidas: no se proporciona el número exacto de prisioneros que se pueden reclutar en ese momento; el filtrado de tropas depende de sus indicadores de ocupación; las configuraciones dañadas conservan sus datos originales y pasan a modo de solo lectura, sin una herramienta interactiva de recuperación por ahora.
 

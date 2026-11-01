@@ -135,5 +135,8 @@
     <string id="tcp_mcm_excess_hint" text="士兵标签开启时显示独立黄色超额标签，原有目标或培养标签保留。" />
     <string id="tcp_mcm_hints" text="显示详细悬停说明" />
     <string id="tcp_mcm_hints_hint" text="控制兵种标签和方案明细的详细悬停说明，不影响游戏原版提示。" />
+      <string id="tcp_transfer_boundary" text="此侧不计入你的编制。下方目标统计只反映玩家部队的当前预览，转移在确认后才生效。" />
+    <string id="tcp_transfer_training_hint" text="可升级为目标兵种。加入己方士兵后，共享路线按可达目标的正比例分摊；比例全为零时不分配。俘虏不计入士兵人数。" />
+    <string id="tcp_transfer_unknown_hint" text="兵种或升级数据无法核验，不推定培养路线。" />
   </strings>
 </base>

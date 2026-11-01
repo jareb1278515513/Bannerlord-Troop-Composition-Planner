@@ -1,0 +1,6 @@
+<Widget Id="TcpTransferStatusRoot" DataSource="{TcpTransferStatus}" IsVisible="@IsVisible" DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" MarginLeft="!Image.MarginLeft" MarginBottom="1">
+  <Children>
+    <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Party.Text.TroopInfo" Brush.FontSize="14" Brush.FontColor="@BadgeColor" Text="@BadgeText" />
+    <HintWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+  </Children>
+</Widget>

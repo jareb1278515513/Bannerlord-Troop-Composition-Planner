@@ -135,5 +135,8 @@
     <string id="tcp_mcm_excess_hint" text="Muestra un excedente amarillo separado si las etiquetas de soldados están activadas. Conserva la etiqueta de objetivo o entrenamiento." />
     <string id="tcp_mcm_hints" text="Mostrar detalles al pasar el cursor" />
     <string id="tcp_mcm_hints_hint" text="Controla los detalles de etiquetas y filas del plan. No cambia las ayudas originales del juego." />
+      <string id="tcp_transfer_boundary" text="Este lado no cuenta para tu composición. Las estadísticas de objetivos de abajo solo reflejan la vista previa actual de tu grupo; los traslados se hacen efectivos al confirmarlos." />
+    <string id="tcp_transfer_training_hint" text="Puede ascender a una unidad objetivo. Al incorporarse a tus soldados, las rutas compartidas se reparten según las proporciones positivas de los objetivos alcanzables; si todas son cero, quedan sin asignar. Los prisioneros no cuentan como soldados." />
+    <string id="tcp_transfer_unknown_hint" text="No se pudieron verificar los datos de la unidad o de sus ascensos. No se presupone ninguna ruta de formación." />
   </strings>
 </base>

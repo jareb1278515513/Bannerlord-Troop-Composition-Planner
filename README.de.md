@@ -11,7 +11,7 @@
 Plane die Zusammensetzung deiner Armee in Mount & Blade II: Bannerlord und vergleiche Sollstärken mit den aktuell angerechneten Truppen.
 
 ![Spielversion](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![Mod-Version](https://img.shields.io/badge/Version-v0.9.3-blue)
+![Mod-Version](https://img.shields.io/badge/Version-v0.9.4-blue)
 ![Veröffentlichungsstatus](https://img.shields.io/badge/Status-Pre--release-orange)
 
 [**Herunterladen**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [Verwendung](#verwendung) · [Änderungsprotokoll (Chinesisch)](CHANGELOG.md) · [Problem melden](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
@@ -36,7 +36,7 @@ Die Mod dient ausschließlich der Planung und Statistik. Sie rekrutiert, verbess
 
 **Benötigte Mods: Harmony, ButterLib, UIExtenderEx und MCM v5**, jeweils in einer mit deinem Spiel kompatiblen Version.
 
-1. Lade **`TroopCompositionPlanner-v0.9.3-test.zip`** unter [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) herunter, nicht eines der `Source code`-Archive.
+1. Lade **`TroopCompositionPlanner-v0.9.4-test.zip`** unter [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) herunter, nicht eines der `Source code`-Archive.
 2. Schließe das Spiel und den Launcher. Entpacke den vollständigen Ordner `TroopCompositionPlanner` aus der ZIP-Datei in das Verzeichnis `Modules` des Spiels:
 
    ```text
@@ -67,6 +67,8 @@ Globale Einstellungen findest du unter **MCM → Troop Composition Planner**. Si
 
 Truppen mit mehreren möglichen Zielen werden nur auf erreichbare Ziele mit Anteilen größer als null verteilt. Sind all diese Anteile null, werden sie keinem Ziel angerechnet.
 
+Markierungen erscheinen auf beiden Seiten des Truppenfensters. Die Seite außerhalb deiner Gruppe zeigt nur die Zuordnung, zählt nicht zur Zusammenstellung und erhält keine gelbe Überschussmarkierung. Ihre Zielstatistiken beim Darüberfahren beziehen sich auf deine Gruppe. Übertragungen aktualisieren die Vorschau; Abbrechen stellt den Ausgangszustand wieder her. Gefangene zählen nie als vorhandene Soldaten.
+
 <details>
 <summary><strong>Bedeutung der Kennzeichnungen</strong></summary>
 
@@ -85,7 +87,7 @@ Bei auf mehrere Ziele verteilten Truppen können nur einige Zuordnungen von eine
 
 ## Aktueller Stand
 
-**v0.9.3 ist eine Vorabversion zu Testzwecken.** Für frühere Versionen liegen Rückmeldungen zur grundlegenden Nutzbarkeit im Spiel vor. 296 unabhängige Kerntests sowie Kompilierung, statische Prüfungen und Paketprüfungen wurden erfolgreich abgeschlossen. Speichern und Laden, das Deaktivieren der Mod, die Leistung bei längeren Spielsitzungen und die Kompatibilität mit anderen Mods müssen noch gesondert überprüft werden. Die MCM-Menüregistrierung, Speichern/Abbrechen und die Beibehaltung der Einstellungen nach einem Neustart müssen noch manuell geprüft werden.
+**v0.9.4 ist eine Vorabversion zu Testzwecken.** Für frühere Versionen liegen Rückmeldungen zur grundlegenden Nutzbarkeit im Spiel vor. 310 unabhängige Kerntests sowie Kompilierung, statische Prüfungen und Paketprüfungen wurden erfolgreich abgeschlossen. Speichern und Laden, das Deaktivieren der Mod, die Leistung bei längeren Spielsitzungen und die Kompatibilität mit anderen Mods müssen noch gesondert überprüft werden. Die MCM-Menüregistrierung, Speichern/Abbrechen und die Beibehaltung der Einstellungen nach einem Neustart müssen noch manuell geprüft werden.
 
 Bekannte Einschränkungen: Die genaue Zahl aktuell rekrutierbarer Gefangener wird nicht angegeben. Der Truppenfilter beruht auf den Berufskennzeichnungen der Truppen. Beschädigte Konfigurationen bleiben im Original erhalten und werden schreibgeschützt behandelt; ein interaktives Wiederherstellungswerkzeug ist noch nicht vorhanden.
 
