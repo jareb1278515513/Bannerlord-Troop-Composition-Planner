@@ -17,6 +17,8 @@ namespace TroopCompositionPlanner.Game.UI
         internal const int HintTargetLimit = 8;
         private MemberStatusIndex index;
         private MemberStatusRow rendered;
+        private TroopIdentity renderedIdentity;
+        private bool statisticsCurrent;
         private long hintRevision = -1;
         private string nativeName, badgeText = "", excessText = "", colorKey;
         private Color badgeColor = Color.White;
@@ -32,24 +34,27 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public float BadgeHeight => excessVisible ? 36f : 18f;
 
         internal void InvalidateText() { textDirty = true; hintRevision = -1; }
-        internal void Update(MemberStatusIndex next, string troopId, string name)
+        internal void Update(MemberStatusIndex next, string troopId, string name, TroopIdentity identity = null, bool current = true)
         {
             var row = next?.Find(troopId);
-            if (!PlannerSettingsBridge.Current.ShowSoldierLabels || row == null || !row.IsVisible)
+            if (!PlannerSettingsBridge.Current.ShowSoldierLabels || (row == null ? identity == null || !identity.IsVisible(false) : !row.IsVisible))
             {
-                EndOwnedHint(); index = null; rendered = null; nativeName = null;
+                EndOwnedHint(); index = null; rendered = null; renderedIdentity = null; statisticsCurrent = false; nativeName = null;
                 SetExcess(false); SetVisible(false); return;
             }
-            bool changed = !ReferenceEquals(rendered, row) || nativeName != name || textDirty;
-            index = next; rendered = row; nativeName = name;
+            bool changed = !ReferenceEquals(rendered, row) || !ReferenceEquals(renderedIdentity, identity) || nativeName != name || textDirty;
+            index = next; rendered = row; renderedIdentity = identity; nativeName = name; statisticsCurrent = current && row != null;
+            var status = row?.Status ?? identity.Status;
             if (changed)
             {
                 string key, color;
-                switch (row.Status)
+                switch (status)
                 {
                     case TroopStatus.Target: key = "member_target"; color = "#87D99AFF"; break;
                     case TroopStatus.Training: key = "member_training"; color = "#8EC8FFFF"; break;
-                    case TroopStatus.Ambiguous: key = row.UnassignedCount > 0 ? "member_ambiguous" : "member_assigned"; color = row.UnassignedCount > 0 ? "#D3D6DFFF" : "#8EC8FFFF"; break;
+                    case TroopStatus.Ambiguous:
+                        bool unassigned = row != null ? row.UnassignedCount > 0 : !identity.HasPositiveRatio;
+                        key = unassigned ? "member_ambiguous" : "member_assigned"; color = unassigned ? "#D3D6DFFF" : "#8EC8FFFF"; break;
                     case TroopStatus.NonTarget: key = "member_nontarget"; color = "#FF9A88FF"; break;
                     default: key = "member_unresolved"; color = "#D3D6DFFF"; break;
                 }
@@ -58,11 +63,11 @@ namespace TroopCompositionPlanner.Game.UI
                 if (colorKey != color) { colorKey = color; badgeColor = Color.ConvertStringToColor(color); OnPropertyChangedWithValue(badgeColor, nameof(BadgeColor)); }
                 string warning = PlannerText.Get("member_overflow");
                 if (excessText != warning) { excessText = warning; OnPropertyChangedWithValue(warning, nameof(ExcessText)); }
-                SetExcess(PlannerSettingsBridge.Current.ShowExcess && row.IsOverTarget);
+                SetExcess(PlannerSettingsBridge.Current.ShowExcess && row?.IsOverTarget == true);
                 textDirty = false;
             }
             SetVisible(true);
-            if (!PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
+            if (!statisticsCurrent || !PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
             else if (hintActive && (changed || hintRevision != index.Revision)) ShowHint();
         }
 
@@ -75,7 +80,7 @@ namespace TroopCompositionPlanner.Game.UI
         }
         public void ExecuteBeginHint()
         {
-            try { if (PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
+            try { if (statisticsCurrent && PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
         public void ExecuteEndHint()
@@ -139,7 +144,7 @@ namespace TroopCompositionPlanner.Game.UI
         }
         public override void OnFinalize()
         {
-            try { EndOwnedHint(); index = null; rendered = null; }
+            try { EndOwnedHint(); index = null; rendered = null; renderedIdentity = null; }
             finally { base.OnFinalize(); }
         }
     }

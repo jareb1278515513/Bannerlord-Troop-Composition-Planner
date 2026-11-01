@@ -174,6 +174,23 @@ namespace TroopCompositionPlanner.Game.GameIntegration
             }
         }
 
+        // Validate cached display scope without copying, probing versions or allocating stamps.
+        internal bool MatchesDisplayContext(PartyVM viewModel)
+        {
+            var main = MobileParty.MainParty;
+            var logic = viewModel?.PartyScreenLogic;
+            if (main == null || logic == null || !ReferenceEquals(probedContext, logic)) return false;
+            bool left = ReferenceEquals(logic.LeftOwnerParty, main.Party), right = ReferenceEquals(logic.RightOwnerParty, main.Party);
+            if (left == right) return false;
+            int side = (int)(left ? PartyScreenLogic.PartyRosterSide.Left : PartyScreenLogic.PartyRosterSide.Right);
+            int opposite = (int)(left ? PartyScreenLogic.PartyRosterSide.Right : PartyScreenLogic.PartyRosterSide.Left);
+            var members = logic.MemberRosters; var prisoners = logic.PrisonerRosters;
+            if (members == null || prisoners == null || members.Length <= side || prisoners.Length <= side) return false;
+            return ReferenceEquals(members[side], probedMembers) && ReferenceEquals(prisoners[side], probedPrisoners) &&
+                ReferenceEquals(members.Length > opposite ? members[opposite] : null, probedOtherMembers) &&
+                ReferenceEquals(prisoners.Length > opposite ? prisoners[opposite] : null, probedOtherPrisoners);
+        }
+
         // Probe only references/counters; no enumeration or immutable roster copy here.
         public bool TryProbe(PartyVM viewModel, out RosterStamp stamp)
         {

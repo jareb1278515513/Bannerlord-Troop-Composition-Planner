@@ -18,6 +18,7 @@ namespace TroopCompositionPlanner.Game.UI
         private string troopId, resolvedName, name = "", counts = "", gaps = "", hintText;
         private bool nameWasAvailable;
         private bool hintActive;
+        private bool statisticsCurrent = true;
         private TargetDetailRow rendered;
         private HintViewModel hint = new HintViewModel();
         [DataSourceProperty] public string NameText { get => name; private set => SetText(ref name, value, nameof(NameText)); }
@@ -59,10 +60,11 @@ namespace TroopCompositionPlanner.Game.UI
         }
 
         internal void InvalidateLanguage() { rendered = null; troopId = null; }
+        internal void SetStatisticsCurrent(bool value) { statisticsCurrent = value; if (!value) EndOwnedHint(); }
 
         public void ExecuteBeginHint()
         {
-            try { if (PlannerSettingsBridge.Current.ShowDetailedHints) { hintActive = true; hint.ExecuteBeginHint(); } }
+            try { if (statisticsCurrent && PlannerSettingsBridge.Current.ShowDetailedHints) { hintActive = true; hint.ExecuteBeginHint(); } }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
 
@@ -91,6 +93,7 @@ namespace TroopCompositionPlanner.Game.UI
         private ReadOnlyCollection<TargetDetailRow> renderedRows;
         private string pageText = "";
         private bool hasTargets, canPrevious, canNext;
+        private bool statisticsCurrent = true;
         [DataSourceProperty] public MBBindingList<TargetDetailRowViewModel> Rows { get; } = new MBBindingList<TargetDetailRowViewModel>();
         [DataSourceProperty] public string TitleText => PlannerText.Get("target_title");
         [DataSourceProperty] public string PreviousText => PlannerText.Get("target_previous");
@@ -100,7 +103,11 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public bool CanPrevious => canPrevious;
         [DataSourceProperty] public bool CanNext => canNext;
 
-        internal void SetResult(CompositionResult result) { presenter.SetResult(result); if (presenter.IsExpanded || result == null) Sync(); }
+        internal void SetResult(CompositionResult result, bool current = true)
+        {
+            if (statisticsCurrent != current) { statisticsCurrent = current; foreach (var row in Rows) row.SetStatisticsCurrent(current); }
+            presenter.SetResult(result); if (presenter.IsExpanded || result == null) Sync();
+        }
         internal void SetExpanded(bool value) { if (presenter.IsExpanded == value) return; presenter.SetExpanded(value); Sync(); }
         internal void RefreshLanguage()
         {
@@ -120,6 +127,7 @@ namespace TroopCompositionPlanner.Game.UI
                 for (int i = 0; i < presenter.Rows.Count; i++)
                 {
                     if (i == Rows.Count) Rows.Add(new TargetDetailRowViewModel());
+                    Rows[i].SetStatisticsCurrent(statisticsCurrent);
                     Rows[i].Update(presenter.Rows[i]);
                 }
                 renderedRows = presenter.Rows;

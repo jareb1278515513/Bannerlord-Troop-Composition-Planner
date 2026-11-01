@@ -16,6 +16,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public PlannerRefreshCoordinator Refresh { get; }
         public PresetRepository Presets { get; }
         public bool IsValidScreenContext { get; private set; }
+        internal bool CanDisplayCachedRows => !disposed && IsValidScreenContext && Refresh.DisplayResult != null && reader.MatchesDisplayContext(screen);
 
         public CampaignPlannerSession(IPlannerLog log)
         {
@@ -67,7 +68,7 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         {
             if (disposed || !ReferenceEquals(screen, viewModel)) return;
             screen = null; IsValidScreenContext = false;
-            Refresh.SetForeground(false); Refresh.NotifyMainRosterChanged();
+            Refresh.SetForeground(false); Refresh.NotifyChanged();
         }
 
         // Constant-time scope check; no row, roster or catalog enumeration and no private fields.

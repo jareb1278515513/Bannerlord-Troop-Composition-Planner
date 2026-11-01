@@ -17,6 +17,8 @@ namespace TroopCompositionPlanner.Game.UI
         private static CampaignPlannerSession session;
         private static bool pending, prisonersPending;
         private static TransferRosterResult transfer;
+        private static RosterIdentityCache identities;
+        private static bool statisticsCurrent;
 
         internal static LinkedListNode<WeakReference<PartyMemberStatusMixin>> Register(PartyMemberStatusMixin row)
         { pending = prisonersPending = true; return Rows.AddLast(new WeakReference<PartyMemberStatusMixin>(row)); }
@@ -46,7 +48,7 @@ namespace TroopCompositionPlanner.Game.UI
             PartyVM previous;
             if (next == null && (owner == null || !owner.TryGetTarget(out previous) || !ReferenceEquals(previous, screen))) return;
             owner = next == null ? null : new WeakReference<PartyVM>(screen);
-            session = next; transfer = null; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true;
+            session = next; transfer = null; identities = null; statisticsCurrent = false; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true;
             Flush();
         }
 
@@ -54,10 +56,14 @@ namespace TroopCompositionPlanner.Game.UI
         {
             PartyVM active;
             if (owner == null || !owner.TryGetTarget(out active) || !ReferenceEquals(active, screen) || !ReferenceEquals(session, current)) return;
-            CompositionResult result = current != null && current.IsValidScreenContext ? current.Refresh.Result : null;
+            CompositionResult result = current != null && current.CanDisplayCachedRows ? current.Refresh.DisplayResult : null;
+            var next = result == null ? null : current.Refresh.DisplayTransferResult;
+            bool ready = result != null && current.Refresh.Status == TroopCompositionPlanner.Core.Refresh.PlannerRefreshStatus.Ready;
+            if (statisticsCurrent != ready) { statisticsCurrent = ready; pending = prisonersPending = true; }
+            if (!ReferenceEquals(Index.Result, result) || !ReferenceEquals(transfer, next))
+                identities = result == null ? null : new RosterIdentityCache(result, next, identities);
             if (Index.SetResult(result)) { pending = true; if (transfer?.HasPrisoners == true) prisonersPending = true; }
             if (PrisonerIndex.SetResult(result?.Prisoners)) prisonersPending = true;
-            var next = result == null ? null : current.Refresh.TransferResult;
             if (!ReferenceEquals(transfer, next) && (next == null || !next.HasSameMembers(transfer))) pending = true;
             if (!ReferenceEquals(transfer, next) && (next == null || !next.HasSamePrisoners(transfer))) prisonersPending = true;
             transfer = next;
@@ -72,7 +78,7 @@ namespace TroopCompositionPlanner.Game.UI
             if (owner != null) owner.TryGetTarget(out active);
             var members = updateMembers ? new HashSet<PartyCharacterVM>() : null;
             var prisoners = updatePrisoners ? new HashSet<PartyCharacterVM>() : null;
-            if (active != null && session != null && session.IsValidScreenContext && Index.Result != null)
+            if (active != null && session != null && session.CanDisplayCachedRows && Index.Result != null)
             {
                 // Both sides may contain player rows. Roster identity/owner checks below decide scope.
                 if (updateMembers)
@@ -93,19 +99,22 @@ namespace TroopCompositionPlanner.Game.UI
                 if (!node.Value.TryGetTarget(out row)) Rows.Remove(node);
                 else
                 {
+                    var identity = identities?.Find(row.NativeRow.Character?.StringId);
+                    row.SetIdentity(identity, statisticsCurrent);
+                    bool updateTransfer = row.NativeRow.IsPrisoner ? updatePrisoners : updateMembers;
+                    bool present = updateTransfer && (row.NativeRow.IsPrisoner ? prisoners.Contains(row.NativeRow) : members.Contains(row.NativeRow));
+                    bool outside = present && session != null && session.IsTransferRow(row.NativeRow);
+                    // Show the new role before hiding the previous widget when a native row is reused.
+                    if (outside) row.UpdateTransfer(transfer, Index);
                     if (updateMembers) row.Update(members.Contains(row.NativeRow) && session != null && session.OwnsMemberRow(row.NativeRow) ? Index : null);
                     if (updatePrisoners) row.UpdatePrisoners(prisoners.Contains(row.NativeRow) && session != null && session.OwnsPrisonerRow(row.NativeRow) ? PrisonerIndex : null);
-                    if (row.NativeRow.IsPrisoner ? updatePrisoners : updateMembers)
-                    {
-                        bool present = row.NativeRow.IsPrisoner ? prisoners.Contains(row.NativeRow) : members.Contains(row.NativeRow);
-                        row.UpdateTransfer(present && session != null && session.IsTransferRow(row.NativeRow) ? transfer : null, Index);
-                    }
+                    if (updateTransfer && !outside) row.UpdateTransfer(null, Index);
                 }
                 node = next;
             }
         }
 
         internal static void Clear()
-        { owner = null; session = null; transfer = null; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true; Flush(); }
+        { owner = null; session = null; transfer = null; identities = null; statisticsCurrent = false; Index.Clear(); PrisonerIndex.Clear(); pending = prisonersPending = true; Flush(); }
     }
 }

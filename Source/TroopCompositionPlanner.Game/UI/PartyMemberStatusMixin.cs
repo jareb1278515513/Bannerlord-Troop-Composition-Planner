@@ -13,6 +13,8 @@ namespace TroopCompositionPlanner.Game.UI
     {
         private LinkedListNode<WeakReference<PartyMemberStatusMixin>> registration;
         private bool finalized;
+        private TroopIdentity identity;
+        private bool statisticsCurrent;
         internal PartyCharacterVM NativeRow => ViewModel;
         [DataSourceProperty] public MemberStatusBadgeViewModel TcpMemberStatus { get; }
         [DataSourceProperty] public PrisonerStatusBadgeViewModel TcpPrisonerStatus { get; }
@@ -38,21 +40,25 @@ namespace TroopCompositionPlanner.Game.UI
 
         internal void Update(MemberStatusIndex index)
         {
-            if (!finalized) TcpMemberStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name);
+            if (!finalized) TcpMemberStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name,
+                index == null ? null : identity, statisticsCurrent);
         }
         internal void UpdatePrisoners(PrisonerStatusIndex index)
         {
-            if (!finalized) TcpPrisonerStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name);
+            if (!finalized) TcpPrisonerStatus.Update(index, index == null ? null : ViewModel.Character?.StringId, index == null ? null : ViewModel.Name,
+                index == null ? null : identity, statisticsCurrent);
         }
         internal void UpdateTransfer(TransferRosterResult result, MemberStatusIndex player)
         {
             if (!finalized) TcpTransferStatus.Update(result, player, ViewModel.IsPrisoner,
-                result == null ? null : ViewModel.Character?.StringId, result == null ? null : ViewModel.Name);
+                result == null ? null : ViewModel.Character?.StringId, result == null ? null : ViewModel.Name,
+                result == null ? null : identity, statisticsCurrent);
         }
+        internal void SetIdentity(TroopIdentity value, bool current) { identity = value; statisticsCurrent = current; }
         public override void OnFinalize()
         {
             if (finalized) return;
-            finalized = true; MemberStatusHost.Unregister(registration); registration = null;
+            finalized = true; identity = null; MemberStatusHost.Unregister(registration); registration = null;
             try { try { TcpMemberStatus?.OnFinalize(); } finally { try { TcpPrisonerStatus?.OnFinalize(); } finally { TcpTransferStatus?.OnFinalize(); } } }
             catch (Exception exception) { new PlannerLog().Error("FinalizeMemberBadgeFailed", exception); }
         }

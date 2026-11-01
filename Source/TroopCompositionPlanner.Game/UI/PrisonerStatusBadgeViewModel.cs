@@ -16,6 +16,8 @@ namespace TroopCompositionPlanner.Game.UI
         internal const int HintTargetLimit = 8;
         private PrisonerStatusIndex index;
         private PrisonerStatusRow rendered;
+        private TroopIdentity renderedIdentity;
+        private bool statisticsCurrent;
         private string nativeName, badgeText = "", colorKey;
         private Color badgeColor = Color.White;
         private bool visible, textDirty, hintActive;
@@ -25,20 +27,20 @@ namespace TroopCompositionPlanner.Game.UI
         [DataSourceProperty] public Color BadgeColor => badgeColor;
 
         internal void InvalidateText() { textDirty = true; }
-        internal void Update(PrisonerStatusIndex next, string troopId, string name)
+        internal void Update(PrisonerStatusIndex next, string troopId, string name, TroopIdentity identity = null, bool current = true)
         {
             var row = next?.Find(troopId);
-            if (!PlannerSettingsBridge.Current.ShowPrisonerLabels || row == null || !row.IsVisible)
+            if (!PlannerSettingsBridge.Current.ShowPrisonerLabels || (row == null ? identity == null || !identity.IsVisible(true) : !row.IsVisible))
             {
-                EndOwnedHint(); index = null; rendered = null; nativeName = null;
+                EndOwnedHint(); index = null; rendered = null; renderedIdentity = null; statisticsCurrent = false; nativeName = null;
                 SetVisible(false); return;
             }
-            bool changed = !ReferenceEquals(rendered, row) || nativeName != name || textDirty;
-            index = next; rendered = row; nativeName = name;
+            bool changed = !ReferenceEquals(rendered, row) || !ReferenceEquals(renderedIdentity, identity) || nativeName != name || textDirty;
+            index = next; rendered = row; renderedIdentity = identity; nativeName = name; statisticsCurrent = current && row != null;
             if (changed)
             {
                 string key, color;
-                switch (row.Status)
+                switch (row?.Status ?? identity.Status)
                 {
                     case TroopStatus.Target: key = "prisoner_target"; color = "#87D99AFF"; break;
                     case TroopStatus.Training:
@@ -51,14 +53,14 @@ namespace TroopCompositionPlanner.Game.UI
                 textDirty = false;
             }
             SetVisible(true);
-            if (!PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
+            if (!statisticsCurrent || !PlannerSettingsBridge.Current.ShowDetailedHints) EndOwnedHint();
             else if (hintActive && changed) ShowHint();
         }
         private void SetVisible(bool value)
         { if (visible != value) { visible = value; OnPropertyChangedWithValue(value, nameof(IsVisible)); } }
         public void ExecuteBeginHint()
         {
-            try { if (PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
+            try { if (statisticsCurrent && PlannerSettingsBridge.Current.ShowDetailedHints && visible && rendered != null && index?.Result != null) ShowHint(); }
             catch (Exception exception) { PlannerUiHost.Fail(exception); }
         }
         public void ExecuteEndHint()
@@ -99,7 +101,7 @@ namespace TroopCompositionPlanner.Game.UI
         }
         public override void OnFinalize()
         {
-            try { EndOwnedHint(); index = null; rendered = null; }
+            try { EndOwnedHint(); index = null; rendered = null; renderedIdentity = null; }
             finally { base.OnFinalize(); }
         }
     }

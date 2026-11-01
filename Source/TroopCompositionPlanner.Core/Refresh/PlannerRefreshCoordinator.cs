@@ -40,6 +40,9 @@ namespace TroopCompositionPlanner.Core.Refresh
             Members == other.Members && Prisoners == other.Prisoners &&
             MemberVersion == other.MemberVersion && PrisonerVersion == other.PrisonerVersion &&
             HeroCount == other.HeroCount && GameLimit == other.GameLimit && IsTemporary == other.IsTemporary;
+        public bool SameContext(RosterStamp other) => other != null && Context == other.Context &&
+            Members == other.Members && Prisoners == other.Prisoners && OtherMembers == other.OtherMembers &&
+            OtherPrisoners == other.OtherPrisoners && IsTemporary == other.IsTemporary;
         public bool Equals(RosterStamp other) => SamePlayer(other) &&
             OtherMembers == other.OtherMembers && OtherPrisoners == other.OtherPrisoners &&
             OtherMemberVersion == other.OtherMemberVersion && OtherPrisonerVersion == other.OtherPrisonerVersion;
@@ -94,6 +97,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         private RosterStamp lastStamp;
         private long generation;
         private double remaining;
+        private double displayWait;
         private int failures;
         private bool dirty = true;
         private bool warmingCatalog;
@@ -101,6 +105,9 @@ namespace TroopCompositionPlanner.Core.Refresh
         public CompositionPreset Preset { get; private set; }
         public CompositionResult Result { get; private set; }
         public TroopCompositionPlanner.Core.Presentation.TransferRosterResult TransferResult { get; private set; }
+        // Display-only references, never inputs for quotas, allocation, editing or persistence.
+        public CompositionResult DisplayResult { get; private set; }
+        public TroopCompositionPlanner.Core.Presentation.TransferRosterResult DisplayTransferResult { get; private set; }
         public PlannerRefreshStatus Status { get; private set; } = PlannerRefreshStatus.Waiting;
         public const double PollSeconds = 0.2;
 
@@ -133,12 +140,21 @@ namespace TroopCompositionPlanner.Core.Refresh
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
             generation++; dirty = true; Result = null; TransferResult = null;
+            DisplayResult = null; DisplayTransferResult = null;
+            displayWait = 0;
             Status = PlannerRefreshStatus.Waiting;
             // Notifications do not reset the deadline: bursts cannot defeat throttling/backoff.
         }
 
         // Automatic shares are derived when visible; real events never persist or clamp headcounts.
-        public void NotifyMainRosterChanged() => NotifyChanged();
+        public void NotifyMainRosterChanged()
+        {
+            if (Status == PlannerRefreshStatus.Disposed) return;
+            if (Status != PlannerRefreshStatus.Waiting) displayWait = 0;
+            generation++; dirty = true; Result = null; TransferResult = null;
+            Status = PlannerRefreshStatus.Waiting;
+            // Keep labels through the existing throttle window; current statistics remain invalid.
+        }
 
         public void InvalidateCatalog()
         {
@@ -156,6 +172,11 @@ namespace TroopCompositionPlanner.Core.Refresh
             if (Status == PlannerRefreshStatus.Disposed) return;
             if (double.IsNaN(elapsedSeconds) || double.IsInfinity(elapsedSeconds) || elapsedSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
+            if (Status == PlannerRefreshStatus.Waiting && DisplayResult != null)
+            {
+                displayWait += elapsedSeconds;
+                if (displayWait > PollSeconds * 2) { DisplayResult = null; DisplayTransferResult = null; }
+            }
             // Only finite catalog warmup is allowed while hidden; never read a roster in the background.
             if (!foreground && !warmingCatalog) return;
             remaining -= elapsedSeconds;
@@ -181,6 +202,7 @@ namespace TroopCompositionPlanner.Core.Refresh
                 RosterStamp stamp;
                 if (!source.TryProbe(out stamp) || stamp == null) { Fail(); return; }
                 if (observedGeneration != generation) return;
+                if (!stamp.SameContext(lastStamp)) { DisplayResult = null; DisplayTransferResult = null; }
                 if (!dirty && stamp.Equals(lastStamp)) return;
                 var previousResult = !dirty && stamp.SamePlayer(lastStamp) ? Result : null;
                 Result = null; Status = PlannerRefreshStatus.Waiting;
@@ -196,9 +218,11 @@ namespace TroopCompositionPlanner.Core.Refresh
                     preparedPreset = effective;
                 }
                 var result = previousResult ?? prepared.Calculate(stamp.GameLimit, snapshot.Members, snapshot.Prisoners);
-                var transfer = prepared.ClassifyTransfers(snapshot.OtherMembers, snapshot.OtherPrisoners, TransferResult);
+                var transfer = prepared.ClassifyTransfers(snapshot.OtherMembers, snapshot.OtherPrisoners, DisplayTransferResult);
                 if (observedGeneration != generation) return; // Preserve notifications received during a read.
                 lastStamp = stamp; Result = result; TransferResult = transfer; dirty = false; failures = 0;
+                DisplayResult = result; DisplayTransferResult = transfer;
+                displayWait = 0;
                 Status = PlannerRefreshStatus.Ready;
             }
             catch (Exception exception)
@@ -217,6 +241,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
             Result = null; TransferResult = null; dirty = true; Status = PlannerRefreshStatus.Unavailable;
+            DisplayResult = null; DisplayTransferResult = null;
             failures = Math.Min(failures + 1, 4);
             remaining = Math.Min(5, Math.Pow(2, failures - 1));
         }
@@ -230,6 +255,7 @@ namespace TroopCompositionPlanner.Core.Refresh
         {
             if (Status == PlannerRefreshStatus.Disposed) return;
             generation++; Result = null; TransferResult = null; graph = null; prepared = null; preparedPreset = null;
+            DisplayResult = null; DisplayTransferResult = null;
             lastStamp = null; Preset = null; Status = PlannerRefreshStatus.Disposed;
             warmingCatalog = false;
             try { (source as IPlannerStagedCatalogSource)?.ResetCatalog(); }

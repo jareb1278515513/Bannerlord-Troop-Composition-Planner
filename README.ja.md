@@ -11,7 +11,7 @@
 『Mount & Blade II: Bannerlord』で兵種ごとの割合を設定し、目標人数と現在の集計人数を確認できるMODです。
 
 ![ゲームバージョン](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![MODバージョン](https://img.shields.io/badge/Version-v0.9.4-blue)
+![MODバージョン](https://img.shields.io/badge/Version-v0.9.5-blue)
 ![リリース状況](https://img.shields.io/badge/Status-Pre--release-orange)
 
 [**ダウンロード**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [使い方](#使い方) · [更新履歴（中国語）](CHANGELOG.md) · [不具合報告](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
@@ -36,7 +36,7 @@
 
 **必須MOD：Harmony、ButterLib、UIExtenderEx、MCM v5**。使用中のゲームバージョンに対応したものを用意してください。
 
-1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) から **`TroopCompositionPlanner-v0.9.4-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
+1. [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) から **`TroopCompositionPlanner-v0.9.5-test.zip`** をダウンロードします。`Source code` はインストール用ではありません。
 2. ゲームとランチャーを終了し、ZIP内の `TroopCompositionPlanner` フォルダー全体を、ゲームの `Modules` フォルダーに展開します。
 
    ```text
@@ -87,7 +87,7 @@
 
 ## 現在の状況
 
-**v0.9.4はプレリリースのテスト版です。** 以前のバージョンではゲーム内で基本的に使用可能との報告があり、310件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。 MCMメニューの登録、保存・キャンセル、再起動後の設定保持は手動検証が必要です。
+**v0.9.5はプレリリースのテスト版です。** 以前のバージョンではゲーム内で基本的に使用可能との報告があり、326件の独立したコアテスト、コンパイル、静的検査、パッケージ検査に合格しています。セーブとロード、MOD無効化時の動作、長時間プレイ時の性能、他のMODとの互換性は、引き続き個別の検証が必要です。 MCMメニューの登録、保存・キャンセル、再起動後の設定保持は手動検証が必要です。
 
 既知の制限：現在募集できる捕虜の正確な人数は表示しません。兵種選択の絞り込みは職業フラグに依存します。破損した設定は元のデータを保持して読み取り専用に切り替わりますが、画面から復旧するツールはまだありません。
 

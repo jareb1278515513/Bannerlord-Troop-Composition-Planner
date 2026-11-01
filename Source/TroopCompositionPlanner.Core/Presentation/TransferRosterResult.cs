@@ -28,6 +28,7 @@ namespace TroopCompositionPlanner.Core.Presentation
         public long MemberRevision { get; }
         public long PrisonerRevision { get; }
         public bool HasPrisoners => prisoners.Count > 0;
+        public IEnumerable<TransferStatusRow> IdentitySources => members.Values.Concat(prisoners.Values);
         public bool HasSameMembers(TransferRosterResult other) => other != null && ReferenceEquals(members, other.members);
         public bool HasSamePrisoners(TransferRosterResult other) => other != null && ReferenceEquals(prisoners, other.prisoners);
         public TransferStatusRow Find(string id, bool prisoner)

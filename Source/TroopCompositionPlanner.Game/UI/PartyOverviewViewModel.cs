@@ -42,12 +42,16 @@ namespace TroopCompositionPlanner.Game.UI
 
         public void ExecuteToggle() { try { IsExpanded = !IsExpanded; } catch (Exception exception) { PlannerUiHost.Fail(exception); } }
 
-        internal void Update(CompositionResult result, CompositionPreset preset, PlannerRefreshStatus state, bool validContext)
+        internal void Update(CompositionResult result, CompositionPreset preset, PlannerRefreshStatus state, bool validContext,
+            CompositionResult display = null)
         {
             Editor.SetContext(validContext ? result : null);
+            bool statisticsCurrent = result != null && state == PlannerRefreshStatus.Ready;
+            // Keep displayed details stable; the editor above receives only current statistics.
+            result = result ?? display;
             IsVisible = validContext;
             if (!validContext) TargetDetails.SetExpanded(false);
-            TargetDetails.SetResult(result);
+            TargetDetails.SetResult(result, statisticsCurrent);
             TargetDetails.SetExpanded(validContext && IsExpanded);
             SchemeText = preset == null ? "" : PlannerText.Get("scheme", "NAME", PlannerText.PresetName(preset.Name));
             if (result == null)
