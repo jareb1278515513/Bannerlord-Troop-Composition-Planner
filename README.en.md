@@ -11,7 +11,7 @@
 Plan your army composition in Mount & Blade II: Bannerlord and compare target troop counts with your current totals.
 
 ![Game version](https://img.shields.io/badge/Bannerlord-v1.4.8-6b813a)
-![Mod version](https://img.shields.io/badge/Version-v0.9.5-blue)
+![Mod version](https://img.shields.io/badge/Version-v0.9.6-blue)
 ![Release status](https://img.shields.io/badge/Status-Pre--release-orange)
 
 [**Download**](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases) · [Usage](#usage) · [Changelog (Chinese)](CHANGELOG.md) · [Report an issue](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/issues)
@@ -36,7 +36,9 @@ The mod provides planning and statistics only. It does not automatically recruit
 
 **Required mods: Harmony, ButterLib, UIExtenderEx, and MCM v5**, using versions compatible with your game.
 
-1. Download **`TroopCompositionPlanner-v0.9.5-test.zip`** from [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases), rather than a `Source code` archive.
+This README describes the current source version. Available downloads depend on the versions published on Releases.
+
+1. Download **`TroopCompositionPlanner-v*-test.zip`** from [Releases](https://github.com/jareb1278515513/Bannerlord-Troop-Composition-Planner/releases), rather than a `Source code` archive.
 2. Close the game and launcher, then extract the entire `TroopCompositionPlanner` folder from the ZIP into the game's `Modules` directory:
 
    ```text
@@ -87,7 +89,7 @@ Only some of a shared troop type's target directions may be over quota; hover fo
 
 ## Status
 
-**v0.9.5 is a pre-release test version.** Basic in-game usability has been reported for earlier versions, and 326 independent core tests, compilation, static checks, and package checks have passed. Save/load, disabling the mod, long-session performance, and compatibility with other mods still require dedicated validation. MCM menu registration, save/cancel behavior, and persistence after restarting still require manual validation.
+**v0.9.6 is a pre-release test version.** Basic in-game usability has been reported for earlier versions, and 326 independent core tests, compilation, static checks, and package checks have passed. Save/load, disabling the mod, long-session performance, and compatibility with other mods still require dedicated validation. MCM menu registration, save/cancel behavior, and persistence after restarting still require manual validation.
 
 Known limitations: exact recruitable prisoner counts are not provided; troop selection filtering relies on occupation flags; damaged configurations are preserved in their original form and fall back to read-only mode, with no interactive recovery tool yet.
 

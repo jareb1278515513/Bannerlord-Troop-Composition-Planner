@@ -121,7 +121,7 @@ namespace TroopCompositionPlanner.Game.UI
         private long lastTick;
         internal Action VisibilityChanged;
         [DataSourceProperty] public bool IsOpen => model != null;
-        [DataSourceProperty] public bool CanOpen => session != null && !session.Presets.IsReadOnly && context != null;
+        [DataSourceProperty] public bool CanOpen => session != null && session.HasCurrentScreenContext && !session.Presets.IsReadOnly && context != null;
         [DataSourceProperty] public string OpenText => PlannerText.Get("editor_open");
         [DataSourceProperty] public string NameLabel => PlannerText.Get("editor_name");
         [DataSourceProperty] public string CapacityLabel => PlannerText.Get("editor_capacity");

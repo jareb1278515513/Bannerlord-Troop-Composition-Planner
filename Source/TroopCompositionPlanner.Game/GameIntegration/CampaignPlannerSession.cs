@@ -16,7 +16,8 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public PlannerRefreshCoordinator Refresh { get; }
         public PresetRepository Presets { get; }
         public bool IsValidScreenContext { get; private set; }
-        internal bool CanDisplayCachedRows => !disposed && IsValidScreenContext && Refresh.DisplayResult != null && reader.MatchesDisplayContext(screen);
+        internal bool HasCurrentScreenContext => !disposed && IsValidScreenContext && reader.MatchesDisplayContext(screen);
+        internal bool CanDisplayCachedRows => Refresh.DisplayResult != null && HasCurrentScreenContext;
 
         public CampaignPlannerSession(IPlannerLog log)
         {
@@ -36,7 +37,8 @@ namespace TroopCompositionPlanner.Game.GameIntegration
         public bool TryCommitPresetEdit(PresetEditSession edit, out string issue)
         {
             issue = "EditSessionClosed";
-            if (disposed || edit == null || !IsValidScreenContext) return false;
+            if (disposed || edit == null) return false;
+            if (!HasCurrentScreenContext) { issue = "ScreenContextChanged"; return false; }
             // Derived automatic training counts are never config and need no live roster validation.
             if (!Presets.TryCommit(edit, out issue)) return false;
             ApplyActivePreset(); return true;

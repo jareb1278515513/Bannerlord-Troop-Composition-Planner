@@ -76,8 +76,8 @@ namespace TroopCompositionPlanner.Game.UI
             if (session == null || finalized) return;
             TcpOverview.Editor.Tick();
             var refresh = session.Refresh;
-            bool context = session.IsValidScreenContext;
-            bool displayContext = session.CanDisplayCachedRows;
+            bool context = session.HasCurrentScreenContext;
+            bool displayContext = context && refresh.DisplayResult != null;
             if (initialized && ReferenceEquals(lastResult, refresh.Result) && ReferenceEquals(lastTransfer, refresh.TransferResult) && lastStatus == refresh.Status && lastContext == context &&
                 ReferenceEquals(lastDisplay, refresh.DisplayResult) && ReferenceEquals(lastDisplayTransfer, refresh.DisplayTransferResult) && lastDisplayContext == displayContext &&
                 lastConfigurationRevision == session.Presets.Revision) return;
